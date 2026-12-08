@@ -236,6 +236,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         UpdateCheck.check(this)
+        UpdateInstall.onResume(this)
         lastInput = android.os.SystemClock.uptimeMillis()
         idleHandler.removeCallbacks(idleCheck)
         idleHandler.postDelayed(idleCheck, 10_000)

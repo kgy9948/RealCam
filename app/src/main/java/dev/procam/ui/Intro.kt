@@ -84,6 +84,12 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.0.2", "2026-12-08",
+        listOf(
+            tx("업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RealCam · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.1", "2026-12-08",
         listOf(
             tx("새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)"),

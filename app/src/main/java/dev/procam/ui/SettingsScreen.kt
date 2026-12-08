@@ -993,6 +993,7 @@ private fun InfoPage(vm: CameraViewModel) {
                 },
                 color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f).testTag("updateStatus"),
             )
+            if (UpdateCheck.available) { UpdateInstallKey(); Spacer(Modifier.width(6.dp)) }
             Text(tx("지금 확인"), color = Themes.p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = UpdateCheck.enabled) { UpdateCheck.check(ctx, force = true) }
                     .padding(horizontal = 12.dp, vertical = 6.dp))

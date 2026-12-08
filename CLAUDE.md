@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.0.1 (versionCode 12; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.0.2 (versionCode 13; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -96,6 +96,10 @@ report says so — say what was not checked on device when delivering.
   skipped under Robolectric). `ui/UpdateUi.kt`: `UpdateDot(inset)` wraps every skin's settings key (Box keys use `Modifier.updateDot()`),
   `UpdateBanner` sits above FrameSwitch on the first settings page; toggle + 지금 확인 on 설정 › 정보. New skins: wrap their settings key. `v27UpdateDot`.
   The dot only lights when a release tag is newer than versionName, so ship real updates as a new version with `publish.ps1 -Release`.
+  설치 key (`UpdateInstall.kt`, 1.0.2): downloads the release's `.apk` asset (`UpdateCheck.latestApk`, prefs "upd.apk") to cache/update,
+  checks package / newer versionCode / signing cert, then a PackageInstaller session; `UpdateInstallReceiver` (not exported) starts the
+  system confirm screen. Needs REQUEST_INSTALL_PACKAGES; first time → ACTION_MANAGE_UNKNOWN_APP_SOURCES, `onResume` continues.
+  Every release must carry exactly one APK asset (publish.ps1 does) or the key falls back to the release page.
 - 창도 함께 회전 (`AssistSettings.windowTurn`, "a.winTurn", default on, design page under 자동 회전): off = window stays
   portrait and only the app turns (pre-1.0.0 behaviour), for comparing the feel.
 - 자동 종료 (`AssistSettings.autoOffMin`, "a.autoOff", default 5, 0 = off): MainActivity `onUserInteraction` + a 10 s check;

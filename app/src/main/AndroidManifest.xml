@@ -13,8 +13,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
-    <!-- 원격 뷰파인더 (off by default): a local-network link to another phone / tablet running RealCam. Nothing goes to the internet. -->
+    <!-- RealConnect (off by default): a local-network link to another phone / tablet running RealCam; 새 버전 알림 asks GitHub for the latest release -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 새 버전 알림 › 설치: hands the downloaded release APK to the system installer (Android asks the user every time) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- the gallery button opens the phone's gallery app -->
     <queries>
@@ -70,6 +72,7 @@
             android:screenOrientation="fullUser"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"
             android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".UpdateInstallReceiver" android:exported="false" />
         <!-- 가상 조리개: ask Play services to fetch the subject segmentation model at install time -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment" />
     </application>

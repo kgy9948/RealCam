@@ -1579,7 +1579,7 @@ class UiSnapshotTest {
         val snap = snapper()
         rule.runOnUiThread { UpdateCheck.current = "1.0.0"; UpdateCheck.latest = "1.0.0" }
         check(rule.onAllNodesWithTag("updateDot").fetchSemanticsNodes().isEmpty()) { "no dot when up to date" }
-        rule.runOnUiThread { UpdateCheck.latest = "1.0.1" }
+        rule.runOnUiThread { UpdateCheck.latest = "1.0.1"; UpdateCheck.latestApk = "https://github.com/kgy9948/RealCam/releases/download/v1.0.1/RealCam-1.0.1.apk" }
         for (skin in dev.procam.ui.Skin.values()) {
             rule.runOnUiThread { vm.setSkin(skin) }
             rule.mainClock.advanceTimeBy(5000)
@@ -1588,13 +1588,23 @@ class UiSnapshotTest {
         for (skin in listOf(dev.procam.ui.Skin.STANDARD, dev.procam.ui.Skin.GALAXY)) {
             rule.runOnUiThread { vm.setSkin(skin) }
             rule.mainClock.advanceTimeBy(1000)
-            val byDesc = rule.onAllNodesWithContentDescription("설정").fetchSemanticsNodes()
-            if (byDesc.isNotEmpty()) rule.onAllNodesWithContentDescription("설정")[0].performClick() else rule.onNodeWithTag("skinMenu").performClick()
+            val byDesc = rule.onAllNodesWithContentDescription(tx("설정")).fetchSemanticsNodes()
+            if (byDesc.isNotEmpty()) rule.onAllNodesWithContentDescription(tx("설정"))[0].performClick() else rule.onNodeWithTag("skinMenu").performClick()
             rule.onNodeWithTag("updateBanner").assertExists()
+            rule.onNodeWithTag("updateInstall").assertExists()
             snap("v27_settings_${skin.name.lowercase()}")
-            repeat(4) { if (rule.onAllNodesWithTag("settingsRoot").fetchSemanticsNodes().isNotEmpty()) rule.onAllNodesWithContentDescription("뒤로")[0].performClick() }
+            if (skin == dev.procam.ui.Skin.STANDARD) {
+                rule.runOnUiThread { UpdateInstall.state = UpdateInstall.St.Downloading(2_400_000, 4_600_000) }
+                snap("v27_settings_downloading")
+                rule.runOnUiThread { UpdateInstall.state = UpdateInstall.St.NeedPermission }
+                snap("v27_settings_permission")
+                rule.runOnUiThread { UpdateInstall.state = UpdateInstall.St.Failed(tx("내려받지 못했습니다. 인터넷 연결을 확인하세요")) }
+                snap("v27_settings_failed")
+                rule.runOnUiThread { UpdateInstall.state = UpdateInstall.St.Idle }
+            }
+            repeat(4) { if (rule.onAllNodesWithTag("settingsRoot").fetchSemanticsNodes().isNotEmpty()) rule.onAllNodesWithContentDescription(tx("뒤로"))[0].performClick() }
         }
-        rule.runOnUiThread { UpdateCheck.latest = null; vm.setSkin(dev.procam.ui.Skin.STANDARD) }
+        rule.runOnUiThread { UpdateCheck.latest = null; UpdateCheck.latestApk = null; vm.setSkin(dev.procam.ui.Skin.STANDARD) }
     }
 
     /** Round mode dial (FIND · PRISM · METAL): 10 stops in the 전문 set with 스냅샷 must not overlap. */

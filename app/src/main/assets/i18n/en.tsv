@@ -1133,7 +1133,6 @@ SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테�
 밝기 · 그림자	Brightness · Shadows
 테마마다 다른 야간 모드 버튼과 밝기 · 그림자 슬라이더: 모양 · 자리(아래 · 옆 · 위) · 슬라이더 그림(눈금자 · LCD 칸 · LED · 썸휠 · 유리 캡슐 …)이 테마마다 다릅니다	Night mode button and brightness · shadow sliders differ per theme: shape, place (bottom · side · top) and slider drawing (scale, LCD blocks, LEDs, thumbwheel, glass capsule …)
 원형 모드 다이얼(파인드 · 프리즘 · 메탈)에서 모드가 10개일 때 글자가 겹치던 문제 수정	Round mode dial (Find · Prism · Metal): labels no longer overlap with 10 modes
-받기	Get
 업데이트	Updates
 새 버전 알림	New version alert
 GitHub의 RealCam 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다.	Checks RealCam's GitHub releases every 6 hours and puts a red dot on the settings button when a new version is out. Nothing about the app or device is sent.
@@ -1142,5 +1141,28 @@ GitHub의 RealCam 릴리스를 6시간마다 확인해, 새 버전이 있으면 
 지금 {0}	Now {0}
 지금 확인	Check now
 RealCam {0} 업데이트	RealCam {0} update
-지금 {0} · GitHub에서 새 APK 받기	You have {0} · get the new APK on GitHub
 새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)	New version alert: when a new RealCam is out on GitHub, the settings button gets a red dot and the top of Settings says so (turn off in Settings › Info; nothing about the device is sent)
+설치 허용 화면을 열지 못했습니다	Couldn't open the install permission screen
+내려받지 못했습니다. 인터넷 연결을 확인하세요	Download failed. Check your internet connection
+설치를 시작하지 못했습니다	Couldn't start the install
+받은 파일이 올바른 APK가 아닙니다	The downloaded file isn't a valid APK
+받은 파일이 RealCam이 아닙니다	The downloaded file isn't RealCam
+이미 같거나 더 새 버전이 설치되어 있습니다	The same or a newer version is already installed
+서명이 지금 앱과 달라 설치할 수 없습니다	Signed with a different key than this app, so it can't be installed
+설치 화면을 열지 못했습니다	Couldn't open the install screen
+지금 앱과 맞지 않아 설치할 수 없습니다	Doesn't match this app, so it can't be installed
+설치하지 못했습니다	Install failed
+변경 내용 보기	What's new
+설치	Install
+허용하기	Allow
+받는 중	Downloading
+설치 중	Installing
+다시 시도	Retry
+지금 {0} · 설치를 누르면 받아서 바로 설치합니다	You have {0} · tap Install to download and install it
+지금 {0} · 설치를 누르면 GitHub에서 받을 수 있습니다	You have {0} · tap Install to get it on GitHub
+설정에서 'RealCam 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다	Turn on "Allow from this source" for RealCam, then come back and the install continues
+새 APK 받는 중 · {0} / {1} MB	Downloading the new APK · {0} / {1} MB
+새 APK 받는 중	Downloading the new APK
+받은 파일 확인 중 (RealCam · 같은 서명)	Checking the file (RealCam · same signature)
+설치 화면에서 '업데이트'를 누르세요. 끝나면 RealCam을 다시 여세요	Tap "Update" on the install screen, then open RealCam again
+업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RealCam · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다	Install button for updates: Install in the new-version notice downloads the APK in the app, checks it (RealCam · same signature) and opens Android's install screen. The first time you need to turn on "Allow from this source"

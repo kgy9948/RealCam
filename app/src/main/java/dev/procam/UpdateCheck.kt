@@ -24,6 +24,8 @@ object UpdateCheck {
     var latest by mutableStateOf<String?>(null)
     /** Page of that release (falls back to [RELEASES]). */
     var latestUrl by mutableStateOf(RELEASES)
+    /** The release's APK download (github.com/…/releases/download/…), null when the release has none. */
+    var latestApk by mutableStateOf<String?>(null)
     /** This app's versionName. */
     var current by mutableStateOf("")
     var enabled by mutableStateOf(true)
@@ -37,6 +39,7 @@ object UpdateCheck {
         enabled = sp.getBoolean("upd.on", true)
         latest = sp.getString("upd.tag", null)
         latestUrl = sp.getString("upd.url", null) ?: RELEASES
+        latestApk = sp.getString("upd.apk", null)
     }
 
     fun setEnabled(ctx: Context, on: Boolean) {
@@ -54,12 +57,15 @@ object UpdateCheck {
         Thread({
             val r = runCatching { fetch() }.getOrNull() ?: return@Thread
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString("upd.tag", r.first).putString("upd.url", r.second).putLong("upd.time", System.currentTimeMillis()).apply()
-            android.os.Handler(android.os.Looper.getMainLooper()).post { latest = r.first; latestUrl = r.second }
+                .putString("upd.tag", r.tag).putString("upd.url", r.page).putString("upd.apk", r.apk)
+                .putLong("upd.time", System.currentTimeMillis()).apply()
+            android.os.Handler(android.os.Looper.getMainLooper()).post { latest = r.tag; latestUrl = r.page; latestApk = r.apk }
         }, "update-check").apply { isDaemon = true }.start()
     }
 
-    private fun fetch(): Pair<String, String>? {
+    private class Rel(val tag: String, val page: String, val apk: String?)
+
+    private fun fetch(): Rel? {
         val c = URL(API).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 5000; c.readTimeout = 5000
@@ -70,7 +76,12 @@ object UpdateCheck {
             val j = org.json.JSONObject(body)
             val tag = j.optString("tag_name").trim().removePrefix("v").removePrefix("V")
             if (tag.isEmpty() || j.optBoolean("draft") || j.optBoolean("prerelease")) return null
-            return tag to (j.optString("html_url").takeIf { it.startsWith("https://github.com/") } ?: RELEASES)
+            val page = j.optString("html_url").takeIf { it.startsWith("https://github.com/") } ?: RELEASES
+            val assets = j.optJSONArray("assets")
+            val apk = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }
+                .firstOrNull { it.optString("name").endsWith(".apk", ignoreCase = true) }
+                ?.optString("browser_download_url")?.takeIf { it.startsWith("https://github.com/$REPO/releases/download/") }
+            return Rel(tag, page, apk)
         } finally { c.disconnect() }
     }
 
