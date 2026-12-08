@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.0.4 (versionCode 15; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.0.5 (versionCode 16; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -87,6 +87,12 @@ report says so — say what was not checked on device when delivering.
 - Frames with a 기본 tab show the update dot + "기본 · 새 버전" (`HomeTabDot`, `homeTabLabel` in UpdateUi.kt).
 
 ## Gotchas
+- Maker extension sessions (야간 / 스마트 with AI 최대): the framework starts them on its own thread and throws there
+  ("Surface was abandoned") if the session's reader is closed mid-start — that killed the app when a mode dial passed
+  야간 / 스마트 (1.0.4 crash). `CameraEngine` now keeps a starting session's reader (`extStarting`) until onConfigured /
+  onConfigureFailed, opens an extension session only after the mode settles (`EXT_SETTLE_MS` 300 ms), and
+  `installExtensionCrashGuard()` (MainActivity) lets only that framework thread die on IAE/ISE. Test: `v30DialSpin`
+  (UI only — Robolectric has no extension sessions, check on the phone).
 - A `var x … private set` property generates `setX`; a public `fun setX(...)` then clashes on the JVM — use another name.
 - Landscape UI is done by rotating layouts (`rotateLayout`). Since 1.0.0 the window itself turns with the phone
   (`fullSensor` in the manifest, fixed orientations set by MainActivity, seamless rotation) so system screenshots come out the way the phone is held, but `ui/NaturalFrame.kt`
@@ -141,6 +147,13 @@ report says so — say what was not checked on device when delivering.
   `vm.busyForAutoOff` (recording, interval, timer, saving, RealConnect viewer) keeps it open and restarts the count.
 - Permission screen: after two refusals the request returns at once; the button then opens the app's settings page.
 - RealConnect (was 원격 뷰파인더): DISP screens in `ui/RealConnect.kt`; gallery thumbnails are `RemoteProto.T_THUMB` frames.
+- RealConnect versions (1.0.5): HELLO / AUTH carry `"app"` (versionName; blank = 1.0.4 or older) and AUTH `"v"` (protocol).
+  `RemoteProto.olderApp`; camera side `vm.remoteVersionNote` (toast + 설정 status line), viewer side `VersionNote` banner with an
+  업데이트 chip (`UpdateInstall.start`). A protocol mismatch names the older side.
+- RealConnect viewer tabs (`ViewerTabs`: 설정 / 실험실 / 정보 · 업데이트) and Labs (`ViewerLabs`, prefs "rc.lab.*", all off):
+  `remote/FrameAnalysis.kt` (peaking / zebra / 64-bin histogram from the received preview JPEG, single analyzer thread, frames
+  skipped while busy), grid, mirror (taps mapped back), pinch → "zoom" command (settle=false every 60 ms, settle=true at the end),
+  vibrate on unexpected drop, remote interval (viewer sends the shutter; skips video / busy). Test: `v31RealConnectLabs`.
 - RealConnect viewer settings live under "rc." prefs (viewerOnly = open straight into the viewer; MainActivity redirects
   unless `EXTRA_CAMERA`). Stream quality / fps / live on-off go to the camera as the "stream" command; shots come back as
   `RemoteProto.T_SHOT` (review "preview" = 2048px, "full" = original bytes). DISP `PANEL` = info only, no live picture.

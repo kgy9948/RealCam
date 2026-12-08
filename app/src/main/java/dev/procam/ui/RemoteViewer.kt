@@ -1,6 +1,10 @@
 package dev.procam.ui
 
 
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import dev.procam.tx
 import dev.procam.txf
 import androidx.activity.compose.BackHandler
@@ -133,7 +137,8 @@ private fun ConnectScreen(model: RemoteViewerModel, onClose: () -> Unit, onQrCam
                 }
                 Text("RealConnect", color = VInk, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp).weight(1f))
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable { onSettings() }.testTag("viewerGear"), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Settings, tx("설정"), tint = VInk)
+                    Icon(Icons.Filled.Settings, tx("설정"), tint = VInk,
+                        modifier = if (dev.procam.UpdateCheck.available) Modifier.updateDot() else Modifier)
                 }
             }
             Text(keepAll(tx("다른 휴대폰의 RealCam 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.")),
@@ -321,6 +326,23 @@ private fun ViewerScreen(model: RemoteViewerModel, onSettings: () -> Unit) {
                 DispKey(st, disp) { disp = disp.next() }
             }
         model.shot?.let { ShotReview(model, it, st) }
+        model.versionNote?.let { note ->
+            VersionNote(model, note, Modifier.align(Alignment.TopCenter).padding(top = 104.dp, start = 10.dp, end = 10.dp).widthIn(max = 560.dp))
+        }
+    }
+}
+
+/** The two phones run different RealCam versions: which one to update (with the download when it is this one). */
+@Composable
+private fun VersionNote(model: RemoteViewerModel, note: String, modifier: Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Row(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xEE2A2118)).border(1.dp, Color(0xFFFFB25B), RoundedCornerShape(14.dp))
+        .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp).testTag("versionNote"), verticalAlignment = Alignment.CenterVertically) {
+        Text(keepAll(note), color = Color(0xFFFFE2BF), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(1f))
+        if (model.selfOlder) VChip(tx("업데이트"), true, tag = "versionUpdate") { dev.procam.UpdateInstall.start(ctx) }
+        Box(Modifier.size(40.dp).clip(CircleShape).clickable { model.closeVersionNote() }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Close, tx("닫기"), tint = Color(0xFFFFE2BF), modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -343,7 +365,10 @@ private fun ShotReview(model: RemoteViewerModel, shot: dev.procam.RemoteShot, st
 private fun GearKey(st: ConnectStyle, onClick: () -> Unit) {
     val shape = if (st.family == SkinFamily.CAMERA || st.family == SkinFamily.PC) st.shape else CircleShape
     Box(Modifier.size(38.dp).clip(shape).background(Color(0x88000000)).border(1.dp, Color(0x55FFFFFF), shape).clickable(onClick = onClick).testTag("viewerGear"),
-        contentAlignment = Alignment.Center) { Icon(Icons.Filled.Settings, tx("RealConnect 설정"), tint = Color.White, modifier = Modifier.size(19.dp)) }
+        contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Settings, tx("RealConnect 설정"), tint = Color.White,
+            modifier = Modifier.size(19.dp).then(if (dev.procam.UpdateCheck.available) Modifier.updateDot() else Modifier))
+    }
 }
 
 // ------------------------------------------------------------------ RealConnect settings (this viewer device)
@@ -363,7 +388,10 @@ private fun ViewerSettings(model: RemoteViewerModel, onBack: () -> Unit, onCamer
             }
             Text(tx("설정"), color = VInk, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
         }
+        var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+        ViewerTabs(model, tab) { tab = it }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 14.dp)) {
+          if (tab == 1) ViewerLabs(model) else if (tab == 2) ViewerAbout(model) else {
 
             VHeader(tx("촬영 모드"))
             VCard {
@@ -432,10 +460,110 @@ private fun ViewerSettings(model: RemoteViewerModel, onBack: () -> Unit, onCamer
                 VLabel(fam.label)
                 VChipRow { skins.forEach { sk -> VChip(sk.label, Themes.skin == sk, tag = "rcSkin_${sk.name}") { model.updateSkin(sk) } } }
             }
+          }
             Spacer(Modifier.height(24.dp))
         }
         }
     }
+}
+
+/** 설정 · 실험실 · 정보 · 업데이트 (a red dot when a newer RealCam is out). */
+@Composable
+private fun ViewerTabs(model: RemoteViewerModel, tab: Int, onTab: (Int) -> Unit) {
+    val labels = listOf(tx("설정"), if (model.labCount > 0) txf("실험실 · {0}", model.labCount) else tx("실험실"), tx("정보 · 업데이트"))
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        labels.forEachIndexed { i, l ->
+            val sel = i == tab
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (sel) vAccent else VChipBg).clickable { onTab(i) }
+                .padding(vertical = 9.dp).testTag("rcTab_$i"), contentAlignment = Alignment.Center) {
+                val dot = i == 2 && dev.procam.UpdateCheck.available
+                Text(l, color = if (sel) vOnAccent else VInk, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                    modifier = if (dot) Modifier.updateDot().padding(end = 9.dp, top = 2.dp) else Modifier)
+            }
+        }
+    }
+}
+
+/** RealConnect 실험실: viewer-only tools on top of the received preview; nothing changes the camera's photos. */
+@Composable
+private fun ViewerLabs(model: RemoteViewerModel) {
+    VNote(tx("실험 중인 기능입니다. 모두 처음에 꺼져 있고 이 기기(뷰어)에서만 동작합니다. 받은 프리뷰로 계산하므로 실제 사진보다 거칠 수 있고, 카메라 폰의 사진에는 영향이 없습니다."))
+    VHeader(tx("화면 보조"))
+    VCard {
+        VToggle(tx("포커스 피킹"), tx("초점이 맞은 윤곽을 초록색으로 칠합니다. 수동 초점(MF)을 멀리서 맞출 때"), model.labPeak, "rcLab_peak") { model.updateLab("peak", it) }
+        VDivider()
+        VToggle(tx("노출 경고 (지브라)"), tx("하얗게 날아간 부분에 빨간 줄무늬를 그립니다"), model.labZebra, "rcLab_zebra") { model.updateLab("zebra", it) }
+        VDivider()
+        VToggle(tx("히스토그램"), tx("화면 왼쪽 아래에 밝기 분포를 보여 줍니다"), model.labHist, "rcLab_hist") { model.updateLab("hist", it) }
+        VDivider()
+        VToggle(tx("3×3 격자"), tx("이 기기 화면에만 구도용 격자를 그립니다"), model.labGrid, "rcLab_grid") { model.updateLab("grid", it) }
+        VDivider()
+        VToggle(tx("좌우 반전 보기"), tx("거울처럼 보여 줍니다. 셀카 · 촬영 대상에게 화면을 보여 줄 때 (사진은 그대로)"), model.labMirror, "rcLab_mirror") { model.updateLab("mirror", it) }
+    }
+    VHeader(tx("조작"))
+    VCard {
+        VToggle(tx("두 손가락으로 줌"), tx("프리뷰를 벌리거나 오므려 카메라 폰의 줌을 바꿉니다"), model.labPinch, "rcLab_pinch") { model.updateLab("pinch", it) }
+        VDivider()
+        VToggle(tx("연결이 끊기면 진동"), tx("카메라와의 연결이 갑자기 끊기면 이 기기가 진동으로 알려 줍니다"), model.labBuzz, "rcLab_buzz") { model.updateLab("buzz", it) }
+    }
+    VLabel(tx("원격 인터벌 촬영"))
+    VChipRow {
+        listOf(0, 2, 5, 10, 30, 60).forEach { t ->
+            VChip(if (t == 0) tx("끔") else txf("{0}초", t), model.labInterval == t, tag = "rcLabInterval_$t") { model.updateLabInterval(t) }
+        }
+    }
+    VNote(tx("켜면 실시간 화면 왼쪽 아래에 [인터벌] 키가 생깁니다. 이 기기가 정해진 간격으로 셔터를 보냅니다 (동영상 모드 · 촬영 중에는 건너뜀). 연결이 끊기면 멈춥니다."))
+    Spacer(Modifier.height(10.dp))
+    Row { VChip(tx("실험실 모두 끄기"), false, tag = "rcLabsOff") { model.labsOff() } }
+}
+
+/** 정보 · 업데이트: this device's RealCam, the latest release, and the connected camera's version. */
+@Composable
+private fun ViewerAbout(model: RemoteViewerModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val cur = dev.procam.UpdateCheck.current
+    val latest = dev.procam.UpdateCheck.latest
+    VHeader(tx("이 기기"))
+    VCard {
+        Column(Modifier.fillMaxWidth().padding(14.dp).testTag("rcAbout")) {
+            Text(tx("현재 버전"), color = VDim, fontSize = 12.sp)
+            Text("RealCam ${cur.ifBlank { "?" }}", color = VInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(when {
+                !dev.procam.UpdateCheck.enabled -> tx("새 버전 확인이 꺼져 있습니다")
+                latest == null -> tx("아직 최신 버전을 확인하지 못했습니다")
+                dev.procam.UpdateCheck.available -> txf("새 버전 {0}이 있습니다", latest)
+                else -> txf("최신 버전입니다 ({0})", latest)
+            }, color = if (dev.procam.UpdateCheck.available) vAccent else VDim, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp).testTag("rcAboutLine"))
+            if (dev.procam.UpdateCheck.available) {
+                val st = dev.procam.UpdateInstall.state
+                Text(keepAll(updateLine(st)), color = if (st is dev.procam.UpdateInstall.St.Failed) VRed else VDim, fontSize = 12.sp, lineHeight = 16.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (dev.procam.UpdateCheck.available) VChip(tx("업데이트"), true, enabled = !dev.procam.UpdateInstall.busy, tag = "rcUpdate") { dev.procam.UpdateInstall.start(ctx) }
+                VChip(tx("지금 확인"), false, enabled = dev.procam.UpdateCheck.enabled, tag = "rcCheck") { dev.procam.UpdateCheck.check(ctx, force = true) }
+                VChip(tx("변경 내용 보기"), false) { dev.procam.UpdateInstall.openPage(ctx) }
+            }
+        }
+        VDivider()
+        VToggle(tx("새 버전 자동 확인"), tx("6시간마다 GitHub의 최신 릴리스를 확인합니다. 기기 정보는 보내지 않습니다"), dev.procam.UpdateCheck.enabled, "rcUpdOn") {
+            dev.procam.UpdateCheck.setEnabled(ctx, it)
+        }
+    }
+    VHeader(tx("연결된 카메라"))
+    VCard {
+        Column(Modifier.fillMaxWidth().padding(14.dp).testTag("rcCamVersion")) {
+            val v = model.cameraVersion
+            if (model.status != Status.CONNECTED || v == null) Text(tx("연결된 카메라가 없습니다"), color = VDim, fontSize = 13.sp)
+            else {
+                Text(model.cameraName, color = VInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("RealCam " + v.ifBlank { tx("1.0.4 이하") }, color = VDim, fontSize = 13.sp)
+                model.versionNote?.let { Text(keepAll(it), color = vAccent, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp)) }
+                    ?: Text(tx("이 기기와 같은 버전입니다"), color = VDim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+    }
+    VNote(tx("RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요."))
 }
 
 @Composable
@@ -484,15 +612,44 @@ private fun FrameView(model: RemoteViewerModel, s: JSONObject?, modifier: Modifi
     var now by remember { mutableLongStateOf(android.os.SystemClock.uptimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(500); now = android.os.SystemClock.uptimeMillis() } }
     LaunchedEffect(markAt) { if (markAt != 0L) { delay(1200); mark = null } }
+    val mirror = model.labMirror
+    val stateNow = androidx.compose.runtime.rememberUpdatedState(s)
+    val ov = model.overlay
+    val ovImg = remember(ov) { ov?.asImageBitmap() }
     Box(modifier.background(Color.Black)) {
         Canvas(
-            Modifier.fillMaxSize().pointerInput(d) {
-                fun send(c: String, p: Offset) {
+            Modifier.fillMaxSize().pointerInput(model.labPinch) {
+                // 실험실 · 두 손가락으로 줌: pinch the preview to zoom the camera (sent at most every 60 ms, settled at the end)
+                if (!model.labPinch) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    var z = (stateNow.value?.optDouble("zoom", 1.0) ?: 1.0).toFloat()
+                    var last = 0L
+                    var pinched = false
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        if (ev.changes.count { it.pressed } >= 2) {
+                            val f = ev.calculateZoom()
+                            if (f != 1f) {
+                                z = (z * f).coerceIn(0.5f, 100f); pinched = true
+                                val t = android.os.SystemClock.uptimeMillis()
+                                if (t - last > 60) { model.send("zoom", z.toDouble(), mapOf("settle" to false)); last = t }
+                                ev.changes.forEach { it.consume() }
+                            }
+                        }
+                        if (ev.changes.none { it.pressed }) break
+                    }
+                    if (pinched) model.send("zoom", z.toDouble(), mapOf("settle" to true))
+                }
+            }.pointerInput(d, mirror) {
+                fun send(c: String, p0: Offset) {
                     val r = shown
-                    if (r.width <= 0f || !r.contains(p)) return
+                    if (r.width <= 0f || !r.contains(p0)) return
+                    // 좌우 반전 보기: the picture is flipped, the camera's frame is not
+                    val p = if (mirror) Offset(r.left + r.right - p0.x, p0.y) else p0
                     val (fx, fy) = viewToFrame((p.x - r.left) / r.width, (p.y - r.top) / r.height, d)
                     model.send(c, null, mapOf("x" to fx.toDouble(), "y" to fy.toDouble()))
-                    mark = p; markAt = android.os.SystemClock.uptimeMillis()
+                    mark = p0; markAt = android.os.SystemClock.uptimeMillis()
                 }
                 detectTapGestures(onTap = { send("tap", it) }, onLongPress = { send("lock", it) })
             },
@@ -506,14 +663,23 @@ private fun FrameView(model: RemoteViewerModel, s: JSONObject?, modifier: Modifi
             val h = ih * k
             val r = Rect(Offset((size.width - w) / 2f, (size.height - h) / 2f), Size(w, h))
             shown = r
-            rotate(d.toFloat(), pivot = r.center) {
-                val dw = if (swap) h else w
-                val dh = if (swap) w else h
-                drawImage(
-                    im, srcOffset = IntOffset.Zero, srcSize = IntSize(im.width, im.height),
-                    dstOffset = IntOffset((r.center.x - dw / 2f).roundToInt(), (r.center.y - dh / 2f).roundToInt()),
-                    dstSize = IntSize(dw.roundToInt(), dh.roundToInt()),
-                )
+            scale(if (mirror) -1f else 1f, 1f, pivot = r.center) {
+                rotate(d.toFloat(), pivot = r.center) {
+                    val dw = if (swap) h else w
+                    val dh = if (swap) w else h
+                    val dstOff = IntOffset((r.center.x - dw / 2f).roundToInt(), (r.center.y - dh / 2f).roundToInt())
+                    val dstSz = IntSize(dw.roundToInt(), dh.roundToInt())
+                    drawImage(im, srcOffset = IntOffset.Zero, srcSize = IntSize(im.width, im.height), dstOffset = dstOff, dstSize = dstSz)
+                    // 실험실: focus peaking / zebra, worked out on a smaller copy of the same frame
+                    if (ovImg != null && (model.labPeak || model.labZebra))
+                        drawImage(ovImg, srcOffset = IntOffset.Zero, srcSize = IntSize(ovImg.width, ovImg.height), dstOffset = dstOff, dstSize = dstSz,
+                            filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                }
+            }
+            if (model.labGrid) for (i in 1..2) {
+                val gc = Color.White.copy(alpha = 0.45f)
+                drawLine(gc, Offset(r.left + r.width * i / 3f, r.top), Offset(r.left + r.width * i / 3f, r.bottom), 1.dp.toPx())
+                drawLine(gc, Offset(r.left, r.top + r.height * i / 3f), Offset(r.right, r.top + r.height * i / 3f), 1.dp.toPx())
             }
             mark?.let { m ->
                 val a = 34.dp.toPx()
@@ -543,6 +709,25 @@ private fun FrameView(model: RemoteViewerModel, s: JSONObject?, modifier: Modifi
                 Text(it, color = Color.White, fontSize = 12.sp, maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x88000000)).padding(horizontal = 8.dp, vertical = 4.dp))
             }
+        }
+        model.histogram?.takeIf { model.labHist }?.let { hs ->
+            Canvas(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (model.labInterval > 0) 62.dp else 12.dp)
+                .size(132.dp, 56.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000)).testTag("rcHist")) {
+                val mx = (hs.maxOrNull() ?: 1).coerceAtLeast(1).toFloat()
+                val bw = size.width / hs.size
+                hs.forEachIndexed { i, v ->
+                    val bh = size.height * 0.9f * kotlin.math.sqrt(v / mx)
+                    drawRect(if (i >= dev.procam.remote.FrameAnalysis.CLIP / 4) Color(0xFFFF6B5E) else Color(0xDDFFFFFF), Offset(i * bw, size.height - bh), Size(bw, bh))
+                }
+            }
+        }
+        if (model.labInterval > 0) {
+            val on = model.intervalOn
+            Text(if (on) txf("■ 인터벌 {0}장", model.intervalShots) else txf("인터벌 {0}초", model.labInterval),
+                color = if (on) Color.White else Color(0xFFFFE2BF), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp).clip(RoundedCornerShape(50))
+                    .background(if (on) VRed else Color(0xAA000000)).border(1.dp, Color(0x55FFFFFF), RoundedCornerShape(50))
+                    .clickable { model.toggleInterval() }.padding(horizontal = 14.dp, vertical = 9.dp).testTag("rcInterval"))
         }
         val count = s?.optInt("count") ?: 0
         if (count > 0) Text("$count", color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))

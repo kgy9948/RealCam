@@ -135,7 +135,7 @@ fun UpdateInstallKey() {
             .clickable(enabled = enabled) { UpdateInstall.start(ctx) }.padding(horizontal = 16.dp, vertical = 7.dp).testTag("updateInstall"))
 }
 
-private fun updateLine(st: UpdateInstall.St): String = when (st) {
+internal fun updateLine(st: UpdateInstall.St): String = when (st) {
     UpdateInstall.St.Idle -> if (UpdateCheck.latestApk != null) txf("지금 {0} · 설치를 누르면 받아서 바로 설치합니다", UpdateCheck.current)
         else txf("지금 {0} · 설치를 누르면 GitHub에서 받을 수 있습니다", UpdateCheck.current)
     UpdateInstall.St.NeedPermission -> tx("설정에서 'RealCam 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다")

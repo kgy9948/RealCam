@@ -192,11 +192,33 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
                 remoteViewer = name
                 if (name != null && was == null) toast(txf("RealConnect 연결됨 · {0}", name))
                 if (name == null && was != null) toast(tx("RealConnect 연결 끊김"))
+                if (name == null) remoteViewerVersion = null
             }
             remote.viewerChanged(name != null)
         }
         override fun onCommand(cmd: org.json.JSONObject) { remote.onCommand(cmd) }
+        override fun onViewerVersion(name: String, version: String, compatible: Boolean) {
+            main.post {
+                remoteViewerVersion = version
+                remoteVersionNote(name, version)?.let { toast(it, 6000) }
+            }
+        }
     })
+    /** RealConnect viewer's RealCam version ("" = 1.0.4 or older). */
+    var remoteViewerVersion by mutableStateOf<String?>(null); private set
+    /** "Update the older one" when the connected viewer runs another RealCam version, else null. */
+    fun remoteVersionNote(name: String, version: String): String? {
+        val mine = UpdateCheck.current
+        return when {
+            mine.isBlank() -> null
+            dev.procam.remote.RemoteProto.olderApp(version, mine) ->
+                txf("{0}의 RealCam({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                    name, version.ifBlank { tx("1.0.4 이하") }, mine)
+            dev.procam.remote.RemoteProto.olderApp(mine, version) ->
+                txf("이 휴대폰의 RealCam({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.", mine, name, version)
+            else -> null
+        }
+    }
     val remote: dev.procam.remote.RemoteHost by lazy { dev.procam.remote.RemoteHost(this, remoteServer) }
 
     fun updateRemoteEnabled(on: Boolean) {
@@ -1444,10 +1466,10 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         restart()
     }
 
-    fun toast(msg: String) {
+    fun toast(msg: String, ms: Long = 2600) {
         message = msg
         toastJob?.cancel()
-        toastJob = viewModelScope.launch { delay(2600); message = null }
+        toastJob = viewModelScope.launch { delay(ms); message = null }
     }
 
     fun deviceInfo(): String = lenses.joinToString("\n\n") { it.describe() }

@@ -18,8 +18,8 @@ import javax.crypto.spec.SecretKeySpec
  *
  * One TCP connection per viewer. Every message is a frame: 1 byte type, 4 bytes big-endian length, payload.
  * Handshake (both sides prove they know the 4-digit code, the code itself never crosses the network):
- *   camera → viewer  HELLO  {"v":1,"name":…,"n":<camera nonce>}
- *   viewer → camera  AUTH   {"n":<viewer nonce>,"p":proof(code,"v",cameraNonce,viewerNonce),"name":…}
+ *   camera → viewer  HELLO  {"v":1,"name":…,"n":<camera nonce>,"app":<RealCam versionName, since 1.0.5>}
+ *   viewer → camera  AUTH   {"n":<viewer nonce>,"p":proof(code,"v",cameraNonce,viewerNonce),"name":…,"v":1,"app":…}
  *   camera → viewer  OK     {"p":proof(code,"c",cameraNonce,viewerNonce)}   or  DENY {"why":…}
  * then camera → viewer STATE (JSON) and JPEG frames; viewer → camera CMD (JSON).
  */
@@ -41,6 +41,21 @@ object RemoteProto {
     const val T_THUMB = 9
     /** A shot just taken on the camera phone (same framing as [T_THUMB]): review on the viewer, maybe saved there. */
     const val T_SHOT = 10
+
+    /**
+     * Whether RealCam [a] is older than [b] ("1.0.10" > "1.0.9"). A blank version is a RealCam from before 1.0.5,
+     * which did not send its version: older than any version that did.
+     */
+    fun olderApp(a: String, b: String): Boolean {
+        if (a.isBlank() || b.isBlank()) return a.isBlank() && b.isNotBlank()
+        fun parts(s: String) = s.trim().removePrefix("v").split('.', '-', '+').map { p -> p.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
+        val x = parts(a); val y = parts(b)
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }
+            if (d != 0) return d < 0
+        }
+        return false
+    }
 
     fun packThumb(meta: String, jpeg: ByteArray): ByteArray {
         val m = meta.toByteArray(Charsets.UTF_8)

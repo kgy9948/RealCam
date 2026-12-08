@@ -85,6 +85,14 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.0.5", "2026-12-09",
+        listOf(
+            tx("모드 다이얼을 빠르게 돌려 야간 · 스마트 모드를 지나칠 때 앱이 꺼지던 문제를 고쳤습니다 (제조사 AI 처리 세션)"),
+            tx("RealConnect: 두 기기의 RealCam 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다"),
+            tx("RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.4", "2026-12-09",
         listOf(
             tx("실험실 탭(설정 › 디자인 다음): 모든 기능은 처음에 꺼져 있고, 프리셋으로 한 번에 켜고 끌 수 있습니다"),

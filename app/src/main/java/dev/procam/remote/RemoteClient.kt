@@ -20,9 +20,13 @@ import java.util.concurrent.Executors
 
 /** Viewer side of RealConnect: one connection to a camera phone. Callbacks arrive on network threads. */
 class RemoteClient(private val listener: Listener) {
+    /** This device's RealCam version, sent to the camera so either side can ask the older one to update. */
+    @Volatile var appVersion: String = dev.procam.UpdateCheck.current
 
     interface Listener {
         fun onConnected(cameraName: String)
+        /** The camera phone's RealCam version ("" = before 1.0.5), right after [onConnected]. */
+        fun onCameraVersion(version: String) {}
         fun onFrame(bmp: Bitmap)
         fun onState(state: JSONObject)
         /** A RealConnect gallery picture (thumbnail, or the big one with "big": true). */
@@ -74,13 +78,19 @@ class RemoteClient(private val listener: Listener) {
             val hello = RemoteProto.read(inp)
             if (hello.type != RemoteProto.T_HELLO) throw IllegalStateException()
             val hj = JSONObject(hello.text)
+            val camApp = hj.optString("app")
             if (hj.optInt("v") != RemoteProto.VERSION) {
-                why = tx("상대 기기의 RealCam 버전이 달라 연결할 수 없습니다. 두 기기 모두 최신 버전으로 업데이트하세요.")
+                val camOlder = hj.optInt("v") < RemoteProto.VERSION
+                why = if (camOlder) txf("카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                        camApp.ifBlank { tx("1.0.4 이하") }, appVersion)
+                    else txf("이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RealCam을 최신 버전으로 업데이트하세요.",
+                        appVersion, camApp.ifBlank { "?" })
                 throw IllegalStateException()
             }
             val cn = hj.optString("n")
             val vn = RemoteProto.nonce()
-            RemoteProto.write(o, RemoteProto.T_AUTH, JSONObject().put("n", vn).put("p", RemoteProto.proof(code, "v", cn, vn)).put("name", myName).toString())
+            RemoteProto.write(o, RemoteProto.T_AUTH, JSONObject().put("n", vn).put("p", RemoteProto.proof(code, "v", cn, vn)).put("name", myName)
+                .put("v", RemoteProto.VERSION).put("app", appVersion).toString())
             val ans = RemoteProto.read(inp)
             when (ans.type) {
                 RemoteProto.T_OK -> {
@@ -99,6 +109,7 @@ class RemoteClient(private val listener: Listener) {
             }
             out = o
             listener.onConnected(hj.optString("name").ifBlank { "RealCam" })
+            listener.onCameraVersion(camApp)
             why = tx("카메라와의 연결이 끊겼습니다. 카메라 폰에서 RealCam이 켜져 있는지 확인하세요.")
             Thread({ pinger(o) }, "RealCam-viewer-ping").start()
             val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }

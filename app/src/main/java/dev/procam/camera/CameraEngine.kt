@@ -382,9 +382,21 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             openDevice(newSpec)
         } else {
             closeSession()
-            createSession(newSpec)
+            if (newSpec.extension != null) {
+                // A mode dial turned past 야간 / 스마트 must not open (and at once tear down) a maker extension session on
+                // every stop: open it only once the mode has stayed put for a moment.
+                val r = Runnable {
+                    deferredCreate = null
+                    if (wantedSpec == newSpec && device != null && session == null && extSession == null) createSession(newSpec)
+                }
+                deferredCreate = r
+                handler.postDelayed(r, EXT_SETTLE_MS)
+            } else createSession(newSpec)
         }
     }
+
+    /** A pending (settling) extension session start, see [apply]. */
+    private var deferredCreate: Runnable? = null
 
     @SuppressLint("MissingPermission")
     private fun openDevice(target: SessionSpec) {
@@ -458,13 +470,16 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
 
     private fun closeSession() {
         sessionGeneration++
+        deferredCreate?.let { handler.removeCallbacks(it) }; deferredCreate = null
         try { session?.stopRepeating() } catch (_: Throwable) {}
         try { session?.close() } catch (_: Throwable) {}
         session = null
         try { extSession?.close() } catch (_: Throwable) {}
         extSession = null
         pendingShots.forEach { it.onDone?.invoke() }
-        jpegReader?.close(); jpegReader = null
+        // An extension session still starting up keeps its reader until the framework is done with it: closing it now
+        // makes the framework's own thread throw "Surface was abandoned" and takes the app down.
+        jpegReader?.let { if (it !in extStarting) it.close() }; jpegReader = null
         rawReader?.close(); rawReader = null
         yuvReader?.close(); yuvReader = null
         burst?.let { abandonBurst(it) }
@@ -582,6 +597,15 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
 
     private var extSession: android.hardware.camera2.CameraExtensionSession? = null
     private var extPending = 0
+    /** Readers of extension sessions that have not reported configured / failed yet. */
+    private val extStarting = HashSet<ImageReader>()
+    /** The extension session is done starting: a session that is no longer wanted closes, then its reader. */
+    private fun extStarted(r: ImageReader, es: android.hardware.camera2.CameraExtensionSession?, stale: Boolean) {
+        if (!extStarting.remove(r)) return
+        if (!stale) return
+        try { es?.close() } catch (_: Throwable) {}
+        if (jpegReader !== r) r.close()
+    }
 
     private fun createExtSession(dev: CameraDevice, s: SessionSpec, gen: Int, preview: Surface) {
         val jpeg = s.jpegSize ?: return
@@ -594,20 +618,25 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             cb.onMessage(tx("제조사 AI 처리를 열 수 없어 기본 처리로 바꿉니다") + (why?.let { " ($it)" } ?: ""))
             cb.onExtensionFailed(s)
         }
+        extStarting += r
+        // never heard back (device closed under it): let the reader go after a while
+        handler.postDelayed({ extStarted(r, null, stale = gen != sessionGeneration) }, 8000)
         val cfg = android.hardware.camera2.params.ExtensionSessionConfiguration(s.extension!!, outs, executor,
             object : android.hardware.camera2.CameraExtensionSession.StateCallback() {
                 override fun onConfigured(es: android.hardware.camera2.CameraExtensionSession) {
-                    if (gen != sessionGeneration) { es.close(); return }
+                    if (gen != sessionGeneration) { extStarted(r, es, stale = true); return }
+                    extStarted(r, es, stale = false)
                     extSession = es
                     spec = s
                     setRepeating()
                     cb.onSessionReady(s)
                 }
                 override fun onConfigureFailed(es: android.hardware.camera2.CameraExtensionSession) {
+                    extStarted(r, es, stale = gen != sessionGeneration)
                     if (gen == sessionGeneration) fail(null)
                 }
             })
-        try { dev.createExtensionSession(cfg) } catch (t: Throwable) { fail(t.message) }
+        try { dev.createExtensionSession(cfg) } catch (t: Throwable) { extStarting -= r; fail(t.message) }
     }
 
     /** Only the keys the extension declares may be set (zoom, AF/AE regions, EV on API 34+). */
@@ -1813,6 +1842,26 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
 
     companion object {
         private const val PREVIEW_MAX_EXPOSURE = 100_000_000L
+        /** How long a mode must stay before its maker extension session opens (dials pass 야간 / 스마트 quickly). */
+        const val EXT_SETTLE_MS = 300L
+
+        /**
+         * Last line of defence: the framework's extension session runs its start-up on its own thread and throws there
+         * (e.g. "Surface was abandoned" when a session is torn down mid-start). Uncaught, that ends the whole app; the
+         * session is unwanted by then anyway, so only that thread is let go. Everything else still crashes as before.
+         */
+        fun installExtensionCrashGuard() {
+            if (guardInstalled) return
+            guardInstalled = true
+            val prev = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                val ext = t.name.startsWith("CameraAdvancedExtensionSession") || t.name.startsWith("CameraExtensionSession")
+                if (ext && (e is IllegalArgumentException || e is IllegalStateException)) {
+                    android.util.Log.w("RealCam", "extension session thread ${t.name} ended: ${e.message}")
+                } else prev?.uncaughtException(t, e)
+            }
+        }
+        @Volatile private var guardInstalled = false
         private val EXIF_TAGS = listOf(
             ExifInterface.TAG_DATETIME, ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_DATETIME_DIGITIZED,
             ExifInterface.TAG_SUBSEC_TIME, ExifInterface.TAG_SUBSEC_TIME_ORIGINAL, ExifInterface.TAG_SUBSEC_TIME_DIGITIZED,

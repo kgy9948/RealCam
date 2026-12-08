@@ -1275,3 +1275,46 @@ SLR 불가 (전문 세트 없음)	no SLR (no Expert set)
 실험실 필터 5종, 엑스퍼트 화각 프레임 줌 · 렌즈 제한 해제는 실험실로 옮겼습니다	5 Labs filters; Expert frame-line zoom and the lens unlock options moved to Labs
 새 테마: 미라지 클래식 · 아틀리에 (Claude Edition)	New themes: Mirage Classic and Atelier (Claude Edition)
 '기본' 탭이 있는 설정 화면에도 새 버전 안내가 나오고, SLR · 스냅샷 정보 화면의 ISO가 더 이상 잘리지 않습니다	Settings screens with a Basic tab show the new-version notice too, and ISO no longer gets cut off on the SLR / Snapshot info screen
+모드 다이얼을 빠르게 돌려 야간 · 스마트 모드를 지나칠 때 앱이 꺼지던 문제를 고쳤습니다 (제조사 AI 처리 세션)	Fixed a crash when turning the mode dial quickly past Night or Smart (the maker's AI processing session)
+{0}의 RealCam({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on {0} ({1}) is older than on this phone ({2}). Get the latest version there in Settings › About › Update.
+1.0.4 이하	1.0.4 or older
+이 휴대폰의 RealCam({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.	RealCam on this phone ({0}) is older than on {1} ({2}). Get the latest version in Settings › About › Update.
+카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on the camera phone ({0}) is older than on this device ({1}). Get the latest version there in Settings › About › Update.
+이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.	RealCam on this device ({0}) is older than on the camera phone ({1}). Update to the latest version.
+카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on the camera phone ({0}) is too old to connect to this device ({1}). Get the latest version there in Settings › About › Update.
+이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RealCam을 최신 버전으로 업데이트하세요.	RealCam on this device ({0}) is too old to connect to the camera phone ({1}). Update RealCam on this device to the latest version.
+RealConnect: 두 기기의 RealCam 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다	RealConnect tells you which device to update when the two run different RealCam versions
+실험실 · {0}	Labs · {0}
+정보 · 업데이트	About · Update
+실험 중인 기능입니다. 모두 처음에 꺼져 있고 이 기기(뷰어)에서만 동작합니다. 받은 프리뷰로 계산하므로 실제 사진보다 거칠 수 있고, 카메라 폰의 사진에는 영향이 없습니다.	Experimental features. All start off and run only on this device (the viewer). They work from the received preview, so they can be rougher than the real photo, and they never change the camera phone's photos.
+화면 보조	Screen aids
+초점이 맞은 윤곽을 초록색으로 칠합니다. 수동 초점(MF)을 멀리서 맞출 때	Paints in-focus edges green. For setting manual focus (MF) from a distance
+노출 경고 (지브라)	Exposure warning (zebra)
+하얗게 날아간 부분에 빨간 줄무늬를 그립니다	Draws red stripes over blown-out highlights
+화면 왼쪽 아래에 밝기 분포를 보여 줍니다	Shows the brightness distribution at the bottom left
+3×3 격자	3×3 grid
+이 기기 화면에만 구도용 격자를 그립니다	Draws a composition grid on this screen only
+좌우 반전 보기	Mirror view
+거울처럼 보여 줍니다. 셀카 · 촬영 대상에게 화면을 보여 줄 때 (사진은 그대로)	Shows the picture like a mirror. For selfies or showing your subject the screen (photos stay as they are)
+조작	Controls
+두 손가락으로 줌	Pinch to zoom
+프리뷰를 벌리거나 오므려 카메라 폰의 줌을 바꿉니다	Spread or pinch the preview to change the camera phone's zoom
+연결이 끊기면 진동	Vibrate on disconnect
+카메라와의 연결이 갑자기 끊기면 이 기기가 진동으로 알려 줍니다	This device vibrates when the link to the camera drops unexpectedly
+원격 인터벌 촬영	Remote interval shooting
+켜면 실시간 화면 왼쪽 아래에 [인터벌] 키가 생깁니다. 이 기기가 정해진 간격으로 셔터를 보냅니다 (동영상 모드 · 촬영 중에는 건너뜀). 연결이 끊기면 멈춥니다.	When on, an [Interval] key appears at the bottom left of the live view. This device sends the shutter at the set interval (skipped in video mode or while shooting). It stops when the link drops.
+실험실 모두 끄기	Turn off all Labs
+이 기기	This device
+현재 버전	Current version
+새 버전 확인이 꺼져 있습니다	Update check is off
+아직 최신 버전을 확인하지 못했습니다	Latest version not checked yet
+새 버전 {0}이 있습니다	New version {0} available
+최신 버전입니다 ({0})	Up to date ({0})
+새 버전 자동 확인	Check for updates automatically
+6시간마다 GitHub의 최신 릴리스를 확인합니다. 기기 정보는 보내지 않습니다	Checks GitHub's latest release every 6 hours. No device information is sent
+연결된 카메라	Connected camera
+이 기기와 같은 버전입니다	Same version as this device
+RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요.	RealConnect works best when both devices run the same RealCam version. If they differ, update the older one.
+■ 인터벌 {0}장	■ Interval {0}
+인터벌 {0}초	Interval {0}s
+RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)	RealConnect viewer settings get [Labs] and [About · Update] tabs: focus peaking, zebra, histogram, grid, mirror view, pinch zoom, vibrate on disconnect, remote interval shooting (all off by default)

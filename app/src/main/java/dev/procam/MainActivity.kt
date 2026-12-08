@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dev.procam.camera.CameraEngine.installExtensionCrashGuard()
         if (savedInstanceState == null) pendingImport = sharedText(intent)
         // RealConnect 전용: this device is only a monitor / remote — open straight into RealConnect
         if (savedInstanceState == null && pendingImport == null && !intent.getBooleanExtra(EXTRA_CAMERA, false) && Prefs(this).viewerOnly) {

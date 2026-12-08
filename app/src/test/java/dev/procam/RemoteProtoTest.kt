@@ -35,6 +35,33 @@ class RemoteProtoTest {
         assertEquals(0, RemoteProto.read(inp).payload.size)
     }
 
+    @Test fun olderApp() {
+        assertTrue(RemoteProto.olderApp("1.0.4", "1.0.5"))
+        assertTrue(RemoteProto.olderApp("1.0.9", "1.0.10"))
+        assertTrue(RemoteProto.olderApp("", "1.0.5"))     // before 1.0.5 nothing was sent
+        assertFalse(RemoteProto.olderApp("1.0.5", "1.0.5"))
+        assertFalse(RemoteProto.olderApp("1.0.6", "1.0.5"))
+        assertFalse(RemoteProto.olderApp("1.0.5", ""))
+        assertFalse(RemoteProto.olderApp("", ""))
+    }
+
+    @Test fun frameAnalysis() {
+        val w = 40; val h = 20
+        // left half black, right half white: one vertical edge in the middle, the white half blown out
+        val px = IntArray(w * h) { if (it % w < w / 2) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
+        val (out, hist) = dev.procam.remote.FrameAnalysis.analyze(px, w, h, peak = true, zebra = true, hist = true)
+        assertTrue(out != null && hist != null)
+        assertEquals(w * h, hist!!.sum())
+        assertEquals(w * h / 2, hist[0]); assertEquals(w * h / 2, hist[63])
+        val row = 10 * w
+        assertEquals(dev.procam.remote.FrameAnalysis.PEAK_COLOR, out!![row + w / 2 - 1])   // the edge is marked
+        assertEquals(0, out[row + 5])                                                       // flat black is not
+        assertTrue((w / 2 + 1 until w - 1).any { out[row + it] == dev.procam.remote.FrameAnalysis.ZEBRA_COLOR })   // blown-out stripes
+        val flat = dev.procam.remote.FrameAnalysis.analyze(IntArray(w * h) { 0xFF808080.toInt() }, w, h, peak = true, zebra = true, hist = false)
+        assertTrue(flat.first!!.all { it == 0 } && flat.second == null)                     // a flat grey frame: nothing
+        assertNull(dev.procam.remote.FrameAnalysis.analyze(px, w, h, peak = false, zebra = false, hist = false).first)
+    }
+
     @Test fun oversizeFrameRejected() {
         val bo = ByteArrayOutputStream()
         DataOutputStream(bo).apply { writeByte(RemoteProto.T_JPEG); writeInt(RemoteProto.MAX_FRAME + 1) }

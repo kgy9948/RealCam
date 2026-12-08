@@ -75,6 +75,13 @@ class Prefs(ctx: Context) {
     var rcKeepOn: Boolean
         get() = sp.getBoolean("rc.keepOn", true)
         set(v) = sp.edit().putBoolean("rc.keepOn", v).apply()
+    /** RealConnect 실험실 toggles (viewer only, all off by default). */
+    fun rcLab(key: String): Boolean = sp.getBoolean("rc.lab.$key", false)
+    fun setRcLab(key: String, on: Boolean) = sp.edit().putBoolean("rc.lab.$key", on).apply()
+    /** 원격 인터벌 촬영 seconds (0 = off). */
+    var rcLabInterval: Int
+        get() = sp.getInt("rc.lab.interval", 0)
+        set(v) = sp.edit().putInt("rc.lab.interval", v).apply()
 
     /** 가상 조리개 f-numbers (0 = off): pro modes (Av · M · 프로) and the 사진 mode's own toggle. */
     var virtualF: Float

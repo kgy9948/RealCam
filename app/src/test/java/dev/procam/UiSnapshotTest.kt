@@ -1089,7 +1089,20 @@ class UiSnapshotTest {
         // the camera held sideways (rotated 90°): the picture is turned to stand upright
         rule.runOnUiThread { vm.deviceOrientation = 90; viewer.showForTest("SM-S928N", vm.remote.state(), bmp, connected = true) }
         snap("remote_7_viewer_turned")
-        rule.runOnUiThread { vm.deviceOrientation = 0; vm.updateRemoteEnabled(false) }
+        // different RealCam versions: the older phone is asked to update (this device older → 업데이트 button)
+        rule.runOnUiThread { vm.deviceOrientation = 0; UpdateCheck.current = "1.0.5"; viewer.applyCameraVersion("") }
+        check(viewer.versionNote?.contains("1.0.4") == true && !viewer.selfOlder) { "old camera: ${viewer.versionNote}" }
+        rule.onNodeWithTag("versionNote").assertExists()
+        snap("remote_8_version_camera_older")
+        rule.runOnUiThread { viewer.applyCameraVersion("1.0.6") }
+        check(viewer.selfOlder) { "newer camera: this device updates" }
+        rule.onNodeWithText("업데이트").assertExists()
+        snap("remote_9_version_self_older")
+        rule.runOnUiThread { viewer.applyCameraVersion("1.0.5") }
+        check(viewer.versionNote == null) { "same version: no note" }
+        check(vm.remoteVersionNote("Tab", "")?.contains("Tab") == true && vm.remoteVersionNote("Tab", "1.0.9")?.contains("이 휴대폰") == true &&
+            vm.remoteVersionNote("Tab", "1.0.5") == null) { "camera-side notes" }
+        rule.runOnUiThread { UpdateCheck.current = ""; vm.updateRemoteEnabled(false) }
     }
 
     /** The viewer on a tablet in landscape. */
@@ -1946,5 +1959,109 @@ class UiSnapshotTest {
             rule.runOnUiThread { settings.value = false }
         }
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setShade(dev.procam.ui.Shade.DARK); vm.setExpertModes(false) }
+    }
+
+    /**
+     * Turning the mode dial fast on every theme (both sets, 야간 / 스마트 included) must not crash, and must end on a
+     * mode the theme offers; also with the film roll full (the round dial is the rewind crank then).
+     */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v30DialSpin() {
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        fun spin(k: String) {
+            for (tag in listOf("modeDial", "controlWheel", "modeBar")) {
+                if (rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()) continue
+                rule.onAllNodesWithTag(tag)[0].performTouchInput {
+                    down(center); repeat(20) { moveBy(Offset(-24f, -6f)); advanceEventTime(12) }
+                    repeat(40) { moveBy(Offset(24f, 6f)); advanceEventTime(12) }; up()
+                }
+                rule.onAllNodesWithTag(tag)[0].performTouchInput {
+                    down(Offset(width * 0.85f, height * 0.3f)); repeat(30) { moveBy(Offset(-10f, 8f)); advanceEventTime(8) }; up()
+                }
+            }
+            check(vm.mode in vm.modes) { "$k ends on an offered mode: ${vm.mode} / ${vm.modes}" }
+        }
+        for (skin in testSkins()) {
+            val k = skin.name.lowercase()
+            for (expert in listOf(false, true)) {
+                rule.runOnUiThread { vm.setSkin(skin); vm.setExpertModes(expert); vm.changeMode(CaptureMode.PHOTO.takeIf { it in vm.modes } ?: vm.modes.first()) }
+                rule.onAllNodesWithTag("holdTutorialOk").fetchSemanticsNodes().takeIf { it.isNotEmpty() }?.let { rule.onNodeWithTag("holdTutorialOk").performClick() }
+                // every stop in a row, as a fast dial does
+                rule.runOnUiThread { repeat(2) { vm.modes.forEach { m -> vm.changeMode(m) } } }
+                spin("$k/$expert")
+                rule.onAllNodesWithTag("holdTutorialOk").fetchSemanticsNodes().takeIf { it.isNotEmpty() }?.let { rule.onNodeWithTag("holdTutorialOk").performClick() }
+            }
+            snap("v30_spin_$k")
+        }
+        // film roll full: the round dial is the rewind crank, turning it changes the film and nothing crashes
+        rule.runOnUiThread { vm.updateLab(vm.lab.copy(filmRoll = true, rollSize = 12)); vm.setExpertModes(false) }
+        for (skin in testSkins().filter { it.rewindDial }) {
+            rule.runOnUiThread { vm.setSkin(skin); vm.changeMode(CaptureMode.PHOTO); vm.loadNewFilm(); repeat(vm.rollSize) { vm.onFilmShot() } }
+            check(vm.filmOut) { "${skin.name} roll full" }
+            rule.onNodeWithTag("rewindDial").performTouchInput {
+                down(Offset(width * 0.5f, height * 0.05f))
+                repeat(90) { i -> val a = Math.toRadians(i * 9.0); moveTo(Offset(center.x + width * 0.45f * Math.sin(a).toFloat(), center.y - height * 0.45f * Math.cos(a).toFloat())); advanceEventTime(10) }
+                up()
+            }
+            rule.mainClock.advanceTimeBy(2500)
+            check(vm.filmShots == 0 && !vm.filmOut) { "${skin.name} rewound by turning: ${vm.filmShots}" }
+        }
+        rule.runOnUiThread { vm.updateLab(dev.procam.camera.LabSettings()); vm.setSkin(dev.procam.ui.Skin.STANDARD) }
+    }
+
+    /** RealConnect viewer: 설정 · 실험실 · 정보 · 업데이트 tabs, and the 실험실 tools over the live picture. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v31RealConnectLabs() {
+        val vm = setup()
+        val viewer = dev.procam.RemoteViewerModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { dev.procam.ui.RemoteViewerScreen(viewer) {} } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        check(viewer.labCount == 0) { "RealConnect labs start off" }
+        val bmp = android.graphics.Bitmap.createBitmap(720, 960, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+            val c = android.graphics.Canvas(b)
+            c.drawColor(0xFF6FA8DC.toInt())
+            c.drawRect(0f, 600f, 720f, 960f, android.graphics.Paint().apply { color = 0xFF6AA84F.toInt() })
+            c.drawCircle(500f, 220f, 110f, android.graphics.Paint().apply { color = 0xFFFFFFFF.toInt() })
+            c.drawRect(80f, 420f, 300f, 700f, android.graphics.Paint().apply { color = 0xFF202020.toInt() })
+        }
+        rule.runOnUiThread { UpdateCheck.current = "1.0.5"; UpdateCheck.latest = "1.0.6"; viewer.showForTest("SM-S928N", vm.remote.state(), bmp, connected = true); viewer.applyCameraVersion("1.0.5") }
+        rule.onAllNodesWithTag("viewerGear")[0].performClick()
+        rule.onNodeWithTag("viewerSettings").assertExists()
+        snap("v31_1_tab_settings")
+        rule.onNodeWithTag("rcTab_1").performClick()
+        snap("v31_2_tab_labs")
+        for (k in listOf("peak", "zebra", "hist", "grid", "pinch", "buzz")) rule.onNodeWithTag("rcLab_$k").performScrollTo().performClick()
+        rule.onNodeWithTag("rcLabInterval_5").performScrollTo().performClick()
+        check(viewer.labPeak && viewer.labZebra && viewer.labHist && viewer.labGrid && viewer.labPinch && viewer.labBuzz && viewer.labInterval == 5 && viewer.labCount == 7) { "labs on" }
+        snap("v31_3_tab_labs_on")
+        rule.onNodeWithTag("rcTab_2").performClick()
+        rule.onNodeWithTag("rcAbout", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("rcUpdate").assertExists()
+        snap("v31_4_tab_about")
+        rule.onAllNodesWithContentDescription("뒤로")[0].performClick()
+        rule.runOnUiThread { viewer.analyzeNowForTest(bmp) }
+        check(viewer.overlay != null && viewer.histogram != null) { "analysis ran" }
+        rule.onNodeWithTag("rcHist").assertExists()
+        rule.onNodeWithTag("rcInterval").assertExists()
+        snap("v31_5_live_tools")
+        rule.runOnUiThread { viewer.updateLab("mirror", true) }
+        snap("v31_6_live_mirror")
+        // interval: the viewer sends the shutter itself every N seconds while connected
+        rule.onNodeWithTag("rcInterval").performClick()
+        check(viewer.intervalOn) { "interval starts" }
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(11))
+        check(viewer.intervalShots >= 2) { "interval shots: ${viewer.intervalShots}" }
+        snap("v31_7_interval_running")
+        rule.onNodeWithTag("rcInterval").performClick()
+        check(!viewer.intervalOn) { "interval stops" }
+        rule.runOnUiThread { viewer.labsOff() }
+        check(viewer.labCount == 0 && viewer.overlay == null && viewer.histogram == null) { "labs off clears the overlays" }
+        rule.runOnUiThread { UpdateCheck.latest = null; UpdateCheck.current = "" }
     }
 }

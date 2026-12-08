@@ -1034,7 +1034,8 @@ private fun RemotePage(vm: CameraViewModel) {
                         modifier = Modifier.testTag("remoteCode"))
                     Text(
                         when {
-                            vm.remoteViewer != null -> txf("연결됨: {0}", vm.remoteViewer)
+                            vm.remoteViewer != null -> txf("연결됨: {0}", vm.remoteViewer) +
+                                (vm.remoteViewerVersion?.let { v -> vm.remoteVersionNote(vm.remoteViewer ?: "", v) }?.let { "\n" + it } ?: "")
                             link == null -> tx("Wi-Fi 또는 핫스폿에 연결되어 있지 않습니다")
                             else -> txf("대기 중 · {0}:{1}", link.hosts.first(), link.port)
                         },

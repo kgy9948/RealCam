@@ -55,6 +55,13 @@ class RemoteViewerActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 정보 · 업데이트 tab: a newer release shows a dot on the gear; installing continues after "allow" in Settings
+        UpdateCheck.check(this)
+        UpdateInstall.onResume(this)
+    }
+
     /** 촬영 모드로 전환: back to (or into) the camera; [keepViewerOnly] false also stops opening straight into RealConnect. */
     private fun toCamera(keepViewerOnly: Boolean) {
         if (!keepViewerOnly) Prefs(this).viewerOnly = false
@@ -109,6 +116,27 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
 
     var status by mutableStateOf(Status.IDLE); private set
     var error by mutableStateOf<String?>(null); private set
+    /** The camera phone runs another RealCam version: who should update (shown over the picture until closed). */
+    var versionNote by mutableStateOf<String?>(null); private set
+    /** True when it is this device that is older (the note then offers the download). */
+    var selfOlder by mutableStateOf(false); private set
+    fun closeVersionNote() { versionNote = null }
+    /** Which phone should update, from the camera phone's RealCam version ("" = 1.0.4 or older). */
+    /** The connected camera phone's RealCam version ("" = 1.0.4 or older, null = not connected yet). */
+    var cameraVersion by mutableStateOf<String?>(null); private set
+    internal fun applyCameraVersion(version: String) {
+        cameraVersion = version
+        val mine = dev.procam.UpdateCheck.current
+        selfOlder = mine.isNotBlank() && RemoteProto.olderApp(mine, version)
+        versionNote = when {
+            mine.isBlank() -> null
+            RemoteProto.olderApp(version, mine) ->
+                txf("카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                    version.ifBlank { tx("1.0.4 이하") }, mine)
+            selfOlder -> txf("이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.", mine, version)
+            else -> null
+        }
+    }
     override var cameraName by mutableStateOf(""); private set
     var frame by mutableStateOf<Bitmap?>(null); private set
     var frameAt by mutableStateOf(0L); private set
@@ -135,6 +163,85 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
     fun updateSaver(on: Boolean) { saver = on; prefs.rcSaver = on; pushStream() }
     fun updateReconnect(on: Boolean) { reconnect = on; prefs.rcReconnect = on }
     fun updateKeepOn(on: Boolean) { keepOn = on; prefs.rcKeepOn = on }
+
+    // ---- RealConnect 실험실 (this viewer only, all off by default)
+    var labPeak by mutableStateOf(prefs.rcLab("peak")); private set
+    var labZebra by mutableStateOf(prefs.rcLab("zebra")); private set
+    var labHist by mutableStateOf(prefs.rcLab("hist")); private set
+    var labGrid by mutableStateOf(prefs.rcLab("grid")); private set
+    var labMirror by mutableStateOf(prefs.rcLab("mirror")); private set
+    var labPinch by mutableStateOf(prefs.rcLab("pinch")); private set
+    var labBuzz by mutableStateOf(prefs.rcLab("buzz")); private set
+    /** 원격 인터벌 촬영: seconds between shots (0 = off); started from the live screen. */
+    var labInterval by mutableIntStateOf(prefs.rcLabInterval); private set
+    fun updateLab(key: String, on: Boolean) {
+        prefs.setRcLab(key, on)
+        when (key) {
+            "peak" -> labPeak = on; "zebra" -> labZebra = on; "hist" -> labHist = on; "grid" -> labGrid = on
+            "mirror" -> labMirror = on; "pinch" -> labPinch = on; "buzz" -> labBuzz = on
+        }
+        if (!labPeak && !labZebra) overlay = null
+        if (!labHist) histogram = null
+    }
+    fun updateLabInterval(sec: Int) {
+        labInterval = sec; prefs.rcLabInterval = sec
+        if (sec == 0) stopInterval()
+    }
+    fun labsOff() {
+        listOf("peak", "zebra", "hist", "grid", "mirror", "pinch", "buzz").forEach { updateLab(it, false) }
+        updateLabInterval(0)
+    }
+    val labCount: Int get() = listOf(labPeak, labZebra, labHist, labGrid, labMirror, labPinch, labBuzz, labInterval > 0).count { it }
+
+    /** Focus peaking / zebra overlay (same orientation as [frame]) and the 64-bin luma histogram. */
+    var overlay by mutableStateOf<Bitmap?>(null); private set
+    var histogram by mutableStateOf<IntArray?>(null); private set
+    private val analyzing = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val analyzer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-viewer-analysis").apply { isDaemon = true } }
+    /** Works on the newest frame only: a frame that arrives while the last one is still being looked at is skipped. */
+    private fun analyze(bmp: Bitmap) {
+        val peak = labPeak; val zebra = labZebra; val hist = labHist
+        if (!peak && !zebra && !hist) return
+        if (!analyzing.compareAndSet(false, true)) return
+        analyzer.execute {
+            try {
+                val r = dev.procam.remote.FrameAnalysis.run(bmp, peak, zebra, hist)
+                post { if (labPeak || labZebra) overlay = r.overlay; if (labHist) histogram = r.hist }
+            } catch (_: Throwable) {
+            } finally { analyzing.set(false) }
+        }
+    }
+
+    /** Tests: the analysis of [bmp] right away (the real one runs off the main thread on each frame). */
+    internal fun analyzeNowForTest(bmp: Bitmap) {
+        val r = dev.procam.remote.FrameAnalysis.run(bmp, labPeak, labZebra, labHist)
+        overlay = r.overlay; histogram = r.hist
+    }
+
+    var intervalOn by mutableStateOf(false); private set
+    var intervalShots by mutableIntStateOf(0); private set
+    private val intervalTick = object : Runnable {
+        override fun run() {
+            if (!intervalOn || status != Status.CONNECTED || labInterval <= 0) { intervalOn = false; return }
+            // a video mode's shutter would start / stop recording: wait instead
+            if (state?.optBoolean("video") != true && state?.optBoolean("busy") != true) { send("shutter"); intervalShots++ }
+            main.postDelayed(this, labInterval * 1000L)
+        }
+    }
+    fun toggleInterval() {
+        if (intervalOn) { stopInterval(); return }
+        if (labInterval <= 0 || status != Status.CONNECTED) return
+        intervalOn = true; intervalShots = 0
+        main.post(intervalTick)
+    }
+    private fun stopInterval() { intervalOn = false; main.removeCallbacks(intervalTick) }
+
+    private fun buzz() {
+        runCatching {
+            val v = getApplication<Application>().getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator ?: return
+            v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180, 120, 380), -1))
+        }
+    }
     fun updateViewerOnly(on: Boolean) { viewerOnly = on; prefs.viewerOnly = on }
     fun updateSkin(s: dev.procam.ui.Skin) { dev.procam.ui.Themes.skin = s; prefs.skin = s }
     fun forgetLast() { prefs.remoteLast = null; last = null }
@@ -217,7 +324,8 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
                 last = saved
             }
         }
-        override fun onFrame(bmp: Bitmap) = post { frame = bmp; frameAt = android.os.SystemClock.uptimeMillis() }
+        override fun onCameraVersion(version: String) = post { applyCameraVersion(version) }
+        override fun onFrame(bmp: Bitmap) = post { frame = bmp; frameAt = android.os.SystemClock.uptimeMillis(); analyze(bmp) }
         override fun onState(state: JSONObject) = post { this@RemoteViewerModel.state = state }
         override fun onThumb(meta: JSONObject, bmp: Bitmap?) = post {
             val n = meta.optInt("n")
@@ -245,8 +353,11 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
         }
         override fun onClosed(why: String?) = post {
             val wasUp = status == Status.CONNECTED || reconnecting
+            if (why != null && status == Status.CONNECTED && labBuzz) buzz()
+            stopInterval()
             status = Status.IDLE
             frame = null
+            overlay = null; histogram = null
             state = null
             main.removeCallbacks(rateTick)
             if (why != null) error = why

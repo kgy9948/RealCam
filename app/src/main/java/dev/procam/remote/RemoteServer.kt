@@ -26,6 +26,8 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
     interface Listener {
         /** A viewer connected (name) or left (null). Called on a network thread. */
         fun onViewer(name: String?)
+        /** The viewer's RealCam version ("" = before 1.0.5) and protocol, right after it connected (or was turned away). */
+        fun onViewerVersion(name: String, version: String, compatible: Boolean) {}
         /** A command from the viewer. Called on a network thread. */
         fun onCommand(cmd: JSONObject)
     }
@@ -34,6 +36,8 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
     @Volatile private var server: ServerSocket? = null
     @Volatile private var code = "0000"
     @Volatile private var name = "RealCam"
+    /** This phone's RealCam version, sent in HELLO. */
+    private val appVersion: String = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
     private val lockout = RemoteProto.Lockout()
     private val client = AtomicReference<Client?>(null)
     private val sendExec = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-remote-tx") }
@@ -98,7 +102,7 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
             val inp = DataInputStream(BufferedInputStream(sock.getInputStream()))
             val out = DataOutputStream(BufferedOutputStream(sock.getOutputStream(), 64 * 1024))
             val cn = RemoteProto.nonce()
-            RemoteProto.write(out, RemoteProto.T_HELLO, JSONObject().put("v", RemoteProto.VERSION).put("name", name).put("n", cn).toString())
+            RemoteProto.write(out, RemoteProto.T_HELLO, JSONObject().put("v", RemoteProto.VERSION).put("name", name).put("n", cn).put("app", appVersion).toString())
             val auth = RemoteProto.read(inp)
             if (auth.type != RemoteProto.T_AUTH) { sock.close(); return }
             val j = JSONObject(auth.text)
@@ -113,6 +117,10 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
             lockout.ok(who)
             RemoteProto.write(out, RemoteProto.T_OK, JSONObject().put("p", RemoteProto.proof(code, "c", cn, vn)).toString())
             val viewerName = j.optString("name").take(40).ifBlank { who }
+            // a viewer from before 1.0.5 sends no "v": it speaks protocol 1
+            val compatible = j.optInt("v", 1) == RemoteProto.VERSION
+            listener.onViewerVersion(viewerName, j.optString("app").take(20), compatible)
+            if (!compatible) { sock.close(); return }
             me = Client(sock, out, viewerName)
             // One viewer at a time: the newest wins (an old one is often just a dead Wi-Fi link).
             client.getAndSet(me)?.close()

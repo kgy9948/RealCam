@@ -8,7 +8,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.0.4-orange)
+![Version](https://img.shields.io/badge/version-1.0.5-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -45,7 +45,7 @@
 | 🌐 **한국어 / English** | 설정 › 디자인 › 언어: 휴대폰 설정 따라 · 한국어 · English. 휴대폰이 한국어가 아니면 처음부터 English |
 | 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · RealCam PRO, 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
 | 🎨 **테마 28종** | 색만이 아니라 배치 · 버튼 · 줌 · 모드 다이얼 · 빠른 설정 · 셔터음 · 설정 화면 · 시작 애니메이션이 테마마다 통째로 바뀝니다 |
-| 📡 **RealConnect** | 같은 Wi-Fi · 핫스폿의 다른 휴대폰 · 태블릿에서 이 카메라 화면을 보고 셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 · WB · 초점 · 필터 조작 (4자리 코드 또는 QR). DISP로 라이브 / 정보 / 촬영 정보 / 최근 사진 |
+| 📡 **RealConnect** | 같은 Wi-Fi · 핫스폿의 다른 휴대폰 · 태블릿에서 이 카메라 화면을 보고 셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 · WB · 초점 · 필터 조작 (4자리 코드 또는 QR). DISP로 라이브 / 정보 / 촬영 정보 / 최근 사진. 뷰어 **실험실**(포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌, 모두 기본 꺼짐)과 **정보 · 업데이트** 탭, 버전이 다르면 업데이트 안내 |
 | 🖼️ **사진 꾸미기** | 워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장할 때 JPEG에 넣습니다 (RAW는 그대로) |
 | 🔒 **AE/AF 잠금 버튼** | 뷰파인더 옆 버튼으로 마지막에 누른 곳의 초점 · 노출 고정 / 해제 |
 | 🔄 **회전** | 패널이 이전 모습과 겹쳐지며 한 번에 돌고, 다 돈 뒤 창 전체가 따라 돌아 시스템 스크린샷도 든 방향대로. 자동 · 세로 · 가로 · 테마 따라 |
@@ -100,7 +100,7 @@
 또는 PC에서:
 
 ```powershell
-adb install -r RealCam-1.0.4.apk
+adb install -r RealCam-1.0.5.apk
 ```
 
 > [!TIP]
@@ -194,13 +194,13 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **New themes** (1.0.4): Mirage Classic (early-mirrorless screen, soft keys, power-zoom bar, control wheel) and Atelier (Claude Edition: ivory paper and terracotta, pencil shutter sound).
 - **Frame-line zoom** (1.0.3, a Labs option since 1.0.4): on the Expert theme, 35 · 50 mm digital zoom keeps the full view on screen and draws a white frame (outside dimmed) for what the photo will hold; 75 mm, covered by the telephoto, zooms the picture as before.
 - **28 themes** that change the whole camera screen: layout, buttons, zoom, mode dial, quick panel, shutter sound, settings screen and launch animation.
-- **RealConnect**: view and control this camera from another phone or tablet running RealCam on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens.
+- **RealConnect**: view and control this camera from another phone or tablet running RealCam on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens, plus viewer Labs (focus peaking, zebra, histogram, grid, mirror, pinch zoom, remote interval) and a version check between the two devices.
 - **Photo marks**: watermarks, info straps and frames baked into the JPEG (RAW untouched).
 - **Full manual control**: ISO, shutter (1/8000–30 s), EV, Kelvin white balance from the sensor's own calibration, MF / AF, an AE/AF lock button.
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RealCam-1.0.4.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RealCam-1.0.5.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---
