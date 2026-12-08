@@ -85,6 +85,17 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.0.4", "2026-12-09",
+        listOf(
+            tx("실험실 탭(설정 › 디자인 다음): 모든 기능은 처음에 꺼져 있고, 프리셋으로 한 번에 켜고 끌 수 있습니다"),
+            tx("스냅샷 · SLR 모드 강제 사용: 지원하지 않는 테마에서도 켤 수 있습니다 (클래식 테마는 SLR, 카메라 테마는 스냅샷 불가)"),
+            tx("필름 카메라 체험(클래식 테마): 컷 수 제한 · 필름 감기 · 다 찍으면 다이얼 되감기나 밀어서 필름 교체 · 현상 기다리기"),
+            tx("실험실 필터 5종, 엑스퍼트 화각 프레임 줌 · 렌즈 제한 해제는 실험실로 옮겼습니다"),
+            tx("새 테마: 미라지 클래식 · 아틀리에 (Claude Edition)"),
+            tx("'기본' 탭이 있는 설정 화면에도 새 버전 안내가 나오고, SLR · 스냅샷 정보 화면의 ISO가 더 이상 잘리지 않습니다"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.3", "2026-12-09",
         listOf(
             tx("엑스퍼트 테마의 디지털 줌: 35 · 50mm처럼 렌즈를 잘라 쓰는 줌은 화면을 넓은 화각 그대로 두고 흰 화각 프레임선(바깥은 어둡게, 모서리에 mm)으로 찍힐 범위를 보여 줍니다. 사진은 그 화각으로 찍히고, 망원 렌즈가 맡는 75mm는 그대로 확대됩니다"),
