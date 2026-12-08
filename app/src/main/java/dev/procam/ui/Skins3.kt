@@ -232,7 +232,7 @@ private fun MetalTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSett
         // frame counter window
         Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF111111)).padding(3.dp).clip(CircleShape).background(Color(0xFF2A2A2A)),
             contentAlignment = Alignment.Center) {
-            Text("${vm.shutterTick % 40}", color = Color(0xFFF2F2EF), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.rotate(rot))
+            Text("${if (vm.filmOn) vm.filmCounter else vm.shutterTick % 40}", color = Color(0xFFF2F2EF), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.rotate(rot))
         }
         Spacer(Modifier.width(6.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -298,7 +298,7 @@ private fun HalfTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSetti
             })
             Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF111111)).padding(4.dp).clip(CircleShape).background(Color(0xFFEDEAE3)),
                 contentAlignment = Alignment.Center) {
-                Text("${vm.shutterTick % 72}", color = Color(0xFF2A2622), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.rotate(rot))
+                Text("${if (vm.filmOn) vm.filmCounter else vm.shutterTick % 72}", color = Color(0xFF2A2622), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, modifier = Modifier.rotate(rot))
             }
         }
         Spacer(Modifier.weight(1f))
@@ -421,7 +421,7 @@ internal fun Skin3Bottom(skin: Skin, vm: CameraViewModel, rot: Float, dial: Dial
             ShutterButton(vm, rot, ShutterFace.THREADED)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ModeRoundDial(vm, 90.dp)
-                Text(vm.mode.title, color = TextDim, fontSize = 10.sp, maxLines = 1, modifier = Modifier.widthIn(max = 100.dp))
+                DialCaption(vm)
             }
         }
         Skin.HALF -> { SkinModes(skin, vm, dial); row(GalleryLook.PRINT, ShutterFace.CHROME, FlipLook.WHEEL, gs = 52.dp, fs = 44.dp, pad = 30.dp) }

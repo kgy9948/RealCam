@@ -87,7 +87,7 @@ data class FilterParams(
     }
 }
 
-enum class FilterCategory(val label: String) { BASIC(tx("기본")), FILM(tx("필름")), MONO(tx("흑백")), POINT(tx("포인트")), MINE(tx("내 프리셋")) }
+enum class FilterCategory(val label: String) { BASIC(tx("기본")), FILM(tx("필름")), MONO(tx("흑백")), POINT(tx("포인트")), LAB(tx("실험실")), MINE(tx("내 프리셋")) }
 
 data class FilterPreset(
     val id: String,
@@ -109,6 +109,31 @@ object FilterPresets {
     private fun point(id: String, name: String, hue: Float, width: Float, swatch: Long) =
         FilterPreset("point_$id", name, FilterParams(keep = 1f, keepHue = hue, keepWidth = width, contrast = 0.06f), swatch, P,
             txf("{0} 계열만 컬러로 남기고 나머지는 흑백", tx(dev.procam.L.ko(name).removeSuffix("만")).lowercase()))
+
+    /** 실험실 › 실험실 필터 프리셋: shown as their own tab only while that switch is on. */
+    val lab: List<FilterPreset> = listOf(
+        FilterPreset("lab_expired", tx("만료 필름"), FilterParams(
+            contrast = -0.18f, saturation = -0.22f, temperature = 0.18f, tint = 0.12f, fade = 0.32f, filmCurve = 0.25f,
+            shadowColor = Rgb(0.5f, 0.42f, 0.56f), highlightColor = Rgb(0.62f, 0.56f, 0.4f), split = 0.45f,
+            vignette = 0.3f, grain = 0.45f, grainSize = 1.4f, grainRough = 0.7f, grainColor = 0.6f,
+        ), 0xFFB79A7E, FilterCategory.LAB, tx("유통기한이 지난 필름 · 들뜬 검정, 마젠타 그림자, 거친 색 입자")),
+        FilterPreset("lab_xpro", tx("크로스 프로세스"), FilterParams(
+            contrast = 0.32f, saturation = 0.28f, highlights = -0.1f, temperature = -0.05f, tint = -0.18f, filmCurve = 0.55f,
+            shadowColor = Rgb(0.36f, 0.42f, 0.66f), highlightColor = Rgb(0.66f, 0.64f, 0.34f), split = 0.6f, vignette = 0.2f, grain = 0.18f,
+        ), 0xFF9CCC65, FilterCategory.LAB, tx("슬라이드 필름을 네거티브 약품으로 현상한 듯 · 노란 하이라이트, 파란 그림자, 강한 대비")),
+        FilterPreset("lab_push", tx("2스톱 증감"), FilterParams(
+            exposure = 0.25f, contrast = 0.4f, shadows = -0.2f, saturation = 0.08f, filmCurve = 0.5f,
+            grain = 0.55f, grainSize = 1.6f, grainRough = 0.8f, grainColor = 0.3f,
+        ), 0xFF5D4037, FilterCategory.LAB, tx("ISO를 두 단 올려 찍고 길게 현상한 필름 · 깊은 검정, 큰 입자")),
+        FilterPreset("lab_ir", tx("적외선 흉내"), FilterParams(
+            mono = 1f, monoMix = Rgb(0.15f, 1.05f, -0.2f), contrast = 0.3f, highlights = 0.15f, filmCurve = 0.4f, halation = 0.35f,
+            grain = 0.3f, vignette = 0.25f,
+        ), 0xFFECEFF1, FilterCategory.LAB, tx("흑백 적외선 필름처럼 · 하얀 나뭇잎, 어두운 하늘, 번지는 빛")),
+        FilterPreset("lab_selenium", tx("셀레늄 토닝"), FilterParams(
+            mono = 1f, contrast = 0.2f, filmCurve = 0.35f, shadowColor = Rgb(0.56f, 0.44f, 0.5f), highlightColor = Rgb(0.52f, 0.5f, 0.47f),
+            split = 0.55f, grain = 0.22f,
+        ), 0xFF8E6E7A, FilterCategory.LAB, tx("흑백 인화지를 셀레늄으로 토닝 · 자줏빛 그림자")),
+    )
 
     val all: List<FilterPreset> = listOf(
         ORIGINAL,
@@ -217,7 +242,7 @@ object FilterPresets {
         point("pink", tx("분홍만"), 330f, 20f, 0xFFEC407A),
     )
 
-    fun byId(id: String): FilterPreset? = all.firstOrNull { it.id == id }
+    fun byId(id: String): FilterPreset? = all.firstOrNull { it.id == id } ?: lab.firstOrNull { it.id == id }
 }
 
 /** A look the user built in the editor; stored locally and shareable as a text code. */

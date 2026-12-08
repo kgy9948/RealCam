@@ -504,7 +504,7 @@ internal fun Skin2Bottom(skin: Skin, vm: CameraViewModel, rot: Float, dial: Dial
             ShutterButton(vm, rot, ShutterFace.CHROME)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 ModeRoundDial(vm, 88.dp)
-                Text(vm.mode.title, color = TextDim, fontSize = 10.sp, maxLines = 1, modifier = Modifier.widthIn(max = 100.dp))
+                DialCaption(vm)
             }
         }
         Skin.TILE -> { PivotModes(vm); row(GalleryLook.SQUARE, ShutterFace.FLUENT, FlipLook.SQUARE, gs = 46.dp, fs = 46.dp) }
@@ -588,6 +588,8 @@ internal fun Shutter2Art(face: ShutterFace, red: Boolean, night: Boolean = false
             ShutterFace.DISC -> discFace(red)
             ShutterFace.INSTANT -> instantFace(red)
             ShutterFace.GLASSY -> glassyFace(red)
+            ShutterFace.NEX -> nexFace(red)
+            ShutterFace.ATELIER -> atelierFace(red)
             else -> Unit
         }
     }

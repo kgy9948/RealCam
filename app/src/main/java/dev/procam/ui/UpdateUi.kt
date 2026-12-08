@@ -55,6 +55,19 @@ fun UpdateDot(inset: androidx.compose.ui.unit.Dp = 0.dp, content: @Composable ()
     }
 }
 
+/** Icon of the 기본 tab in the tabbed settings frames: the red dot while a newer release is out (the update banner is on that tab). */
+@Composable
+internal fun HomeTabDot(page: Any?, content: @Composable () -> Unit) {
+    if (page == null) UpdateDot(inset = 1.dp, content) else content()
+}
+
+/** Name of the 기본 tab: "새 버전" while a newer release is out, so the tab itself says where the update notice is. */
+internal fun homeTabLabel(long: Boolean = false): String = when {
+    !UpdateCheck.available -> dev.procam.tx("기본")
+    long -> dev.procam.txf("기본 · 새 버전 {0}", UpdateCheck.latest ?: "")
+    else -> dev.procam.tx("새 버전")
+}
+
 /** Same dot drawn over a settings key built from a Box (put it first in the modifier chain, so it is not clipped). */
 fun Modifier.updateDot(): Modifier = drawWithContent {
     drawContent()

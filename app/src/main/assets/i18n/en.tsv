@@ -1175,3 +1175,97 @@ RealCam 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 �
 RealCam PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)	SLR mode is now available on the RealCam PRO theme too (Expert modes)
 RealCam 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다	Expert modes cannot be picked on the RealCam Simple theme. Switch to another theme and your choice comes back
 화각 키가 정확한 초점 거리로 갑니다 (50을 누르면 51mm가 되던 문제 수정)	Focal length keys land on the exact focal length (fixed 50 going to 51mm)
+새 필름 · {0}장	New film · {0} shots
+필름을 갈아주세요	Please change the film
+필름을 감아주세요	Please wind the film
+연필 스케치 + 종이 탭	Pencil sketch + paper tap
+실험실	Labs
+만료 필름	Expired film
+유통기한이 지난 필름 · 들뜬 검정, 마젠타 그림자, 거친 색 입자	Out-of-date film · lifted blacks, magenta shadows, coarse colour grain
+크로스 프로세스	Cross process
+슬라이드 필름을 네거티브 약품으로 현상한 듯 · 노란 하이라이트, 파란 그림자, 강한 대비	Slide film developed in negative chemistry · yellow highlights, blue shadows, hard contrast
+2스톱 증감	Push 2 stops
+ISO를 두 단 올려 찍고 길게 현상한 필름 · 깊은 검정, 큰 입자	Film shot two stops faster and developed longer · deep blacks, big grain
+적외선 흉내	Faux infrared
+흑백 적외선 필름처럼 · 하얀 나뭇잎, 어두운 하늘, 번지는 빛	Like black-and-white infrared film · white leaves, dark sky, glowing light
+셀레늄 토닝	Selenium toning
+흑백 인화지를 셀레늄으로 토닝 · 자줏빛 그림자	A black-and-white print toned in selenium · purplish shadows
+현상 중 · 이 롤을 다 찍으면 볼 수 있습니다 ({0}/{1})	Developing · you can see them when this roll is finished ({0}/{1})
+현상 중	Developing
+{0}장을 다 찍었습니다 · 모드 다이얼을 크랭크처럼 두 바퀴 돌려 되감으세요 (탭하면 자동)	All {0} shots taken · turn the mode dial twice like a crank to rewind (tap: automatic)
+되감기 크랭크 · 돌리거나 탭하면 필름을 되감습니다	Rewind crank · turn it or tap to rewind the film
+↻ 되감기	↻ Rewind
+{0}장 팩을 다 찍었습니다 · 밀어서 새 필름 팩을 넣으세요	The {0}-shot pack is used up · slide to load a new pack
+{0}장을 다 찍었습니다 · 밀어서 새 필름을 넣으세요	All {0} shots taken · slide to load a new roll
+밀어서 새 필름 넣기	Slide to load new film
+밀어서 팩 교체  ▶▶	Slide to change pack  ▶▶
+밀어서 필름 교체  ▶▶	Slide to change film  ▶▶
+레버를 끝까지 젖히세요	Swing the lever all the way
+썸휠을 왼쪽으로 굴리세요	Roll the thumbwheel to the left
+ADV 스위치를 끝까지 미세요	Push the ADV switch to the end
+나온 사진을 아래로 뽑으세요	Pull the print down and out
+필름 감기 레버	Film advance lever
+필름 감기 썸휠	Film advance thumbwheel
+필름 감기 ADV 스위치	Film advance ADV switch
+나온 사진 뽑기	Pull out the print
+노트	Notes
+{0}개 렌즈	{0} lenses
+프레임 줌	Frame zoom
+필름 {0}장	Film {0}
+와인딩	Winding
+현상	Developing
+실험실 필터	Labs filters
+숨은 렌즈 강제 표시 · 물리 렌즈 · 미공개 해상도처럼 제한을 푸는 옵션은 설정 › 실험실로 옮겼습니다.	Options that lift limits (forcing hidden lenses, physical lenses, unlisted resolutions) moved to Settings › Labs.
+실험 중인 기믹과 제한을 푸는 옵션입니다. 모든 항목은 처음에 꺼져 있고, 켜도 사진 파일에는 영향이 없습니다(필터 프리셋 제외).	Experimental gimmicks and limit-lifting options. Everything starts off; turning them on does not change your photo files (except the filter presets).
+한 번에 켜기	Turn on at once
+필름 카메라 체험: 클래식 테마에서 24장 롤 · 필름 감기 · 현상 기다리기를 함께 켭니다.	Film camera experience: a 24-shot roll, film winding and waiting for development together, on the classic themes.
+필름 카메라 체험	Film camera experience
+모드 모두 열기	Open all modes
+모두 끄기	All off
+스냅샷 모드 강제 사용	Force Snapshot mode
+스냅샷이 없는 테마에도 스냅샷 모드(촬영 정보만 보이다가 셔터를 누르고 있는 동안만 화면이 보이는 자동 노출 모드)를 넣습니다. 일반·전문 세트 모두. 카메라 테마 계열은 스냅샷을 쓸 수 없습니다.	Adds Snapshot mode (automatic exposure; the screen shows shooting info and the live picture only while you hold the shutter) to themes without it, in both mode sets. Camera-family themes cannot use Snapshot.
+SLR 모드 강제 사용	Force SLR mode
+SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RealCam 심플은 전문 세트가 없어 쓸 수 없습니다.	Adds SLR mode (P · Av · Tv · M) to the Expert set of themes without it. Classic-family themes cannot use SLR, and RealCam Simple has no Expert set.
+지금 테마 '{0}': 	Current theme '{0}': 
+스냅샷 	Snapshot 
+기본 포함	built in
+사용 불가 (카메라 테마)	not available (camera theme)
+실험실로 켜짐	on through Labs
+사용 불가 (전문 세트 없음)	not available (no Expert set)
+사용 불가 (클래식 테마)	not available (classic theme)
+ · 전문 세트에서 보입니다	 · shown in the Expert set
+엑스퍼트 테마	Expert theme
+화각 프레임 줌	Frame-line zoom
+엑스퍼트 테마에서 디지털 줌을 하면 화면은 넓게 둔 채 28 · 35 · 50 · 75mm 화각 프레임선만 그립니다(사진은 그 화각으로 저장). 다음 광학 렌즈 앞까지만, 동영상은 제외. 끄면 화면이 그대로 확대됩니다.	On the Expert theme, digital zoom keeps the wide view and draws 28 · 35 · 50 · 75mm frame lines (the photo is saved at that angle). Only up to the next optical lens, not for video. Off: the screen simply zooms in.
+필름 카메라 (클래식 테마)	Film camera (classic themes)
+필름 컷 수 제한	Limit shots per roll
+한 롤에 찍을 수 있는 장수를 정합니다. 다 찍으면 '필름을 갈아주세요'가 나오고 셔터가 잠깁니다. 모드 다이얼이 있는 테마(파인드 · 프리즘 · 메탈)는 다이얼을 크랭크처럼 돌려 되감고, 나머지(실루엣 · 하프 · 세라믹 · 인스턴트)는 밀어서 새 필름을 넣습니다. 카운터가 0으로 돌아갑니다.	Sets how many shots a roll holds. When it is used up, 'Please change the film' appears and the shutter locks. Themes with a mode dial (Find · Prism · Metal) rewind by turning the dial like a crank; the others (Silhouette · Half · Ceramic · Instant) load new film with a slide. The counter goes back to 0.
+롤 크기	Roll size
+하프는 두 배(하프 프레임), 인스턴트는 언제나 8장 팩입니다.	Half gets twice as many (half frame); Instant always uses an 8-shot pack.
+지금 롤: {0} / {1}장	This roll: {0} / {1}
+지금 롤: {0}장 찍음 (클래식 테마에서만 셉니다)	This roll: {0} taken (counted on classic themes only)
+새 필름 넣기	Load new film
+필름 감기 (와인딩)	Film winding
+한 장 찍을 때마다 필름을 감아야 다음 사진을 찍을 수 있습니다. 파인드 · 프리즘 · 메탈은 레버, 실루엣 · 하프는 썸휠, 세라믹은 ADV 스위치, 인스턴트는 나온 사진을 뽑습니다. 롤을 다 찍었을 때는 감기 대신 필름 교체만 나옵니다(둘이 겹치지 않음). 감는 동안 연속 촬영은 쓸 수 없습니다.	After every shot, wind the film on before the next one: a lever on Find · Prism · Metal, a thumbwheel on Silhouette · Half, the ADV switch on Ceramic, pulling out the print on Instant. When the roll is used up only the film change appears (they never overlap). Burst shooting is off while winding.
+현상 기다리기	Wait for development
+롤을 다 찍을 때까지 갤러리 버튼에 방금 찍은 사진이 보이지 않습니다(필름 컷 수 제한이 켜져 있어야 함). 사진은 그대로 저장됩니다.	The gallery button does not show your shots until the roll is finished (needs the shot limit). The photos are saved as usual.
+필름 기능은 클래식 테마 계열(실루엣 · 파인드 · 세라믹 · 프리즘 · 메탈 · 하프 · 인스턴트)에서만 동작합니다.	The film options only work on the classic themes (Silhouette · Find · Ceramic · Prism · Metal · Half · Instant).
+실험실 필터 프리셋	Labs filter presets
+필터 목록에 '실험실' 묶음을 더합니다: 만료 필름 · 크로스 프로세스 · 2스톱 증감 · 적외선 흉내 · 셀레늄 토닝.	Adds a 'Labs' group to the filters: Expired film · Cross process · Push 2 stops · Faux infrared · Selenium toning.
+OS 목록에 없는 카메라 ID 0–63을 직접 조회해, 지원 목록에 없는 렌즈도 강제로 표시합니다	Probes camera IDs 0–63 the OS does not list, forcing unlisted lenses to show
+8K30 · 4K60/120 · FHD240 등 기기가 광고하는 최대치보다 높은 설정을 요청합니다 (⚠ 표시, 기기가 거부할 수 있음)	Requests settings above what the device advertises, such as 8K30 · 4K60/120 · FHD240 (marked ⚠; the device may refuse)
+논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (렌즈 페이지 목록에서 선택). 1.0.3까지의 기본 동작(렌즈 목록 · 줌 키)이라 이 항목만 처음부터 켜져 있습니다.	Streams the ultra-wide / telephoto sensors hidden inside the logical camera directly (pick them on the Lenses page). It was the default up to 1.0.3 (lens list · zoom keys), so this one item starts on.
+컨트롤 휠 · {0}	Control wheel · {0}
+아틀리에	Atelier
+아이보리 종이와 테라코타 · 손으로 그린 동그라미 모드 표시 · 스크랩북 사진 모서리 · 노트 메뉴 · 세리프 글씨 · 연필 셔터음	Ivory paper and terracotta · the mode circled by hand · scrapbook photo corners · notebook menu · serif type · pencil shutter sound
+미라지 클래식	Mirage Classic
+초기 미러리스 화면 · 화면 속 컨트롤 휠 · 소프트 키 · 촬영 모드 아이콘 띠 · 큰 아이콘 타일 메뉴 · 은색 그라데이션 · 주황 선택	Early mirrorless screen · on-screen control wheel · soft keys · strip of shooting-mode tiles · big icon tile menu · silver gradients · orange selection
+SLR (전문 세트)	SLR (Expert set)
+필름 컷 수 제한 · 필름 교체 · 필름 감기	shot limit · film change · film winding
+SLR 불가	no SLR
+스냅샷 불가	no Snapshot
+SLR 불가 (전문 세트 없음)	no SLR (no Expert set)
+추가 모드 사용 가능: {0}	Extra modes: {0}
+실험실에서도 활성화 가능: {0}	Can also be turned on in Labs: {0}
+기본 · 새 버전 {0}	Basic · new version {0}
+새 버전	New version

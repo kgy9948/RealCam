@@ -172,7 +172,7 @@ private fun InstantTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSe
             }
             Spacer(Modifier.weight(1f))
             // film-pack counter: shots left in an 8-shot pack, counting down with every picture of this session
-            val left = 8 - (vm.shutterTick % 8)
+            val left = if (vm.filmOn) (vm.rollSize - vm.filmCounter).coerceAtLeast(0) else 8 - (vm.shutterTick % 8)
             Row(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF141414)).padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text("$left", color = Color(0xFFFF8A3D), fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.rotate(rot))

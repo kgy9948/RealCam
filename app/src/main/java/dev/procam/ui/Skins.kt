@@ -135,6 +135,8 @@ fun SkinQuickPanel(skin: Skin, spec: QuickSpec, modifier: Modifier = Modifier) {
             Skin.METAL, Skin.HALF -> QuickPaperLayout(spec)
             Skin.INSTANT -> QuickBubbleLayout(spec)
             Skin.GLASS -> QuickGlassLayout(spec)
+            Skin.MIRAGE_CLASSIC -> QuickTileGridLayout(spec)
+            Skin.ATELIER -> QuickNotebookLayout(spec)
         }
     }
 }
@@ -259,6 +261,7 @@ fun SkinTopBar(skin: Skin, vm: CameraViewModel, rot: Float, quickOpen: Boolean, 
         Skin.SIMPLE, Skin.MEDIUM, Skin.SNAP, Skin.YELLOW, Skin.PANEL, Skin.METAL, Skin.HALF ->
             Skin3TopBar(skin, vm, rot, quickOpen, onSettings, onQuick, onFilter)
         Skin.INSTANT, Skin.GLASS -> Skin5TopBar(skin, vm, rot, quickOpen, onSettings, onQuick, onFilter)
+        Skin.MIRAGE_CLASSIC, Skin.ATELIER -> Skin6TopBar(skin, vm, rot, quickOpen, onSettings, onQuick, onFilter)
         Skin.STANDARD -> Unit
     }
 }
@@ -383,7 +386,7 @@ private fun SilhouetteTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, o
                 })
                 Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF1A120C)).padding(4.dp).clip(CircleShape).background(Color(0xFFF3E7CF)),
                     contentAlignment = Alignment.Center) {
-                    Text("${vm.shutterTick % 100}", color = Color(0xFF2A1E15), fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+                    Text("${vm.filmCounter % 100}", color = Color(0xFF2A1E15), fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
                         modifier = Modifier.rotate(rot))
                 }
             }
@@ -512,7 +515,7 @@ private fun CeramicTop(vm: CameraViewModel, onSettings: () -> Unit, onQuick: () 
                 Text(" ".repeat((5 - vm.mode.glyph.length).coerceAtLeast(1).let { if (vm.mode.icon != null) 2 else it }) +
                     "${photoSummary(vm)}  ⚡${flashShort(vm.manual.flash)}", style = mono, maxLines = 1)
             }
-            Text("${e.shutter} ${e.f} ${e.ev}  [${"%03d".format(vm.shutterTick % 1000)}] " + if (bat >= 0) "▮".repeat(((bat + 24) / 25).coerceIn(0, 4)) else "",
+            Text("${e.shutter} ${e.f} ${e.ev}  [${"%03d".format(vm.filmCounter % 1000)}] " + if (bat >= 0) "▮".repeat(((bat + 24) / 25).coerceIn(0, 4)) else "",
                 style = mono, maxLines = 1)
         }
         Spacer(Modifier.width(8.dp))
@@ -559,6 +562,7 @@ fun SkinZoom(skin: Skin, vm: CameraViewModel, onLensPicker: () -> Unit) {
         Skin.TERMINAL -> ZoomRow(vm, ZoomStyle.PILL, onLensPicker)
         Skin.SIMPLE, Skin.MEDIUM, Skin.SNAP, Skin.YELLOW, Skin.PANEL, Skin.METAL, Skin.HALF -> Skin3Zoom(skin, vm, onLensPicker)
         Skin.INSTANT, Skin.GLASS -> Skin5Zoom(skin, vm, onLensPicker)
+        Skin.MIRAGE_CLASSIC, Skin.ATELIER -> Skin6Zoom(skin, vm, onLensPicker)
     }
 }
 
@@ -726,6 +730,8 @@ private fun ModeSlideSwitch(vm: CameraViewModel) {
 /** Rangefinder drive dial seen from above; turn it by swiping, or tap a side. */
 @Composable
 fun ModeRoundDial(vm: CameraViewModel, size: Dp = 96.dp) {
+    // 실험실 film change: the dial becomes the rewind crank until the new roll is in
+    if (vm.filmOut) { RewindCrankDial(vm, size); return }
     val modes = vm.modes
     val sel = modes.indexOf(vm.mode).coerceAtLeast(0)
     val step = 360f / modes.size.coerceAtLeast(1)
@@ -809,6 +815,11 @@ fun ModeRoundDial(vm: CameraViewModel, size: Dp = 96.dp) {
                 rotate(deg, pos) { drawModeGlyph(m, pos, st, measurer, photoIcon) }
             }
             drawCircle(Color(0xFF8C877E), r * 0.2f, c)
+            // 실험실 roll: the frame counter in the hub
+            if (vm.filmOn) {
+                val n = measurer.measure("${vm.filmCounter}", TextStyle(color = Color(0xFF1A1A1A), fontSize = 8.sp, fontWeight = FontWeight.Bold))
+                drawText(n, topLeft = Offset(c.x - n.size.width / 2f, c.y - n.size.height / 2f))
+            }
             // index mark
             drawPath(Path().apply { moveTo(c.x - 6f, 0f); lineTo(c.x + 6f, 0f); lineTo(c.x, 9f); close() }, p.accent)
         }
@@ -895,7 +906,7 @@ fun SkinBottomBar(skin: Skin, vm: CameraViewModel, rot: Float, bottomInset: Dp, 
                 ShutterButton(vm, rot, ShutterFace.THREADED)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     ModeRoundDial(vm)
-                    Text(vm.mode.title, color = TextDim, fontSize = 10.sp, maxLines = 1, modifier = Modifier.widthIn(max = 110.dp))
+                    DialCaption(vm, 110.dp)
                 }
             }
             Skin.CERAMIC -> Row(
@@ -911,6 +922,7 @@ fun SkinBottomBar(skin: Skin, vm: CameraViewModel, rot: Float, bottomInset: Dp, 
             Skin.PRO, Skin.GALAXY_CLASSIC, Skin.BANANA_CLASSIC, Skin.PRISM, Skin.TILE, Skin.TERMINAL -> Skin2Bottom(skin, vm, rot, dial, onQuick)
             Skin.SIMPLE, Skin.MEDIUM, Skin.SNAP, Skin.YELLOW, Skin.PANEL, Skin.METAL, Skin.HALF -> Skin3Bottom(skin, vm, rot, dial, onQuick)
             Skin.INSTANT, Skin.GLASS -> Skin5Bottom(skin, vm, rot, dial)
+            Skin.MIRAGE_CLASSIC, Skin.ATELIER -> Skin6Bottom(skin, vm, rot, onQuick)
             Skin.STANDARD -> Unit
         }
     }
@@ -1030,6 +1042,7 @@ fun SkinViewfinderDecor(skin: Skin) {
         }
         Skin.MEDIUM, Skin.YELLOW, Skin.METAL, Skin.HALF -> Skin3Decor(skin)
         Skin.INSTANT, Skin.GLASS -> Skin5Decor(skin)
+        Skin.MIRAGE_CLASSIC, Skin.ATELIER -> Skin6Decor(skin)
         else -> Skin2Decor(skin)
     }
 }
@@ -1046,10 +1059,10 @@ fun SkinThumb(s: Skin, pal: Palette, modifier: Modifier = Modifier.size(width = 
         drawRect(if (s.family == SkinFamily.CLASSIC) pal.plate else pal.screen, size = Size(w, top))
         drawRect(Color(0xFF3B4A55), Offset(0f, top), Size(w, h * 0.5f))
         when (s.family) {
-            SkinFamily.CAMERA -> if (s == Skin.EXPERT || s == Skin.EXPERT_LITE) thumb4(s, top) else for (i in 0..3) drawLine(pal.ink.copy(alpha = 0.8f), Offset(w * (0.08f + i * 0.22f), top * 0.5f), Offset(w * (0.2f + i * 0.22f), top * 0.5f), 1.5f)
+            SkinFamily.CAMERA -> if (s == Skin.MIRAGE_CLASSIC) thumb6(s, pal, top) else if (s == Skin.EXPERT || s == Skin.EXPERT_LITE) thumb4(s, top) else for (i in 0..3) drawLine(pal.ink.copy(alpha = 0.8f), Offset(w * (0.08f + i * 0.22f), top * 0.5f), Offset(w * (0.2f + i * 0.22f), top * 0.5f), 1.5f)
             SkinFamily.CLASSIC -> if (s == Skin.INSTANT) thumb5(s, pal, top) else drawCircle(Color(0xFFF3E7CF), top * 0.36f, Offset(w / 2, top / 2))
             SkinFamily.MOBILE -> for (i in 0..3) drawCircle(pal.ink.copy(alpha = 0.8f), 1.6f, Offset(w * (0.2f + i * 0.2f), top / 2))
-            SkinFamily.REALCAM, SkinFamily.PC -> if (s == Skin.SIMPLE) thumb3(s, pal, top) else if (s == Skin.GLASS) thumb5(s, pal, top) else thumb2Top(s, pal, top)
+            SkinFamily.REALCAM, SkinFamily.PC -> if (s == Skin.ATELIER) thumb6(s, pal, top) else if (s == Skin.SIMPLE) thumb3(s, pal, top) else if (s == Skin.GLASS) thumb5(s, pal, top) else thumb2Top(s, pal, top)
         }
         val sc = Offset(w / 2, h * 0.85f)
         val sr = h * 0.12f
@@ -1068,6 +1081,8 @@ fun SkinThumb(s: Skin, pal: Palette, modifier: Modifier = Modifier.size(width = 
             Skin.PANEL -> drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFF8E959E)), sc, sr), sr, sc)
             Skin.METAL, Skin.HALF -> { drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFF9EA2A8)), sc, sr), sr, sc); drawCircle(Color(0xFF555555), sr, sc, style = Stroke(1f)) }
             Skin.INSTANT -> { drawCircle(Color(0xFF1A1A1A), sr, sc); drawCircle(pal.accent, sr * 0.8f, sc) }
+            Skin.MIRAGE_CLASSIC -> { drawCircle(Color(0xFF2A2C31), sr, sc); drawCircle(Color(0xFFDADCDF), sr * 0.7f, sc) }
+            Skin.ATELIER -> { drawCircle(pal.ink, sr, sc, style = Stroke(1.5f)); drawCircle(pal.accent, sr * 0.68f, sc) }
             Skin.GLASS -> { drawCircle(Color.White.copy(alpha = 0.45f), sr, sc); drawCircle(Color.White, sr, sc, style = Stroke(1.5f)); drawCircle(Color.White, sr * 0.65f, sc) }
             else -> { drawCircle(pal.shutterRing, sr, sc, style = Stroke(2f)); drawCircle(pal.shutterFill, sr * 0.7f, sc) }
         }

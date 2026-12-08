@@ -361,6 +361,7 @@ private fun tabColor(page: Page?): Color = when (page) {
     Page.ASSIST, Page.LENS -> Color(0xFF7A3FA0)                   // custom
     Page.STORAGE, Page.REMOTE -> Color(0xFF2F6FB5)                // playback / connection
     Page.DESIGN, Page.INFO -> Color(0xFFC89A12)                   // set-up
+    Page.LABS -> Color(0xFF2E9A6A)                                // experiments
 }
 
 /** Tabs of the tabbed frames other than TABS (strip / rail of [FrameTabs]). */
@@ -376,15 +377,15 @@ internal fun Frame2Tabs(f: SetFrame, pages: List<Page>, current: Page?, vertical
                 val c = tabColor(pg)
                 val num = if (pg == null) "★" else "$i"
                 val box = Modifier.padding(2.dp).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).background(if (sel) c else c.copy(alpha = 0.28f))
-                    .clickable { open(pg) }.semantics { contentDescription = pg?.title ?: tx("기본") }
+                    .clickable { open(pg) }.semantics { contentDescription = pg?.title ?: homeTabLabel(long = true) }
                 val ink = if (sel) Color.White else Color.White.copy(alpha = 0.75f)
                 if (vertical) Row(mod.then(box).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(pg?.icon ?: Icons.Filled.Home, null, tint = ink, modifier = Modifier.size(22.dp))
+                    HomeTabDot(pg) { Icon(pg?.icon ?: Icons.Filled.Home, null, tint = ink, modifier = Modifier.size(22.dp)) }
                     Text(num, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).width(18.dp))
-                    Text(pg?.short ?: tx("기본"), color = ink, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+                    Text(pg?.short ?: homeTabLabel(), color = ink, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                 } else Column(mod.then(box).padding(horizontal = 11.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(pg?.icon ?: Icons.Filled.Home, null, tint = ink, modifier = Modifier.size(22.dp))
-                    Text("$num ${pg?.short ?: "기본"}", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                    HomeTabDot(pg) { Icon(pg?.icon ?: Icons.Filled.Home, null, tint = ink, modifier = Modifier.size(22.dp)) }
+                    Text("$num ${pg?.short ?: homeTabLabel()}", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 }
             }
             if (vertical) Column(Modifier.width(150.dp).fillMaxHeight().background(Color(0xFF101010)).verticalScroll(rememberScrollState()).padding(4.dp)) {
@@ -404,8 +405,8 @@ internal fun Frame2Tabs(f: SetFrame, pages: List<Page>, current: Page?, vertical
                         .padding(horizontal = 13.dp, vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) p.accent else Color(0xFFA8A8A8), modifier = Modifier.size(24.dp))
-                    Text(pg?.short ?: tx("기본"), color = if (sel) Color.White else Color(0xFFA8A8A8), fontSize = 12.sp,
+                    HomeTabDot(pg) { Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) p.accent else Color(0xFFA8A8A8), modifier = Modifier.size(24.dp)) }
+                    Text(pg?.short ?: homeTabLabel(), color = if (sel) Color.White else Color(0xFFA8A8A8), fontSize = 12.sp,
                         fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 }
             }
@@ -415,12 +416,12 @@ internal fun Frame2Tabs(f: SetFrame, pages: List<Page>, current: Page?, vertical
                 val sel = current == pg
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp).clip(RoundedCornerShape(3.dp))
-                        .background(if (sel) p.accent else Color.Transparent).clickable { open(pg) }.semantics { contentDescription = pg?.title ?: tx("기본") }
+                        .background(if (sel) p.accent else Color.Transparent).clickable { open(pg) }.semantics { contentDescription = pg?.title ?: homeTabLabel(long = true) }
                         .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) Color.Black else Color(0xFFC8C8C8), modifier = Modifier.size(24.dp))
-                    Text(pg?.short ?: tx("기본"), color = if (sel) Color.Black else Color(0xFFC8C8C8), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    HomeTabDot(pg) { Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) Color.Black else Color(0xFFC8C8C8), modifier = Modifier.size(24.dp)) }
+                    Text(pg?.short ?: homeTabLabel(), color = if (sel) Color.Black else Color(0xFFC8C8C8), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 }
             }
@@ -430,14 +431,14 @@ internal fun Frame2Tabs(f: SetFrame, pages: List<Page>, current: Page?, vertical
                 val sel = current == pg
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 2.dp).background(if (sel) Color(0xFF3A3A3A) else Color.Transparent)
-                        .clickable { open(pg) }.semantics { contentDescription = pg?.title ?: tx("기본") },
+                        .clickable { open(pg) }.semantics { contentDescription = pg?.title ?: homeTabLabel(long = true) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // red cursor bar on the chosen tab
                     Box(Modifier.size(width = 4.dp, height = 52.dp).background(if (sel) p.accent else Color.Transparent))
                     Column(Modifier.weight(1f).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) Color.White else tabColor(pg).copy(alpha = 0.95f), modifier = Modifier.size(24.dp))
-                        Text(pg?.short ?: tx("기본"), color = if (sel) Color.White else Color(0xFFB0B0B0), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                        HomeTabDot(pg) { Icon(pg?.icon ?: Icons.Filled.Home, null, tint = if (sel) Color.White else tabColor(pg).copy(alpha = 0.95f), modifier = Modifier.size(24.dp)) }
+                        Text(pg?.short ?: homeTabLabel(), color = if (sel) Color.White else Color(0xFFB0B0B0), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                     }
                 }
@@ -448,13 +449,13 @@ internal fun Frame2Tabs(f: SetFrame, pages: List<Page>, current: Page?, vertical
             all.forEachIndexed { i, pg ->
                 val sel = current == pg
                 Column(
-                    Modifier.padding(vertical = 3.dp).clickable { open(pg) }.semantics { contentDescription = pg?.title ?: tx("기본") },
+                    Modifier.padding(vertical = 3.dp).clickable { open(pg) }.semantics { contentDescription = pg?.title ?: homeTabLabel(long = true) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.size(38.dp).clip(RoundedCornerShape(3.dp)).background(if (sel) p.accent else Color(0xFF2A2F37)), contentAlignment = Alignment.Center) {
                         Text(if (pg == null) "⌂" else letterOf(i - 1), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text(pg?.short ?: tx("기본"), color = if (sel) Ink else TextDim, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                    Text(pg?.short ?: homeTabLabel(), color = if (sel) Ink else TextDim, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }

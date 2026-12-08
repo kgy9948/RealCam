@@ -72,6 +72,8 @@ enum class SetFrame {
     GLASSPANE,   // liquid-glass desktop: frosted sidebar, window lights, capsule groups
     PRINTS,      // instant camera: pages as instant prints, stripe header, round chunky rows
     SIDEMENU,    // hybrid mirrorless: tab column with coloured icons down the left, red cursor, page counter n/N
+    ICONMENU,    // early mirrorless: big icon tiles on a dark gradient, silver soft-key bar, orange selection
+    NOTEBOOK,    // Claude Edition (아틀리에): ivory notebook, terracotta margin line, serif index with dotted leaders
 }
 
 val Skin.setFrame: SetFrame get() = when (this) {
@@ -101,6 +103,8 @@ val Skin.setFrame: SetFrame get() = when (this) {
     Skin.TERMINAL -> SetFrame.GNOME
     Skin.INSTANT -> SetFrame.PRINTS
     Skin.GLASS -> SetFrame.GLASSPANE
+    Skin.MIRAGE_CLASSIC -> SetFrame.ICONMENU
+    Skin.ATELIER -> SetFrame.NOTEBOOK
 }
 
 val LocalSetFrame = staticCompositionLocalOf { SetFrame.PLAIN }
@@ -119,7 +123,7 @@ internal val WIDE = 600.dp
 // ------------------------------------------------------------------ background and top bar
 
 internal fun Modifier.frameBackground(f: SetFrame): Modifier = when (f) {
-    SetFrame.GLASSPANE, SetFrame.PRINTS -> this.frame3Background(f)
+    SetFrame.GLASSPANE, SetFrame.PRINTS, SetFrame.ICONMENU, SetFrame.NOTEBOOK -> this.frame3Background(f)
     SetFrame.IOS_CLASSIC -> this.background(SheetBg).drawBehind {
         // pinstripes
         var x = 0f
@@ -149,7 +153,7 @@ internal fun FrameBar(f: SetFrame, title: String?, chapter: Int, onBack: () -> U
     val p = Themes.p
     val t = title ?: tx("설정")
     when (f) {
-        SetFrame.GLASSPANE, SetFrame.PRINTS -> Frame3Bar(f, title, onBack)
+        SetFrame.GLASSPANE, SetFrame.PRINTS, SetFrame.ICONMENU, SetFrame.NOTEBOOK -> Frame3Bar(f, title, onBack)
         SetFrame.PLAIN, SetFrame.MATERIAL -> Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             BackKey(onBack)
             Text(t, color = Ink, fontSize = if (f == SetFrame.MATERIAL) 22.sp else 20.sp, fontWeight = if (f == SetFrame.MATERIAL) FontWeight.Normal else FontWeight.SemiBold,
@@ -271,7 +275,7 @@ internal fun FrameSwitch(vm: CameraViewModel) {
 internal fun FramePageList(f: SetFrame, pages: List<Page>, summary: (Page) -> String, current: Page? = null, open: (Page) -> Unit) {
     val p = Themes.p
     when (f) {
-        SetFrame.GLASSPANE, SetFrame.PRINTS -> Frame3PageList(f, pages, summary, current, open)
+        SetFrame.GLASSPANE, SetFrame.PRINTS, SetFrame.ICONMENU, SetFrame.NOTEBOOK -> Frame3PageList(f, pages, summary, current, open)
         SetFrame.HUD -> Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             pages.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -343,7 +347,7 @@ private fun PageIcon(f: SetFrame, page: Page, i: Int) {
             contentAlignment = Alignment.Center) { Icon(page.icon, null, tint = Color.White, modifier = Modifier.size(19.dp)) }
         SetFrame.HOLO, SetFrame.MATERIAL, SetFrame.WIN, SetFrame.GNOME -> Icon(page.icon, null, tint = if (f == SetFrame.HOLO) p.accent else Ink, modifier = Modifier.size(22.dp))
         else -> Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Chip), contentAlignment = Alignment.Center) {
-            Icon(page.icon, null, tint = if (page == Page.LENS || page == Page.TWEAK) Accent else Ink, modifier = Modifier.size(19.dp))
+            Icon(page.icon, null, tint = if (page == Page.LABS || page == Page.TWEAK) Accent else Ink, modifier = Modifier.size(19.dp))
         }
     }
 }
@@ -362,7 +366,7 @@ internal fun FrameTabs(f: SetFrame, pages: List<Page>, current: Page?, vertical:
             horizontalAlignment = if (vertical) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(page?.icon ?: Icons.Filled.Home, null, tint = if (sel) p.accent else TextDim, modifier = Modifier.size(if (vertical) 22.dp else 23.dp))
+                HomeTabDot(page) { Icon(page?.icon ?: Icons.Filled.Home, null, tint = if (sel) p.accent else TextDim, modifier = Modifier.size(if (vertical) 22.dp else 23.dp)) }
                 if (vertical) Text(label, color = if (sel) Ink else TextDim, fontSize = 15.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp))
             }
@@ -373,9 +377,9 @@ internal fun FrameTabs(f: SetFrame, pages: List<Page>, current: Page?, vertical:
     }
     val all = listOf<Page?>(null) + pages
     if (vertical) Column(Modifier.width(196.dp).fillMaxHeight().background(p.plate).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
-        all.forEach { pg -> tab(pg, pg?.title ?: tx("기본"), Modifier.fillMaxWidth()) }
+        all.forEach { pg -> tab(pg, pg?.title ?: homeTabLabel(long = true), Modifier.fillMaxWidth()) }
     } else Row(Modifier.fillMaxWidth().background(p.plate).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
-        all.forEach { pg -> tab(pg, pg?.short ?: tx("기본"), Modifier) }
+        all.forEach { pg -> tab(pg, pg?.short ?: homeTabLabel(), Modifier) }
     }
 }
 
@@ -385,7 +389,7 @@ internal fun FrameTabs(f: SetFrame, pages: List<Page>, current: Page?, vertical:
 internal fun FrameHeader(t: String) {
     val p = Themes.p
     when (LocalSetFrame.current) {
-        SetFrame.GLASSPANE, SetFrame.PRINTS -> Frame3Header(LocalSetFrame.current, t)
+        SetFrame.GLASSPANE, SetFrame.PRINTS, SetFrame.ICONMENU, SetFrame.NOTEBOOK -> Frame3Header(LocalSetFrame.current, t)
         SetFrame.HUD -> Text(t, color = p.accent, fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp,
             modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 6.dp))
         SetFrame.HOLO -> Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
@@ -415,7 +419,7 @@ internal fun FrameGroup(content: @Composable () -> Unit) {
     val p = Themes.p
     val r = RoundedCornerShape(CardRadius)
     val mod = when (LocalSetFrame.current) {
-        SetFrame.GLASSPANE, SetFrame.PRINTS -> frame3GroupModifier(LocalSetFrame.current)
+        SetFrame.GLASSPANE, SetFrame.PRINTS, SetFrame.ICONMENU, SetFrame.NOTEBOOK -> frame3GroupModifier(LocalSetFrame.current)
         SetFrame.HOLO -> Modifier.fillMaxWidth().background(CardBg)
         SetFrame.HUD -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(r).background(CardBg).border(1.dp, p.hairline, r)
             .drawBehind { drawRect(p.accent, size = androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height)) }

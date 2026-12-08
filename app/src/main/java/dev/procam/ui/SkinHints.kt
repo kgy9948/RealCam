@@ -135,6 +135,9 @@ fun nightSpec(s: Skin): NightSpec {
         Skin.BANANA_CLASSIC -> NightSpec(HintPlace.BOTTOM, RoundedCornerShape(10.dp), Color(0xFFD9DCE1), Color(0xFF8A8F99), Color(0xFF22252A),
             Color(0xFF3A5BA0), weight = FontWeight.SemiBold)
         Skin.MODERN -> NightSpec(HintPlace.BOTTOM, RoundedCornerShape(8.dp), p.panel, p.hairline, p.ink, p.accent, NightWords.WARN, size = 13.sp)
+        Skin.MIRAGE_CLASSIC -> NightSpec(HintPlace.BOTTOM, RoundedCornerShape(8.dp), Color(0xD915161A), Color(0x66C8CACE), Color.White, p.accent, NightWords.WARN, size = 12.sp)
+        Skin.ATELIER -> NightSpec(HintPlace.BOTTOM, RoundedCornerShape(14.dp), p.panel, p.accent.copy(alpha = 0.55f), p.ink, p.accent, NightWords.FULL,
+            NightLead.DOT, FontFamily.Serif, 13.sp, FontWeight.Normal)
         Skin.MIRAGE -> NightSpec(HintPlace.TOP_END, RoundedCornerShape(2.dp), Color(0xB3000000), p.accent, Color.White, p.accent, NightWords.WARN, size = 11.sp)
         Skin.VERDICT -> NightSpec(HintPlace.BOTTOM_START, RectangleShape, Color(0xCC000000), p.accent, Color.White, Color.White, NightWords.WARN,
             size = 11.sp, weight = FontWeight.Bold)
@@ -178,6 +181,10 @@ fun adjustSpec(s: Skin): AdjustSpec {
         Skin.BANANA_CLASSIC -> AdjustSpec(HintPlace.BOTTOM, SlideLook.KNOB, Color(0xE6D9DCE1), Color(0xFF8A8F99), RoundedCornerShape(10.dp),
             Color(0xFF22252A), Color(0xFF3A5BA0), Color(0xFF9AA0AA), AdjLabel.TEXT)
         Skin.MODERN -> AdjustSpec(HintPlace.TOP, SlideLook.THICK, p.panel, null, RoundedCornerShape(16.dp), p.ink, p.accent, p.chip, AdjLabel.TEXT)
+        Skin.MIRAGE_CLASSIC -> AdjustSpec(HintPlace.BOTTOM, SlideLook.BLOCK, Color(0xD915161A), Color(0x66C8CACE), RoundedCornerShape(8.dp), w, p.accent,
+            w.copy(alpha = 0.3f), AdjLabel.TEXT, title = true)
+        Skin.ATELIER -> AdjustSpec(HintPlace.RIGHT, SlideLook.KNOB, p.panel, p.accent.copy(alpha = 0.5f), RoundedCornerShape(14.dp), p.ink, p.accent,
+            p.ink.copy(alpha = 0.3f), AdjLabel.ICON, FontFamily.Serif)
         Skin.MIRAGE -> AdjustSpec(HintPlace.BOTTOM, SlideLook.RULER, Color(0xB3000000), null, RoundedCornerShape(2.dp), w, p.accent, w.copy(alpha = 0.7f),
             AdjLabel.SHORT, marks = true)
         Skin.VERDICT -> AdjustSpec(HintPlace.TOP, SlideLook.LEVEL, Color(0xCC000000), null, RectangleShape, w, p.accent, w.copy(alpha = 0.8f),

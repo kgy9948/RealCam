@@ -302,6 +302,28 @@ data class AssistSettings(
     val photoOpen: PhotoOpen = PhotoOpen.VIEWER,
 )
 
+/**
+ * 실험실 (settings › 실험실): experiments and limit-lifting options, every one off by default.
+ * The film ones only act on the classic themes; forced 스냅샷 / SLR follow [dev.procam.ui.Skin.snapOk] / [dev.procam.ui.Skin.slrOk].
+ */
+data class LabSettings(
+    /** 엑스퍼트: digital zoom draws 28·35·50·75 frame lines on the wide picture instead of zooming it. */
+    val frameZoom: Boolean = false,
+    /** 스냅샷 on themes that do not have it (not the camera family). */
+    val forceSnap: Boolean = false,
+    /** SLR (전문 set) on themes that do not have it (not the classic family, not RealCam 심플). */
+    val forceSlr: Boolean = false,
+    /** Classic themes: a roll holds [rollSize] shots (half frame twice as many, instant an 8-shot pack); then change the film. */
+    val filmRoll: Boolean = false,
+    val rollSize: Int = 24,
+    /** Classic themes: wind the film on after every shot before the next one. */
+    val filmWind: Boolean = false,
+    /** Classic themes with a roll: the gallery thumbnail stays hidden until the roll is finished (현상 기다리기). */
+    val develop: Boolean = false,
+    /** Extra film-lab filter presets (실험실 category). */
+    val labPresets: Boolean = false,
+)
+
 enum class GalleryTap(val label: String, val desc: String) {
     APP(tx("갤러리 앱"), tx("휴대폰의 갤러리 앱을 엽니다")),
     LATEST(tx("최근 사진"), tx("RealCam으로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다")),

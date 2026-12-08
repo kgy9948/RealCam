@@ -30,7 +30,7 @@ report says so — say what was not checked on device when delivering.
 - `camera/VideoPresets.kt` – recording presets (built-in 유튜브 / 릴스·숏츠·틱톡, share codes `RealCam:video:1:…`).
 - Volume keys: `KeyAction` / `KeyPreset` in Models.kt, `CameraViewModel.onVolumeKey`, MainActivity key hooks.
 - `ui/` – Compose: CameraScreen, SettingsScreen (pages enum `Page`), Overlays (level/LevelMath, histogram…), Theme
-  (`FrameAnim`/`rotateLayout` rotation animation, 10 themes + follow system), Intro (splash, guide, RELEASE_NOTES), FilterUi, ProControls.
+  (`FrameAnim`/`rotateLayout` rotation animation, themes + follow system), Intro (splash, guide, RELEASE_NOTES), FilterUi, ProControls.
 
 ## i18n (Korean / English)
 - Every user-visible Korean literal is wrapped: `tx("…")`, or `txf("…{0}…", a, b)` for templates (`I18n.kt`, object `L`).
@@ -65,6 +65,26 @@ report says so — say what was not checked on device when delivering.
   the main sensor at the real zoom, strap says 50mm), 75 really zooms (a framed 75 gave a main-sensor crop: the HAL keeps the
   preview's lens for a single still). `vm.relOfMm` turns the mm keys into zoom without `mmOf` rounding (the 50 key used to land
   on 51) and keeps the lens's own key at exactly 1×.
+
+## 실험실 (Labs) — every gimmick off by default
+- `LabSettings` (camera/Models.kt, Prefs `lab.*`), `vm.lab` / `vm.updateLab` (drops a mode no longer offered, LAB filter → ORIGINAL
+  when the presets go off). Page `Page.LABS` (SettingsScreen `LabsPage`) sits right after 디자인; presets 필름 카메라 체험 / 모드 모두 열기 / 모두 끄기.
+- Forced modes: `Skin.snapOk(lab)` / `slrOk(lab)` (Theme.kt) feed `vm.modes`. Camera family never gets 스냅샷, classic family never SLR,
+  심플 never SLR (no 전문 set). `Skin.modeNote` is the line on the design page ("추가 모드 사용 가능 …", "실험실에서도 활성화 가능 …").
+- 엑스퍼트 frame zoom now needs `lab.frameZoom` (`vm.frameZoomAllowed`). 제한 해제 (hidden IDs, physical lenses) moved here from 렌즈.
+- Film (classic family, `Skin.filmBody`): `filmShots` / `filmWound` persisted (`film.shots`, `film.wound`); `rollSize` (INSTANT 8-shot pack,
+  HALF ×2). `filmOut` (roll full) and `needsWind` (requires `!filmOut`) never overlap: the last frame is not unwound, `loadNewFilm` winds.
+  `onFilmShot` runs from the engine's onShutter; every shutter path (press, timer, interval, burst) checks `filmBlocked` → `filmNudge`.
+  UI `ui/FilmLab.kt`: `FilmLabOverlay` = rewind crank dial (FIND/PRISM/METAL, `Skin.rewindDial`, 720°) or swipe card (cartridge / pack),
+  wind controls lever / wheel / CERAMIC slide / INSTANT pull-print, all with a semantics click. 현상 기다리기 hides the thumbnail.
+- Lab filter presets: `FilterCategory.LAB`, `FilterPresets.lab` (tab shown only with `lab.labPresets`).
+- Test: `UiSnapshotTest.v29Labs` (forced modes on every skin + hold info both orientations, film flow on classic skins, Labs page, new skins).
+
+## Themes added with Labs
+- 미라지 클래식 (`MIRAGE_CLASSIC`, camera family, early-mirrorless look: soft keys, W–T power-zoom bar, control wheel) and 아틀리에
+  (`ATELIER`, RealCam family, "Claude Edition": ivory paper + terracotta, serif, ink keys, PENCIL shutter tone). Code: `ui/Skins6.kt`,
+  settings frames ICONMENU / NOTEBOOK in `ui/SettingsFrame3.kt`. HoldInfo panel values use `FitText` (shrinks to fit, ISO no longer cut).
+- Frames with a 기본 tab show the update dot + "기본 · 새 버전" (`HomeTabDot`, `homeTabLabel` in UpdateUi.kt).
 
 ## Gotchas
 - A `var x … private set` property generates `setX`; a public `fun setX(...)` then clashes on the JVM — use another name.
@@ -132,6 +152,7 @@ report says so — say what was not checked on device when delivering.
 - 초기화 (설정 › 정보 · 초기화): `Prefs.removeShooting/removePresets/clearAll`; "모든 설정" restarts the process.
 - Slow motion was removed in 1.5.0 on request (LensCaps still lists high-speed modes for the info page only).
 - Robolectric text matchers: keepAll inserts U+2060 between Hangul syllables — use `hasPlainText` in UiSnapshotTest.
+
 - Robolectric has no Play services → 가상 조리개 is UNAVAILABLE there (Av on a fixed lens is then not selectable).
 - 일반/전문 mode set (`AssistSettings.expertModes`) is chosen at the top of 설정, not on the camera screen.
 - Bracketing disables the YUV merge and the vendor extension (`buildSpec`, `extensionFor`).

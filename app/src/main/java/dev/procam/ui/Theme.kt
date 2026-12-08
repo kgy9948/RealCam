@@ -2,6 +2,7 @@ package dev.procam.ui
 
 
 import dev.procam.tx
+import dev.procam.txf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -76,12 +77,15 @@ enum class Skin(val label: String, val family: SkinFamily, val note: String) {
     STANDARD(tx("스탠다드"), SkinFamily.REALCAM, tx("RealCam 고유 구성 · 요약 알약 상단바 · 앰버 포인트")),
     SIMPLE(tx("RealCam 심플"), SkinFamily.REALCAM, tx("꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면")),
     PRO("RealCam PRO", SkinFamily.REALCAM, tx("노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크")),
+    /** Claude Edition: designed whole by Claude (its look, bars, modes, menus, settings frame, start animation, sound). */
+    ATELIER(tx("아틀리에"), SkinFamily.REALCAM, "Claude Edition · " + tx("아이보리 종이와 테라코타 · 손으로 그린 동그라미 모드 표시 · 스크랩북 사진 모서리 · 노트 메뉴 · 세리프 글씨 · 연필 셔터음")),
     GALAXY(tx("은하수"), SkinFamily.MOBILE, tx("아이콘 줄 상단바 · 동그란 줌 버튼 · 알약 모드 탭 · 펼치는 목록 메뉴 · 블루 포인트")),
     GALAXY_CLASSIC(tx("은하수 클래식"), SkinFamily.MOBILE, tx("옛 휴대폰 카메라 · 반투명 검은 바 · 사각 아이콘 · 카메라/동영상 스위치 · 유광 셔터")),
     BANANA(tx("바나나"), SkinFamily.MOBILE, tx("최소 상단바 · 셔터 위 컨트롤 줄 · 노란 포인트 · 굵은 링 셔터")),
     BANANA_CLASSIC(tx("바나나 클래식"), SkinFamily.MOBILE, tx("입체 시절 디자인 · 브러시드 알루미늄 바 · 은색 알약 셔터 · 사진/동영상 토글 · 조리개 열림")),
     MODERN(tx("모던"), SkinFamily.MOBILE, tx("머티리얼 토널 버튼 · 세그먼트 메뉴 · 셔터 아래 모드 칩")),
     MIRAGE(tx("미라지"), SkinFamily.CAMERA, tx("미러리스 정보 화면 · Fn 메뉴 격자 · mm 줌 바 · 주황 하이라이트")),
+    MIRAGE_CLASSIC(tx("미라지 클래식"), SkinFamily.CAMERA, tx("초기 미러리스 화면 · 화면 속 컨트롤 휠 · 소프트 키 · 촬영 모드 아이콘 띠 · 큰 아이콘 타일 메뉴 · 은색 그라데이션 · 주황 선택")),
     VERDICT(tx("버딕트"), SkinFamily.CAMERA, tx("DSLR 라이브뷰 · Q 빠른 제어 · 노출 레벨 눈금 · W/T 줌 버튼 · 빨간 포인트")),
     EXPERT(tx("엑스퍼트"), SkinFamily.CAMERA, tx("레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 디지털 줌은 넓은 화면 위 28·35·50·75 화각 프레임선 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴")),
     EXPERT_LITE(tx("엑스퍼트 라이트"), SkinFamily.CAMERA, tx("하이브리드 미러리스 · Q.MENU 띠와 값 드럼 · 화각 눈금 줌 · 모드 다이얼 · 왼쪽 탭 메뉴 · 레드 포인트")),
@@ -106,6 +110,36 @@ enum class Skin(val label: String, val family: SkinFamily, val note: String) {
 
     /** SLR mode (전문 set) on the camera themes and RealCam PRO. */
     val hasSlr: Boolean get() = family == SkinFamily.CAMERA || this == PRO
+    /** 스냅샷 mode (both sets) on the classic themes. */
+    val hasSnap: Boolean get() = family == SkinFamily.CLASSIC
+    /** 실험실 can add SLR here: everywhere but the classic themes (no 전문-set SLR on a film body) and RealCam 심플 (no 전문 set). */
+    val slrForceable: Boolean get() = family != SkinFamily.CLASSIC && this != SIMPLE
+    /** 실험실 can add 스냅샷 here: everywhere but the camera themes. */
+    val snapForceable: Boolean get() = family != SkinFamily.CAMERA
+    fun slrOk(lab: dev.procam.camera.LabSettings): Boolean = hasSlr || lab.forceSlr && slrForceable
+    fun snapOk(lab: dev.procam.camera.LabSettings): Boolean = hasSnap || lab.forceSnap && snapForceable
+    /** The film experiments (roll, winding, developing) only act on the classic themes. */
+    val filmBody: Boolean get() = family == SkinFamily.CLASSIC
+    /** Film change: the mode dial turns into a rewind crank (FIND · PRISM · METAL); the others load a new roll / pack with a swipe. */
+    val rewindDial: Boolean get() = this == FIND || this == PRISM || this == METAL
+
+    /** Design-page line: the extra modes this theme has, and what 실험실 can switch on here. */
+    val modeNote: String get() {
+        val own = listOfNotNull(if (hasSnap) tx("스냅샷") else null, if (hasSlr) tx("SLR (전문 세트)") else null)
+        val lab = listOfNotNull(
+            if (!hasSnap && snapForceable) tx("스냅샷") else null,
+            if (!hasSlr && slrForceable) tx("SLR (전문 세트)") else null,
+            if (filmBody) tx("필름 컷 수 제한 · 필름 교체 · 필름 감기") else null,
+            if (this == EXPERT) tx("화각 프레임 줌") else null,
+        )
+        val no = listOfNotNull(if (family == SkinFamily.CLASSIC) tx("SLR 불가") else null, if (family == SkinFamily.CAMERA) tx("스냅샷 불가") else null,
+            if (this == SIMPLE) tx("SLR 불가 (전문 세트 없음)") else null)
+        return listOfNotNull(
+            if (own.isNotEmpty()) txf("추가 모드 사용 가능: {0}", own.joinToString(", ")) else null,
+            if (lab.isNotEmpty()) txf("실험실에서도 활성화 가능: {0}", lab.joinToString(", ")) else null,
+            if (no.isNotEmpty()) no.joinToString(" · ") else null,
+        ).joinToString("\n")
+    }
 
     /** Camera skins are dark only. */
     val darkOnly: Boolean get() = family == SkinFamily.CAMERA || this == PRO
@@ -148,6 +182,8 @@ val Skin.tone: dev.procam.camera.ShutterTone get() = when (this) {
     Skin.TERMINAL -> dev.procam.camera.ShutterTone.POP
     Skin.INSTANT -> dev.procam.camera.ShutterTone.FILM
     Skin.GLASS -> dev.procam.camera.ShutterTone.GLASS
+    Skin.MIRAGE_CLASSIC -> dev.procam.camera.ShutterTone.CRISP
+    Skin.ATELIER -> dev.procam.camera.ShutterTone.PENCIL
 }
 
 /** Light / dark choice of the mobile and classic skins. */
@@ -222,6 +258,26 @@ fun paletteOf(s: Skin, dark: Boolean): Palette = when (s) {
         ink = Color(0xFFE3E3E3), dim = Color(0xFFC4C7C5), accent = Color(0xFFA8C7FA), onAccent = Color(0xFF062E6F),
         hairline = Color(0xFF2E3133), chip = Color(0xFF282A2C), chipSel = Color(0xFF004A77), chipSelInk = Color(0xFFC2E7FF),
         shutterRing = Color(0xFFA8C7FA), shutterFill = Color(0xFFE3E3E3), radius = 24, plate = Color(0xFF282A2C),
+    )
+    Skin.MIRAGE_CLASSIC -> Palette(      // early mirrorless: black screen, charcoal-to-silver soft keys, orange selection, round corners
+        screen = Color(0xFF000000), panel = Color(0xF0101114), card = Color(0xFF1B1C20), sheet = Color(0xFF07080A),
+        ink = Color(0xFFF4F4F4), dim = Color(0xFFA2A4A8), accent = Color(0xFFF59A23), onAccent = Color.Black,
+        hairline = Color(0xFF3A3C42), chip = Color(0xFF26282D), chipSel = Color(0xFFF59A23), chipSelInk = Color.Black,
+        shutterRing = Color(0xFFB8BABE), shutterFill = Color(0xFFE6E7E9), radius = 8, plate = Color(0xFF15161A),
+        lcd = Color(0xFF000000), lcdInk = Color.White,
+    )
+    Skin.ATELIER -> if (!dark) Palette(  // Claude Edition: ivory paper, warm ink, terracotta, a sage second colour
+        screen = Color(0xFFF4EFE6), panel = Color(0xF5FAF7F1), card = Color(0xFFFBF8F2), sheet = Color(0xFFF4EFE6),
+        ink = Color(0xFF2B2622), dim = Color(0xFF7A7066), accent = Color(0xFFC2603F), onAccent = Color(0xFFFFF8F0),
+        hairline = Color(0x22302820), chip = Color(0x142B2622), chipSel = Color(0xFFC2603F), chipSelInk = Color(0xFFFFF8F0),
+        shutterRing = Color(0xFF2B2622), shutterFill = Color(0xFFC2603F), radius = 14, plate = Color(0xFFEDE6DA),
+        lcd = Color(0xFFEDE6DA), lcdInk = Color(0xFF2B2622), font = FontFamily.Serif,
+    ) else Palette(
+        screen = Color(0xFF22201D), panel = Color(0xF02B2824), card = Color(0xFF2E2B27), sheet = Color(0xFF1D1B19),
+        ink = Color(0xFFF1EBE1), dim = Color(0xFFB2A898), accent = Color(0xFFE08A68), onAccent = Color(0xFF231A15),
+        hairline = Color(0x33F1EBE1), chip = Color(0x1FF1EBE1), chipSel = Color(0xFFE08A68), chipSelInk = Color(0xFF231A15),
+        shutterRing = Color(0xFFF1EBE1), shutterFill = Color(0xFFE08A68), radius = 14, plate = Color(0xFF2B2824),
+        lcd = Color(0xFF2B2824), lcdInk = Color(0xFFF1EBE1), font = FontFamily.Serif,
     )
     Skin.MIRAGE -> Palette(              // mirrorless info screen: black, grey cells, orange selection, square corners
         screen = Color(0xFF000000), panel = Color(0xEE0E0E0E), card = Color(0xFF181818), sheet = Color(0xFF050505),

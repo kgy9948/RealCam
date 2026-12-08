@@ -62,9 +62,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var mode by mutableStateOf(prefs.mode.let { m ->
         // RealCam 심플 shows only night · photo · video: start on photo if the saved mode is not one of them
         val expert = prefs.loadAssist().expertModes && prefs.skin != dev.procam.ui.Skin.SIMPLE
-        val fam = prefs.skin.family
-        if (prefs.skin == dev.procam.ui.Skin.SIMPLE && m !in listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO) ||
-            m == CaptureMode.SLR && !(expert && prefs.skin.hasSlr) || m == CaptureMode.SNAP && fam != dev.procam.ui.SkinFamily.CLASSIC)
+        val lab0 = prefs.loadLab()
+        if (prefs.skin == dev.procam.ui.Skin.SIMPLE && m !in listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO, CaptureMode.SNAP) ||
+            m == CaptureMode.SLR && !(expert && prefs.skin.slrOk(lab0)) || m == CaptureMode.SNAP && !prefs.skin.snapOk(lab0))
             (if (expert) CaptureMode.AUTO else CaptureMode.PHOTO) else m
     }); private set
     var manual by mutableStateOf(ManualSettings()); private set
@@ -73,6 +73,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var mark by mutableStateOf(prefs.loadMark()); private set
     var video by mutableStateOf(prefs.loadVideo()); private set
     var assist by mutableStateOf(prefs.loadAssist()); private set
+    /** 실험실 (all off by default). */
+    var lab by mutableStateOf(prefs.loadLab()); private set
     var tweaks by mutableStateOf(prefs.loadTweaks()); private set
 
     var filterId by mutableStateOf(prefs.filterId); private set
@@ -222,7 +224,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         override fun onMessage(msg: String) { main.post { toast(msg) } }
         override fun onLiveInfo(info: LiveInfo) { main.post { liveInfo = info; pushBokeh() } }
         override fun onSessionReady(spec: SessionSpec) { main.post { activeSpec = spec } }
-        override fun onShutter() { main.post { shutterTick++ } }
+        override fun onShutter() { main.post { shutterTick++; onFilmShot() } }
         override fun onPhotoSaved(uri: Uri?, thumb: Bitmap?) {
             main.post {
                 if (uri != null) lastUri = movedTo[uri] ?: uri
@@ -651,20 +653,20 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- shooting modes (일반 set / 전문 set: 스마트 · 일반 · P · Av · Tv · M)
     /** Modes on the bar / dial, in order. */
-    val modes: List<CaptureMode> get() = when {
-        // RealCam 심플: only night · photo · video, always the 일반 set (the 전문 set is greyed out there)
-        dev.procam.ui.Themes.skin == dev.procam.ui.Skin.SIMPLE -> listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO)
-        // SLR on camera themes and RealCam PRO (전문 set), 스냅샷 on classic themes (both sets)
-        expertModes -> CaptureMode.EXPERT_SET.let { s ->
-            when {
-                dev.procam.ui.Themes.skin.hasSlr -> s.toMutableList().apply { add(indexOf(CaptureMode.MANUAL) + 1, CaptureMode.SLR) }
-                dev.procam.ui.Themes.skin.family == dev.procam.ui.SkinFamily.CLASSIC -> s.toMutableList().apply { add(indexOf(CaptureMode.AUTO) + 1, CaptureMode.SNAP) }
-                else -> s
+    val modes: List<CaptureMode> get() {
+        val sk = dev.procam.ui.Themes.skin
+        val snap = sk.snapOk(lab)
+        return when {
+            // RealCam 심플: only night · photo · video (+ 스냅샷 from 실험실), always the 일반 set (the 전문 set is greyed out there)
+            sk == dev.procam.ui.Skin.SIMPLE -> listOfNotNull(CaptureMode.NIGHT, CaptureMode.PHOTO, if (snap) CaptureMode.SNAP else null, CaptureMode.VIDEO)
+            // SLR on camera themes and RealCam PRO (전문 set), 스냅샷 on classic themes (both sets); 실험실 adds them elsewhere
+            expertModes -> CaptureMode.EXPERT_SET.toMutableList().apply {
+                if (snap) add(indexOf(CaptureMode.AUTO) + 1, CaptureMode.SNAP)
+                if (sk.slrOk(lab)) add(indexOf(CaptureMode.MANUAL) + 1, CaptureMode.SLR)
             }
+            snap -> CaptureMode.NORMAL_SET.toMutableList().apply { add(indexOf(CaptureMode.PHOTO) + 1, CaptureMode.SNAP) }
+            else -> CaptureMode.NORMAL_SET
         }
-        dev.procam.ui.Themes.skin.family == dev.procam.ui.SkinFamily.CLASSIC ->
-            CaptureMode.NORMAL_SET.toMutableList().apply { add(indexOf(CaptureMode.PHOTO) + 1, CaptureMode.SNAP) }
-        else -> CaptureMode.NORMAL_SET
     }
 
     /** The 전문 set is in use: chosen in settings, and not on RealCam 심플 (which keeps the choice for other themes). */
@@ -1244,11 +1246,13 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     /** 연속 촬영: single plain captures back to back until [stopBurst] (max 200). */
     fun startBurst() {
         if (burstJob != null || !shutterGestures) return
+        // a film body shoots a burst only on a motor drive: not while winding by hand, not past the end of the roll
+        if (filmBlocked || windOn) { filmNudge(); return }
         val start = shutterTick
         burstCount = 0
         burstJob = viewModelScope.launch {
             val began = System.currentTimeMillis()
-            while (isActive && shutterTick - start < 200) {
+            while (isActive && shutterTick - start < 200 && !filmOut) {
                 val tick = shutterTick
                 engine.captureBurstFrame(deviceOrientation, effectiveFilter, effectiveIntensity)
                 val w = System.currentTimeMillis()
@@ -1301,6 +1305,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     /** Slide action: a one-off 3 s self-timer shot (the photo timer setting stays as it is). */
     fun timerShot(sec: Int = 3) {
         if (countdown > 0 || mode.isVideo) return
+        if (filmBlocked) { filmNudge(); return }
         timerJob = viewModelScope.launch {
             for (i in sec downTo 1) { countdown = i; delay(1000) }
             countdown = 0
@@ -1333,6 +1338,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (countdown > 0) { timerJob?.cancel(); countdown = 0; return }
         if (intervalJob != null) { stopInterval(); toast(txf("인터벌 촬영 중지 · {0}장", intervalDone)); return }
+        if (filmBlocked) { filmNudge(); return }
         if (tweaks.intervalSec > 0) { startInterval(); return }
         val t = photo.timerSec
         if (t > 0) {
@@ -1363,7 +1369,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         intervalDone = 0
         intervalJob = viewModelScope.launch {
             while (total == 0 || intervalDone < total) {
-                if (mode.isVideo) break
+                if (mode.isVideo || filmBlocked) break
                 shoot()
                 intervalDone++
                 if (total != 0 && intervalDone >= total) break
@@ -1381,6 +1387,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun shoot() {
+        if (!mode.isVideo && filmBlocked) { filmNudge(); return }
         if (mode == CaptureMode.NIGHT) {
             if (nightProgress != null) return
             engine.captureNight(deviceOrientation, effectiveFilter, effectiveIntensity, onTripod, photo.nightBright, previewLuma)
@@ -1521,7 +1528,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     val currentRelativeZoom: Float get() = (lens?.relZoom ?: 1f) * manual.zoom
 
     /** 엑스퍼트 theme, photo modes, not recording: digital zoom becomes a bright-line frame ([dev.procam.camera.FrameZoom]). */
-    val frameZoomAllowed: Boolean get() = dev.procam.ui.Themes.skin == dev.procam.ui.Skin.EXPERT && mode.isStill && !recording
+    val frameZoomAllowed: Boolean get() = lab.frameZoom && dev.procam.ui.Themes.skin == dev.procam.ui.Skin.EXPERT && mode.isStill && !recording
     /**
      * Frames stop at the next optical lens (in the current lens's zoom; 0 = frames off): the S24 Ultra's 75 key is past the
      * 3× telephoto, so it really zooms there and the still comes from the telephoto instead of a crop of the wide sensor.
@@ -1538,6 +1545,59 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     val frameZoom: Float? get() {
         val l = lens ?: return null
         return manual.zoom.takeIf { dev.procam.camera.FrameZoom.framed(frameLimit, l.isFront, l.equivFocal, it) }
+    }
+
+    // ---------------- 실험실
+    fun updateLab(l: LabSettings) {
+        lab = l; prefs.saveLab(l)
+        if (!recording && mode !in modes) changeMode(modes[1])
+        if (!l.labPresets && currentPreset.category == FilterCategory.LAB) selectFilter(FilterPresets.ORIGINAL.id)
+    }
+
+    // ---------------- 실험실 film (classic themes): roll count, winding, developing
+    /** Shots on the roll in the camera (kept across launches). */
+    var filmShots by mutableIntStateOf(prefs.filmShots); private set
+    /** The next frame is wound on (false = wind before the next shot). */
+    var filmWound by mutableStateOf(prefs.filmWound); private set
+    /** Film change running (0 → 1): the crank / swipe in progress; the frame counter runs back with it. */
+    var filmChange by mutableFloatStateOf(0f); private set
+    /** Bumped when a blocked shutter is pressed, so the film control can shake and the hint show again. */
+    var filmNudgeTick by mutableIntStateOf(0); private set
+    val filmOn: Boolean get() = lab.filmRoll && dev.procam.ui.Themes.skin.filmBody
+    val windOn: Boolean get() = lab.filmWind && dev.procam.ui.Themes.skin.filmBody
+    /** Frames on a roll: half frame twice as many, the instant camera an 8-shot pack. */
+    val rollSize: Int get() = when (dev.procam.ui.Themes.skin) {
+        dev.procam.ui.Skin.INSTANT -> 8
+        dev.procam.ui.Skin.HALF -> lab.rollSize * 2
+        else -> lab.rollSize
+    }
+    /** The roll is finished: change the film before the next photo. Winding is never asked for then (they never overlap). */
+    val filmOut: Boolean get() = filmOn && filmShots >= rollSize && !mode.isVideo
+    /** The last photo is not wound on yet. */
+    val needsWind: Boolean get() = windOn && !filmWound && !filmOut && !mode.isVideo
+    val filmBlocked: Boolean get() = filmOut || needsWind
+    /** 현상 기다리기: the gallery thumbnail stays hidden until the roll is finished. */
+    val thumbHidden: Boolean get() = lab.develop && filmOn && !filmOut
+    /** What the classic frame counters show: the roll's count while the roll is on (running back during a change). */
+    val filmCounter: Int get() = if (filmOn) kotlin.math.round(filmShots * (1f - filmChange)).toInt() else shutterTick
+
+    fun windFilm() { if (!filmWound) { filmWound = true; prefs.filmWound = true } }
+    fun setFilmChangeProgress(p: Float) { if (filmOut) filmChange = p.coerceIn(0f, 1f) }
+    /** New roll / pack in: count back to 0, the first frame ready. */
+    fun loadNewFilm() {
+        filmShots = 0; prefs.filmShots = 0
+        filmWound = true; prefs.filmWound = true
+        filmChange = 0f
+        toast(txf("새 필름 · {0}장", rollSize))
+    }
+    fun filmNudge() {
+        filmNudgeTick++
+        toast(if (filmOut) tx("필름을 갈아주세요") else tx("필름을 감아주세요"))
+    }
+    internal fun onFilmShot() {
+        if (mode.isVideo || recording) return
+        if (filmOn) { filmShots++; prefs.filmShots = filmShots }
+        if (windOn && !filmOut) { filmWound = false; prefs.filmWound = false }
     }
 
     // ---------------- gallery thumbnail

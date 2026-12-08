@@ -35,6 +35,7 @@ fun skinSplashMs(s: Skin): Int = when (s) {
     Skin.PRO, Skin.GALAXY_CLASSIC, Skin.BANANA_CLASSIC, Skin.PRISM, Skin.TILE, Skin.TERMINAL -> skin2SplashMs(s)
     Skin.SIMPLE, Skin.MEDIUM, Skin.SNAP, Skin.YELLOW, Skin.PANEL, Skin.METAL, Skin.HALF -> skin3SplashMs(s)
     Skin.INSTANT, Skin.GLASS -> skin5SplashMs(s)
+    Skin.MIRAGE_CLASSIC, Skin.ATELIER -> skin6SplashMs(s)
 }
 
 private fun seg(ms: Float, a: Float, b: Float) = ((ms - a) / (b - a)).coerceIn(0f, 1f)
@@ -214,6 +215,8 @@ fun DrawScope.skinSplash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
         Skin.SIMPLE, Skin.MEDIUM, Skin.SNAP, Skin.YELLOW, Skin.PANEL, Skin.METAL, Skin.HALF -> skin3Splash(s, pal, ms, tm)
         Skin.INSTANT -> instantSplash(ms, pal.accent)
         Skin.GLASS -> glassSplash(ms, pal.accent)
+        Skin.MIRAGE_CLASSIC -> mirageClassicSplash(ms, pal.accent, tm)
+        Skin.ATELIER -> atelierSplash(ms, pal)
         Skin.STANDARD -> Unit
     }
 }

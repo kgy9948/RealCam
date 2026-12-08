@@ -244,6 +244,24 @@ class Prefs(ctx: Context) {
         get() = sp.getString("st.tree", null)
         set(v) = sp.edit().putString("st.tree", v).apply()
 
+    // 실험실 (all off by default). The three unlock options stay in AssistSettings (a.hidden3 / a.physical / a.force).
+    fun loadLab() = LabSettings(
+        frameZoom = sp.getBoolean("lab.frameZoom", false), forceSnap = sp.getBoolean("lab.snap", false), forceSlr = sp.getBoolean("lab.slr", false),
+        filmRoll = sp.getBoolean("lab.roll", false), rollSize = sp.getInt("lab.rollSize", 24).let { if (it in listOf(12, 24, 36)) it else 24 },
+        filmWind = sp.getBoolean("lab.wind", false), develop = sp.getBoolean("lab.develop", false), labPresets = sp.getBoolean("lab.presets", false),
+    )
+    fun saveLab(l: LabSettings) = sp.edit()
+        .putBoolean("lab.frameZoom", l.frameZoom).putBoolean("lab.snap", l.forceSnap).putBoolean("lab.slr", l.forceSlr)
+        .putBoolean("lab.roll", l.filmRoll).putInt("lab.rollSize", l.rollSize).putBoolean("lab.wind", l.filmWind)
+        .putBoolean("lab.develop", l.develop).putBoolean("lab.presets", l.labPresets).apply()
+    /** Film state of the classic themes: shots on the roll in the camera, and whether the next frame is wound on. */
+    var filmShots: Int
+        get() = sp.getInt("film.shots", 0)
+        set(v) = sp.edit().putInt("film.shots", v).apply()
+    var filmWound: Boolean
+        get() = sp.getBoolean("film.wound", true)
+        set(v) = sp.edit().putBoolean("film.wound", v).apply()
+
     /** Volume key action; before 1.6 there was only "볼륨 키로 촬영" on/off (off = keep the system volume). */
     private fun keyAction(key: String, def: KeyAction): KeyAction =
         sp.getString(key, null)?.let { n -> KeyAction.entries.firstOrNull { it.name == n } }

@@ -83,6 +83,7 @@ fun FilterStrip(vm: CameraViewModel, onEdit: () -> Unit) {
             if (!vm.customParams.isIdentity) vm.presetById(CameraViewModel.CUSTOM_ID)?.let { add(it) }
             vm.userPresets.forEach { add(it.asPreset()) }
         }
+        FilterCategory.LAB -> FilterPresets.lab
         else -> FilterPresets.all.filter { it.category == cat }
     }
 
@@ -92,7 +93,7 @@ fun FilterStrip(vm: CameraViewModel, onEdit: () -> Unit) {
     ) {
         // category tabs + import
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterCategory.entries.forEach { c ->
+            FilterCategory.entries.filter { it != FilterCategory.LAB || vm.lab.labPresets }.forEach { c ->
                 val sel = c == cat
                 Text(
                     c.label + if (c == FilterCategory.MINE && vm.userPresets.isNotEmpty()) " ${vm.userPresets.size}" else "",

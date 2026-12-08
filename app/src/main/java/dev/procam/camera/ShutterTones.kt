@@ -19,7 +19,7 @@ import kotlin.math.sin
 enum class ShutterTone(val label: String) {
     SYSTEM(tx("시스템")), SOFT(tx("부드러운 이중 클릭")), CRISP(tx("전자식 짧은 클릭")), DIGI(tx("디지털 셔터")), GLASS(tx("유리 클릭")),
     PHONE(tx("휴대폰 이중 셔터")), MECH(tx("포컬플레인 셔터")), MIRROR(tx("미러 업·다운")), FILM(tx("필름 감기 모터")), LEAF(tx("리프 셔터")),
-    BEEP(tx("전자음 + 클릭")), CHIME(tx("알림 차임")), POP(tx("팝")), TICK(tx("가벼운 틱")), CLUNK(tx("묵직한 리프 셔터")), WIND(tx("리프 셔터 + 썸휠 감기")),
+    BEEP(tx("전자음 + 클릭")), CHIME(tx("알림 차임")), POP(tx("팝")), TICK(tx("가벼운 틱")), CLUNK(tx("묵직한 리프 셔터")), WIND(tx("리프 셔터 + 썸휠 감기")), PENCIL(tx("연필 스케치 + 종이 탭")),
 }
 
 object ToneSynth {
@@ -55,6 +55,11 @@ object ToneSynth {
             ShutterTone.WIND -> {
                 b.noise(0f, 0.01f, 0.5f, 0.003f, lp = 0.4f)
                 for (k in 0 until 6) b.noise(0.12f + k * 0.035f, 0.006f, 0.45f, 0.0015f, lp = 0.75f)
+            }
+            ShutterTone.PENCIL -> {
+                // two quick pencil strokes on paper, then a soft tap of the page
+                b.noise(0f, 0.05f, 0.28f, 0.03f, lp = 0.6f); b.noise(0.06f, 0.07f, 0.32f, 0.04f, lp = 0.55f)
+                b.noise(0.15f, 0.01f, 0.5f, 0.003f, lp = 0.3f)
             }
             ShutterTone.POP -> { b.sweep(0f, 0.05f, 900f, 300f, 0.55f); b.noise(0f, 0.004f, 0.4f, 0.0015f, lp = 0.6f) }
         }

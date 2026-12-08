@@ -169,6 +169,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -297,6 +298,8 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                     ModeHint(vm, panel == Panel.NONE && !lensPicker && !skin.usesModeDial(vm.expertModes)
                         && !(vm.tapAdjustVisible && adjustSpec(skin).place == HintPlace.TOP), Modifier.align(Alignment.TopCenter).padding(top = 52.dp))
                     DialCard(vm, dial)
+                    // 실험실 film (classic themes): change the roll / wind on
+                    if (vm.editor == null) FilmLabOverlay(vm, skin, Modifier.matchParentSize())
                 }
             }
             if (skin == Skin.STANDARD) BottomBar(vm, rot, bottomInset, dial)
@@ -1426,16 +1429,24 @@ fun GalleryButton(vm: CameraViewModel, rot: Float, look: GalleryLook, size: Dp =
         base.clip(shape).testTag("gallery")
             .combinedClickable(
                 enabled = !vm.recording,
-                onLongClick = { vm.lastUri?.let { shareMedia(ctx, it) } },
+                onLongClick = { if (!vm.thumbHidden) vm.lastUri?.let { shareMedia(ctx, it) } },
                 onLongClickLabel = tx("클라우드·앱으로 보내기"),
             ) {
+                // 실험실 현상 기다리기: nothing to look at until the roll is finished
+                if (vm.thumbHidden) vm.toast(txf("현상 중 · 이 롤을 다 찍으면 볼 수 있습니다 ({0}/{1})", vm.filmShots, vm.rollSize))
                 // 설정 › 저장 › 갤러리 버튼: the gallery app (default) or the latest shot (RealCam viewer or another app)
-                onGalleryButton(ctx, vm)
+                else onGalleryButton(ctx, vm)
             },
         contentAlignment = Alignment.Center,
     ) {
-        val t = vm.lastThumb
+        val t = if (vm.thumbHidden) null else vm.lastThumb
         when {
+            vm.thumbHidden -> Column(Modifier.fillMaxSize().padding(2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                val ink = if (look == GalleryLook.PRINT) Color(0xFF6B5A48) else Ink
+                val fit = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
+                Text("${vm.filmShots}/${vm.rollSize}", style = fit.copy(color = ink, fontSize = 11.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false)
+                Text(tx("현상 중"), style = fit.copy(color = if (look == GalleryLook.PRINT) ink else TextDim, fontSize = 8.sp, lineHeight = 9.sp), maxLines = 1, softWrap = false)
+            }
             look == GalleryLook.PLAY || look == GalleryLook.CHUNKY ->
                 // camera-style playback key; the last shot shows faintly behind the ▶
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1494,7 +1505,7 @@ fun FlipButton(vm: CameraViewModel, rot: Float, look: FlipLook, size: Dp = 50.dp
 }
 
 /** How the shutter itself is drawn (the gestures are the same everywhere). */
-enum class ShutterFace { RING, IOS, PIXEL, SILVER, RUBBER, MINIMAL, BRASS, THREADED, OVAL, HUD, GLOSS, PILL, CHROME, FLUENT, DISC, INSTANT, GLASSY }
+enum class ShutterFace { RING, IOS, PIXEL, SILVER, RUBBER, MINIMAL, BRASS, THREADED, OVAL, HUD, GLOSS, PILL, CHROME, FLUENT, DISC, INSTANT, GLASSY, NEX, ATELIER }
 
 /**
  * The shutter: tap = the mode's shutter; in photo modes hold / slide left · right · up do what 설정 › 촬영 보조 says

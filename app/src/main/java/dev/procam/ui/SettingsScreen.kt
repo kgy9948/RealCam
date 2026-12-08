@@ -61,6 +61,8 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Videocam
@@ -103,10 +105,11 @@ internal enum class Page(val title: String, val icon: ImageVector, val short: St
     STORAGE(tx("저장 위치 · 클라우드"), Icons.Filled.SdStorage, tx("저장")),
     TWEAK(tx("트윅 · 합성"), Icons.Filled.Tune, tx("트윅")),
     ASSIST(tx("촬영 보조"), Icons.Filled.GridOn, tx("보조")),
-    LENS(tx("렌즈 · 제한 해제"), Icons.Filled.LockOpen, tx("렌즈")),
+    LENS(tx("렌즈"), Icons.Filled.CameraAlt, tx("렌즈")),
     REMOTE("RealConnect", Icons.Filled.Cast, tx("커넥트")),
     INFO(tx("정보 · 초기화"), Icons.Filled.Info, tx("정보")),
-    DESIGN(tx("디자인"), Icons.Filled.Palette, tx("디자인")),   // last (1.0.0, on request)
+    DESIGN(tx("디자인"), Icons.Filled.Palette, tx("디자인")),
+    LABS(tx("실험실"), Icons.Filled.Science, tx("실험실")),   // right after the theme page (on request); every item off by default
 }
 
 @Composable
@@ -148,6 +151,7 @@ fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onCl
                         Page.LENS -> LensPage(vm)
                         Page.INFO -> InfoPage(vm)
                         Page.DESIGN -> DesignPage(vm)
+                        Page.LABS -> LabsPage(vm)
                         Page.REMOTE -> RemotePage(vm)
                     }
                 }
@@ -213,8 +217,13 @@ internal fun pageSummary(vm: CameraViewModel, page: Page): String {
         }
         Page.ASSIST -> listOfNotNull(if (a.grid) tx("격자") else null, if (a.level) (if (a.levelPitch) tx("수평·수직계") else tx("수평계")) else null, if (a.histogram) tx("히스토그램") else null,
             if (a.peaking) tx("피킹") else null, if (a.zebra) tx("제브라") else null, if (!a.shutterSound) tx("무음") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
-        Page.LENS -> txf("{0}개 렌즈 · ", vm.lenses.size) + listOfNotNull(if (a.probeHiddenLenses) tx("숨김 ID") else null,
-            if (a.usePhysicalLenses) tx("물리 렌즈") else null, if (a.forceUnlistedModes) tx("강제 모드") else null).joinToString(" · ").ifEmpty { tx("기본") }
+        Page.LENS -> txf("{0}개 렌즈", vm.lenses.size) + (vm.lens?.let { " · " + it.shortName } ?: "")
+        Page.LABS -> vm.lab.let { l ->
+            listOfNotNull(if (l.forceSnap) tx("스냅샷") else null, if (l.forceSlr) "SLR" else null, if (l.frameZoom) tx("프레임 줌") else null,
+                if (l.filmRoll) txf("필름 {0}장", l.rollSize) else null, if (l.filmWind) tx("와인딩") else null, if (l.develop) tx("현상") else null,
+                if (l.labPresets) tx("실험실 필터") else null, if (a.probeHiddenLenses) tx("숨김 ID") else null,
+                if (a.forceUnlistedModes) tx("강제 모드") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
+        }
         Page.INFO -> vm.lens?.longName ?: ""
         Page.REMOTE -> when {
             !vm.remoteEnabled -> tx("꺼짐 · 다른 기기를 뷰파인더로 쓰기")
@@ -759,18 +768,101 @@ private fun LensPage(vm: CameraViewModel) {
             }
         }
     }
-    Header(tx("제한 해제"))
+    SmallNote(tx("숨은 렌즈 강제 표시 · 물리 렌즈 · 미공개 해상도처럼 제한을 푸는 옵션은 설정 › 실험실로 옮겼습니다."),
+        Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp))
+}
+
+@Composable
+private fun LabsPage(vm: CameraViewModel) {
+    val l = vm.lab
+    val a = vm.assist
+    val sk = Themes.skin
+    SmallNote(tx("실험 중인 기믹과 제한을 푸는 옵션입니다. 모든 항목은 처음에 꺼져 있고, 켜도 사진 파일에는 영향이 없습니다(필터 프리셋 제외)."),
+        Modifier.padding(top = 4.dp, start = 6.dp, end = 6.dp))
+
+    Header(tx("프리셋"))
     Group {
-        Toggle(tx("물리 렌즈 직접 사용"), tx("논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (줌 버튼 대신 위 목록에서 선택)"), a.usePhysicalLenses, true) {
-            vm.updateAssist(a.copy(usePhysicalLenses = it))
+        Choice(tx("한 번에 켜기"), tx("필름 카메라 체험: 클래식 테마에서 24장 롤 · 필름 감기 · 현상 기다리기를 함께 켭니다.")) {
+            Chip(tx("필름 카메라 체험"), l.filmRoll && l.filmWind && l.develop) {
+                vm.updateLab(l.copy(filmRoll = true, rollSize = 24, filmWind = true, develop = true))
+            }
+            Chip(tx("모드 모두 열기"), l.forceSnap && l.forceSlr) { vm.updateLab(l.copy(forceSnap = true, forceSlr = true)) }
+            Chip(tx("모두 끄기"), l == dev.procam.camera.LabSettings(rollSize = l.rollSize)) {
+                vm.updateLab(dev.procam.camera.LabSettings(rollSize = l.rollSize))
+            }
+        }
+    }
+
+    Header(tx("촬영 모드"))
+    Group {
+        Toggle(tx("스냅샷 모드 강제 사용"),
+            tx("스냅샷이 없는 테마에도 스냅샷 모드(촬영 정보만 보이다가 셔터를 누르고 있는 동안만 화면이 보이는 자동 노출 모드)를 넣습니다. 일반·전문 세트 모두. 카메라 테마 계열은 스냅샷을 쓸 수 없습니다."),
+            l.forceSnap, true) { vm.updateLab(l.copy(forceSnap = it)) }
+        Divider()
+        Toggle(tx("SLR 모드 강제 사용"),
+            tx("SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RealCam 심플은 전문 세트가 없어 쓸 수 없습니다."),
+            l.forceSlr, true) { vm.updateLab(l.copy(forceSlr = it)) }
+    }
+    SmallNote(keepAll(txf("지금 테마 '{0}': ", sk.label) + listOf(
+        tx("스냅샷 ") + when { sk.hasSnap -> tx("기본 포함"); !sk.snapForceable -> tx("사용 불가 (카메라 테마)"); l.forceSnap -> tx("실험실로 켜짐"); else -> tx("꺼짐") },
+        "SLR " + when { sk.hasSlr -> tx("기본 포함"); !sk.slrForceable -> if (sk == Skin.SIMPLE) tx("사용 불가 (전문 세트 없음)") else tx("사용 불가 (클래식 테마)"); l.forceSlr -> tx("실험실로 켜짐"); else -> tx("꺼짐") } +
+            if ((sk.hasSlr || l.forceSlr && sk.slrForceable) && !vm.expertModes) tx(" · 전문 세트에서 보입니다") else "",
+    ).joinToString(" · ")), Modifier.padding(top = 6.dp, start = 6.dp, end = 6.dp))
+
+    Header(tx("엑스퍼트 테마"))
+    Group {
+        Toggle(tx("화각 프레임 줌"),
+            tx("엑스퍼트 테마에서 디지털 줌을 하면 화면은 넓게 둔 채 28 · 35 · 50 · 75mm 화각 프레임선만 그립니다(사진은 그 화각으로 저장). 다음 광학 렌즈 앞까지만, 동영상은 제외. 끄면 화면이 그대로 확대됩니다."),
+            l.frameZoom, true) { vm.updateLab(l.copy(frameZoom = it)) }
+    }
+
+    Header(tx("필름 카메라 (클래식 테마)"))
+    Group {
+        Toggle(tx("필름 컷 수 제한"),
+            tx("한 롤에 찍을 수 있는 장수를 정합니다. 다 찍으면 '필름을 갈아주세요'가 나오고 셔터가 잠깁니다. 모드 다이얼이 있는 테마(파인드 · 프리즘 · 메탈)는 다이얼을 크랭크처럼 돌려 되감고, 나머지(실루엣 · 하프 · 세라믹 · 인스턴트)는 밀어서 새 필름을 넣습니다. 카운터가 0으로 돌아갑니다."),
+            l.filmRoll, true) { vm.updateLab(l.copy(filmRoll = it)) }
+        if (l.filmRoll) {
+            Divider()
+            Choice(tx("롤 크기"), tx("하프는 두 배(하프 프레임), 인스턴트는 언제나 8장 팩입니다.")) {
+                listOf(12, 24, 36).forEach { n -> Chip(txf("{0}장", n), l.rollSize == n) { vm.updateLab(l.copy(rollSize = n)) } }
+            }
+            Divider()
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (sk.filmBody) txf("지금 롤: {0} / {1}장", vm.filmShots, vm.rollSize) else txf("지금 롤: {0}장 찍음 (클래식 테마에서만 셉니다)", vm.filmShots),
+                    color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Chip(tx("새 필름 넣기"), false) { vm.loadNewFilm() }
+            }
         }
         Divider()
-        Toggle(tx("숨겨진 카메라 ID 탐색"), tx("OS 목록에 없는 카메라 ID 0–63을 직접 조회"), a.probeHiddenLenses, true) {
+        Toggle(tx("필름 감기 (와인딩)"),
+            tx("한 장 찍을 때마다 필름을 감아야 다음 사진을 찍을 수 있습니다. 파인드 · 프리즘 · 메탈은 레버, 실루엣 · 하프는 썸휠, 세라믹은 ADV 스위치, 인스턴트는 나온 사진을 뽑습니다. 롤을 다 찍었을 때는 감기 대신 필름 교체만 나옵니다(둘이 겹치지 않음). 감는 동안 연속 촬영은 쓸 수 없습니다."),
+            l.filmWind, true) { vm.updateLab(l.copy(filmWind = it)) }
+        Divider()
+        Toggle(tx("현상 기다리기"),
+            tx("롤을 다 찍을 때까지 갤러리 버튼에 방금 찍은 사진이 보이지 않습니다(필름 컷 수 제한이 켜져 있어야 함). 사진은 그대로 저장됩니다."),
+            l.develop, l.filmRoll) { vm.updateLab(l.copy(develop = it)) }
+    }
+    if (!sk.filmBody) SmallNote(tx("필름 기능은 클래식 테마 계열(실루엣 · 파인드 · 세라믹 · 프리즘 · 메탈 · 하프 · 인스턴트)에서만 동작합니다."),
+        Modifier.padding(top = 6.dp, start = 6.dp, end = 6.dp))
+
+    Header(tx("필터"))
+    Group {
+        Toggle(tx("실험실 필터 프리셋"), tx("필터 목록에 '실험실' 묶음을 더합니다: 만료 필름 · 크로스 프로세스 · 2스톱 증감 · 적외선 흉내 · 셀레늄 토닝."),
+            l.labPresets, true) { vm.updateLab(l.copy(labPresets = it)) }
+    }
+
+    Header(tx("제한 해제"))
+    Group {
+        Toggle(tx("숨겨진 카메라 ID 탐색"), tx("OS 목록에 없는 카메라 ID 0–63을 직접 조회해, 지원 목록에 없는 렌즈도 강제로 표시합니다"), a.probeHiddenLenses, true) {
             vm.updateAssist(a.copy(probeHiddenLenses = it))
         }
         Divider()
-        Toggle(tx("미공개 해상도·프레임 강제 시도"), tx("8K30 · 4K60/120 · FHD240 등을 광고 여부와 무관하게 요청 (⚠ 표시, 기기가 거부할 수 있음)"), a.forceUnlistedModes, true) {
+        Toggle(tx("미공개 해상도·프레임 강제 시도"), tx("8K30 · 4K60/120 · FHD240 등 기기가 광고하는 최대치보다 높은 설정을 요청합니다 (⚠ 표시, 기기가 거부할 수 있음)"), a.forceUnlistedModes, true) {
             vm.updateAssist(a.copy(forceUnlistedModes = it))
+        }
+        Divider()
+        Toggle(tx("물리 렌즈 직접 사용"), tx("논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (렌즈 페이지 목록에서 선택). 1.0.3까지의 기본 동작(렌즈 목록 · 줌 키)이라 이 항목만 처음부터 켜져 있습니다."), a.usePhysicalLenses, true) {
+            vm.updateAssist(a.copy(usePhysicalLenses = it))
         }
     }
     SmallNote(
@@ -846,6 +938,7 @@ private fun DesignPage(vm: CameraViewModel) {
                     Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
                         Text(t.label, color = Ink, fontSize = 15.sp)
                         Text(keepAll(t.note), color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+                        Text(keepAll(t.modeNote), color = Accent, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
                     }
                     if (active) Icon(Icons.Filled.Check, null, tint = Accent, modifier = Modifier.size(20.dp))
                 }

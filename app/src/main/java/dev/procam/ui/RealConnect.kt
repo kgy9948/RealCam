@@ -101,7 +101,8 @@ internal class ConnectStyle(
 internal fun connectStyle(skin: Skin = Themes.skin): ConnectStyle {
     val p = paletteOf(skin, true)
     val disp = when (skin) {
-        Skin.STANDARD, Skin.PRO, Skin.MIRAGE, Skin.EXPERT_LITE, Skin.SNAP, Skin.YELLOW, Skin.PRISM -> "DISP"
+        Skin.STANDARD, Skin.PRO, Skin.MIRAGE, Skin.MIRAGE_CLASSIC, Skin.EXPERT_LITE, Skin.SNAP, Skin.YELLOW, Skin.PRISM -> "DISP"
+        Skin.ATELIER -> tx("노트")
         Skin.SIMPLE, Skin.GALAXY, Skin.TILE, Skin.GLASS -> tx("보기")
         Skin.GALAXY_CLASSIC -> tx("화면")
         Skin.BANANA, Skin.INSTANT -> tx("정보")
@@ -116,7 +117,7 @@ internal fun connectStyle(skin: Skin = Themes.skin): ConnectStyle {
     }
     val font = when {
         skin == Skin.CERAMIC || skin == Skin.TERMINAL -> FontFamily.Monospace
-        skin.family == SkinFamily.CLASSIC -> FontFamily.Serif
+        skin.family == SkinFamily.CLASSIC || skin == Skin.ATELIER -> FontFamily.Serif
         else -> FontFamily.Default
     }
     val band = when (skin.family) {
@@ -637,10 +638,31 @@ private fun PanelCell(s: JSONObject, st: ConnectStyle, p: InfoParam, sel: InfoPa
         horizontalAlignment = if (st.family == SkinFamily.MOBILE || st.family == SkinFamily.PC) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         // small cells sit three to a row: English uses the short names there ("Exposure comp." → "EV")
-        Text(st.t(if (big || !dev.procam.L.en) infoTitle(p) else shortTitle(p)), color = labelColor, fontSize = 11.sp, fontFamily = st.font, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(if (p == InfoParam.ISO && st.family == SkinFamily.CAMERA && !v.startsWith("AUTO")) "ISO $v" else v,
-            color = valueColor, fontSize = if (big) 38.sp else 19.sp, fontWeight = if (st.family == SkinFamily.CLASSIC) FontWeight.Bold else FontWeight.SemiBold,
-            fontFamily = st.font, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FitText(st.t(if (big || !dev.procam.L.en) infoTitle(p) else shortTitle(p)), TextStyle(color = labelColor, fontSize = 11.sp, fontFamily = st.font),
+            align = if (st.family == SkinFamily.MOBILE || st.family == SkinFamily.PC) Alignment.CenterStart else Alignment.Center)
+        // the value shrinks to fit its cell (ISO 3200 / AUTO 400 in a narrow third or sixth of the row) instead of being cut
+        FitText(if (p == InfoParam.ISO && st.family == SkinFamily.CAMERA && !v.startsWith("AUTO")) "ISO $v" else v,
+            TextStyle(color = valueColor, fontSize = if (big) 38.sp else 19.sp, fontWeight = if (st.family == SkinFamily.CLASSIC) FontWeight.Bold else FontWeight.SemiBold,
+                fontFamily = st.font),
+            align = if (st.family == SkinFamily.MOBILE || st.family == SkinFamily.PC) Alignment.CenterStart else Alignment.Center)
+    }
+}
+
+/** One line of text at [style]'s size, or smaller (down to 45 %) when it would not fit the width it gets. */
+@Composable
+internal fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifier, align: Alignment = Alignment.Center) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = align) {
+        val maxPx = constraints.maxWidth
+        val size = remember(text, style, maxPx) {
+            var fs = style.fontSize
+            if (maxPx > 0 && maxPx != androidx.compose.ui.unit.Constraints.Infinity) {
+                val min = style.fontSize * 0.45f
+                while (fs > min && measurer.measure(text, style.copy(fontSize = fs), maxLines = 1, softWrap = false).size.width > maxPx) fs *= 0.92f
+            }
+            fs
+        }
+        Text(text, style = style.copy(fontSize = size), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 

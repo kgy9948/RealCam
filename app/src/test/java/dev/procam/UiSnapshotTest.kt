@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -224,7 +225,7 @@ class UiSnapshotTest {
         }
         rule.onNodeWithContentDescription("설정").performClick()
         snap("07_settings_home")
-        for ((i, page) in listOf("사진", "동영상", "저장 위치 · 클라우드", "트윅 · 합성", "촬영 보조", "렌즈 · 제한 해제", "정보 · 초기화").withIndex()) {
+        for ((i, page) in listOf("사진", "동영상", "저장 위치 · 클라우드", "트윅 · 합성", "촬영 보조", "렌즈", "정보 · 초기화", "실험실").withIndex()) {
             openPage(page)
             snap("08_settings_${i}")
             back()
@@ -1642,6 +1643,8 @@ class UiSnapshotTest {
         // 엑스퍼트: 35 · 50 · 75 are frames on the lens's own view, the preview is not magnified
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.EXPERT) }
         check(vm.expertModes && CaptureMode.SLR in vm.modes) { "expert set is back on other themes" }
+        check(!vm.frameZoomAllowed) { "frame zoom is a lab feature, off by default" }
+        rule.runOnUiThread { vm.updateLab(vm.lab.copy(frameZoom = true)) }
         rule.runOnUiThread { vm.changeMode(CaptureMode.AUTO) }
         rule.mainClock.advanceTimeBy(1500)
         check(rule.onAllNodesWithTag("frameZoom").fetchSemanticsNodes().isEmpty()) { "no frame at 1x" }
@@ -1802,7 +1805,7 @@ class UiSnapshotTest {
         // ---- settings pages (plain RealCam frame)
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setExpertModes(false); vm.changeMode(CaptureMode.PHOTO); settings.value = true }
         snap("en_set_0_home")
-        for ((i, page) in listOf("Photo", "Video", "Save location · cloud", "Tweaks · merging", "Shooting assist", "Lenses · unlock", "RealConnect", "About · reset", "Design").withIndex()) {
+        for ((i, page) in listOf("Photo", "Video", "Save location · cloud", "Tweaks · merging", "Shooting assist", "Lenses", "RealConnect", "About · reset", "Design", "Labs").withIndex()) {
             rule.onAllNodesWithText(page).let { it[it.fetchSemanticsNodes().size - 1] }.performScrollTo().performClick()
             snap("en_set_${i + 1}_top")
             rule.onNodeWithTag("settingsScroll", useUnmergedTree = true).performTouchInput { swipeUp(); swipeUp() }
@@ -1836,5 +1839,112 @@ class UiSnapshotTest {
         }
         rule.runOnUiThread { vm.showIntro(IntroKind.WHATS_NEW) }
         snap("en_whatsnew")
+    }
+
+    /**
+     * 실험실: forced 스냅샷 / SLR on every theme (both sets, hold info portrait + landscape), the film roll on the classic
+     * themes (wind control, roll end card / rewind dial, change back to 0, never both at once), the Labs page, and the
+     * two new themes (미라지 클래식 · 아틀리에).
+     */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v29Labs() {
+        val vm = setup()
+        val settings = androidx.compose.runtime.mutableStateOf(false)
+        val orientation = androidx.compose.runtime.mutableStateOf(0)
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
+            if (settings.value) dev.procam.ui.SettingsScreen(vm, 0.dp) {} else CameraScreen(vm, orientation.value)
+        } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        fun dismissTutorial() {
+            rule.onAllNodesWithTag("holdTutorialOk").fetchSemanticsNodes().takeIf { it.isNotEmpty() }?.let { rule.onNodeWithTag("holdTutorialOk").performClick() }
+        }
+        val skins = testSkins()
+        // ---- defaults: every gimmick off, no forced modes
+        check(vm.lab == dev.procam.camera.LabSettings()) { "lab defaults: ${vm.lab}" }
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setExpertModes(true) }
+        check(CaptureMode.SNAP !in vm.modes && CaptureMode.SLR !in vm.modes) { "no hold modes on RealCam by default: ${vm.modes}" }
+        // ---- forced 스냅샷 / SLR
+        rule.runOnUiThread { vm.updateLab(vm.lab.copy(forceSnap = true, forceSlr = true)) }
+        for (skin in skins) {
+            val k = skin.name.lowercase()
+            for (expert in listOf(false, true)) {
+                rule.runOnUiThread { vm.setSkin(skin); vm.setExpertModes(expert); vm.changeMode(CaptureMode.PHOTO) }
+                val m = vm.modes
+                check(skin.snapOk(vm.lab) == (CaptureMode.SNAP in m)) { "$k snap: $m" }
+                if (skin.family == dev.procam.ui.SkinFamily.CAMERA) check(CaptureMode.SNAP !in m) { "camera themes never get 스냅샷: $k" }
+                if (skin.family == dev.procam.ui.SkinFamily.CLASSIC) check(CaptureMode.SLR !in m) { "classic themes never get SLR: $k" }
+                snap("v29_force_${k}_${if (expert) "expert" else "normal"}")
+            }
+            for (hold in listOf(CaptureMode.SNAP, CaptureMode.SLR)) {
+                if (hold !in vm.modes) continue
+                val h = hold.name.lowercase()
+                rule.runOnUiThread { vm.changeMode(hold) }
+                dismissTutorial()
+                snap("v29_hold_${k}_${h}_port")
+                rule.runOnUiThread { orientation.value = 90 }
+                snap("v29_hold_${k}_${h}_land")
+                rule.runOnUiThread { orientation.value = 0 }
+            }
+        }
+        rule.runOnUiThread { vm.updateLab(vm.lab.copy(forceSnap = false, forceSlr = false)); vm.setExpertModes(false); vm.changeMode(CaptureMode.PHOTO) }
+        // ---- film roll + winding on the classic themes
+        rule.runOnUiThread { vm.updateLab(vm.lab.copy(filmRoll = true, rollSize = 12, filmWind = true, develop = true)) }
+        for (skin in skins.filter { it.filmBody }) {
+            val k = skin.name.lowercase()
+            rule.runOnUiThread { vm.setSkin(skin); vm.changeMode(CaptureMode.PHOTO); vm.loadNewFilm() }
+            check(vm.filmShots == 0 && vm.filmWound && !vm.filmBlocked) { "$k fresh roll" }
+            rule.runOnUiThread { vm.onFilmShot() }
+            check(vm.needsWind && !vm.filmOut) { "$k wind after a shot" }
+            rule.mainClock.advanceTimeBy(600)
+            snap("v29_film_${k}_1_wind")
+            val windTag = listOf("windLever", "windWheel", "windSlide", "pullPrint").first { rule.onAllNodesWithTag(it).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag(windTag).performSemanticsAction(SemanticsActions.OnClick)
+            check(!vm.needsWind) { "$k wound by $windTag" }
+            // fill the roll: the last frame is not wound on, the change card / dial is shown alone
+            rule.runOnUiThread { while (vm.filmShots < vm.rollSize) { vm.onFilmShot(); vm.windFilm() } }
+            check(vm.filmOut && !vm.needsWind && vm.filmBlocked) { "$k roll end: out ${vm.filmOut} wind ${vm.needsWind}" }
+            check(rule.onAllNodesWithTag("filmWind").fetchSemanticsNodes().isEmpty()) { "$k: winding and changing never overlap" }
+            rule.mainClock.advanceTimeBy(600)
+            snap("v29_film_${k}_2_out")
+            val change = if (rule.onAllNodesWithTag("rewindDial").fetchSemanticsNodes().isNotEmpty()) "rewindDial" else "filmSwipe"
+            check((change == "rewindDial") == skin.rewindDial) { "$k change control $change" }
+            rule.runOnUiThread { vm.setFilmChangeProgress(0.5f) }
+            snap("v29_film_${k}_3_changing")
+            rule.onNodeWithTag(change).performSemanticsAction(SemanticsActions.OnClick)
+            rule.mainClock.advanceTimeBy(3000)
+            check(vm.filmShots == 0 && !vm.filmBlocked) { "$k new roll counts from 0: ${vm.filmShots}" }
+            snap("v29_film_${k}_4_new")
+        }
+        rule.runOnUiThread { vm.updateLab(dev.procam.camera.LabSettings()); vm.loadNewFilm(); vm.setSkin(dev.procam.ui.Skin.STANDARD) }
+        // ---- Labs page
+        rule.runOnUiThread { settings.value = true }
+        rule.onAllNodesWithText("실험실").let { it[it.fetchSemanticsNodes().size - 1] }.performScrollTo().performClick()
+        snap("v29_labs_1_top")
+        rule.onNodeWithTag("settingsScroll", useUnmergedTree = true).performTouchInput { swipeUp(); swipeUp() }
+        snap("v29_labs_2_mid")
+        rule.onNodeWithTag("settingsScroll", useUnmergedTree = true).performTouchInput { swipeUp(); swipeUp(); swipeUp(); swipeUp() }
+        snap("v29_labs_3_end")
+        rule.runOnUiThread { settings.value = false }
+        // ---- the two new themes, both shades, settings frame home + quick panel
+        for (skin in listOf(dev.procam.ui.Skin.MIRAGE_CLASSIC, dev.procam.ui.Skin.ATELIER)) {
+            val k = skin.name.lowercase()
+            val shades = if (skin.darkOnly) listOf(dev.procam.ui.Shade.DARK) else listOf(dev.procam.ui.Shade.DARK, dev.procam.ui.Shade.LIGHT)
+            for (sh in shades) {
+                rule.runOnUiThread { vm.setSkin(skin); vm.setShade(sh); vm.setExpertModes(true); vm.changeMode(CaptureMode.PHOTO) }
+                rule.mainClock.advanceTimeBy(4000)
+                snap("v29_${k}_${sh.name.lowercase()}_1_photo")
+                rule.runOnUiThread { vm.changeMode(CaptureMode.MANUAL.takeIf { it in vm.modes } ?: CaptureMode.PRO) }
+                snap("v29_${k}_${sh.name.lowercase()}_2_manual")
+                rule.runOnUiThread { orientation.value = 90 }
+                snap("v29_${k}_${sh.name.lowercase()}_3_land")
+                rule.runOnUiThread { orientation.value = 0 }
+            }
+            rule.runOnUiThread { settings.value = true }
+            snap("v29_${k}_4_settings")
+            rule.runOnUiThread { settings.value = false }
+        }
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setShade(dev.procam.ui.Shade.DARK); vm.setExpertModes(false) }
     }
 }
