@@ -8,7 +8,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Version](https://img.shields.io/badge/version-1.0.1-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -49,6 +49,7 @@
 | 🖼️ **사진 꾸미기** | 워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장할 때 JPEG에 넣습니다 (RAW는 그대로) |
 | 🔒 **AE/AF 잠금 버튼** | 뷰파인더 옆 버튼으로 마지막에 누른 곳의 초점 · 노출 고정 / 해제 |
 | 🔄 **회전** | 패널이 이전 모습과 겹쳐지며 한 번에 돌고, 다 돈 뒤 창 전체가 따라 돌아 시스템 스크린샷도 든 방향대로. 자동 · 세로 · 가로 · 테마 따라 |
+| 🔔 **새 버전 알림** (1.0.1) | GitHub에 새 릴리스가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내. 설정 › 정보에서 끄기 · 바로 확인, 기기 정보는 보내지 않음 |
 | ⏻ **자동 종료** | 3 / 5(기본) / 10분 조작이 없으면 닫기. 녹화 · 인터벌 · 타이머 · 저장 · RealConnect 중에는 닫지 않음 |
 
 ### 전체 기능
@@ -96,7 +97,7 @@
 또는 PC에서:
 
 ```powershell
-adb install -r RealCam-1.0.0.apk
+adb install -r RealCam-1.0.1.apk
 ```
 
 > [!TIP]
@@ -193,7 +194,7 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RealCam-1.0.0.apk` from Releases. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RealCam-1.0.1.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button). Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---

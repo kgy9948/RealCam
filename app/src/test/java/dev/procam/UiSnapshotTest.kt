@@ -589,7 +589,7 @@ class UiSnapshotTest {
         }
         rule.runOnUiThread { vm.showIntro(IntroKind.WHATS_NEW) }
         snap("v16_16_whats_new")
-        rule.onNodeWithText("RealCam 1.0.0").assertExists()
+        rule.onNodeWithText("RealCam ${dev.procam.ui.RELEASE_NOTES.first().version}").assertExists()
         rule.onNodeWithText("확인").performClick()
         check(vm.intro == null) { "intro should close" }
     }

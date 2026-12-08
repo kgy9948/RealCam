@@ -84,6 +84,12 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.0.1", "2026-12-08",
+        listOf(
+            tx("새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.0", "2026-12-08",
         listOf(
             tx("버전 표기를 1.0.0부터 새로 시작합니다. 설정과 프리셋은 그대로 이어집니다"),
@@ -96,7 +102,6 @@ val RELEASE_NOTES = listOf(
             tx("SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테마): 화면에는 촬영 정보만, 셔터를 꾹 누르는 동안만 실시간 화면, 떼면 촬영 · 누른 채 옆으로 밀면 취소. SLR은 P · Av · Tv · M, 스냅샷은 자동 + EV · 플래시. 줌 · 렌즈 선택 가능, 처음 켜면 조작법 안내"),
             tx("테마마다 다른 야간 모드 버튼과 밝기 · 그림자 슬라이더: 모양 · 자리(아래 · 옆 · 위) · 슬라이더 그림(눈금자 · LCD 칸 · LED · 썸휠 · 유리 캡슐 …)이 테마마다 다릅니다"),
             tx("원형 모드 다이얼(파인드 · 프리즘 · 메탈)에서 모드가 10개일 때 글자가 겹치던 문제 수정"),
-            tx("새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)"),
             tx("테마 26종: 카메라 화면의 색·배치·버튼·줌·모드 선택·빠른 설정·셔터음·설정 화면이 테마마다 통째로 바뀝니다 (설정 › 디자인, 목록 / 격자 보기)"),
             tx("RealCam UI: 스탠다드 · RealCam 심플(라이트) · RealCam PRO"),
             tx("모바일 UI: 은하수 · 은하수 클래식 · 바나나 · 바나나 클래식 · 모던. 라이트 / 다크 / 휴대폰 설정 따라"),
