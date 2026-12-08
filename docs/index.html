@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealCam — 찍힌 그대로 남기는 안드로이드 카메라</title>
+<meta name="description" content="AI 보정 없이 찍힌 그대로. Camera2를 직접 다루는 안드로이드 프로 카메라 — SLR · 스냅샷 모드, 테마 26종, RealConnect 원격 촬영, 사진 꾸미기, 완전 수동 제어.">
+<meta property="og:title" content="RealCam — 찍힌 그대로">
+<meta property="og:description" content="Camera2 프로 카메라 · SLR/스냅샷 모드 · 테마 26종 · RealConnect · 사진 꾸미기">
+<meta property="og:image" content="https://kgy9948.github.io/RealCam/img/demo_frame.png">
+<meta name="theme-color" content="#f1ece2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='20' rx='4' fill='%23171512'/%3E%3Crect x='11' y='4' width='10' height='5' rx='1.5' fill='%23171512'/%3E%3Ccircle cx='16' cy='17' r='6.5' fill='%23ff5f1f'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23171512'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ece2; --paper2:#e8e1d3; --ink:#171512; --ink2:#4a453c; --ink3:#857d70; --rule:#d3cab8;
+  --film:#ff5f1f; --film2:#ffb020; --dark:#121110; --dark2:#1c1a17; --dline:#2e2b26; --dtx:#efe9dd; --dtx2:#a39b8c;
+  --serif:'Instrument Serif','Gowun Batang',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(0,0,0,.06);padding:1px 6px;border-radius:4px}
+nav{position:sticky;top:0;z-index:30;background:rgba(241,236,226,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--film);box-shadow:0 0 0 3px var(--ink)}
+nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--ink2)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--film)}
+.gh{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none}
+.gh:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:820px){nav .links{display:none}.gh{margin-left:auto}}
+/* hero */
+.hero{padding:64px 0 80px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+.hero .wrap>*{min-width:0}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}}
+.exif{display:inline-flex;flex-wrap:wrap;gap:0;font:600 12.5px var(--mono);border:1.5px solid var(--ink);border-radius:6px;max-width:100%;overflow:hidden}
+@media(max-width:480px){.exif span{padding:4px 7px;font-size:11px}}
+.exif span{padding:5px 11px;border-right:1.5px solid var(--ink)}
+.exif span:last-child{border-right:0;background:var(--ink);color:var(--film2)}
+h1{font-size:clamp(44px,6.4vw,84px);line-height:1.02;letter-spacing:-.045em;margin:22px 0 20px;font-weight:800}
+h1 .s{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--film)}
+.lead{font-size:18.5px;color:var(--ink2);max-width:31em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px;border:1.5px solid var(--ink);transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--film);border-color:var(--film);color:#fff}
+.meta{margin-top:18px;font-size:13px;color:var(--ink3)}
+/* viewfinder */
+.vf{position:relative;background:var(--dark);border-radius:26px;padding:30px 30px 20px;color:var(--dtx);box-shadow:0 40px 70px -35px rgba(40,30,10,.6)}
+.vf .corner{position:absolute;width:26px;height:26px;border:2px solid var(--film);opacity:.9}
+.vf .c1{left:14px;top:14px;border-right:0;border-bottom:0}.vf .c2{right:14px;top:14px;border-left:0;border-bottom:0}
+.vf .c3{left:14px;bottom:14px;border-right:0;border-top:0}.vf .c4{right:14px;bottom:14px;border-left:0;border-top:0}
+.phone{position:relative;width:min(244px,70%);margin:0 auto;aspect-ratio:600/1300;border-radius:34px;background:#000;border:7px solid #2a2724;box-shadow:0 0 0 1px #3a362f,0 30px 50px -20px #000;overflow:hidden;touch-action:none}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone .live{opacity:0;transition:opacity .12s;object-position:50% 30%}
+.phone.holding .live{opacity:1}
+.phone .lvtag{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:600 10px var(--mono);letter-spacing:.12em;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.55);color:var(--film2);opacity:0;transition:opacity .12s}
+.phone.holding .lvtag{opacity:1}
+.phone .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.phone .flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.phone .cancel{position:absolute;inset:auto 0 40%;text-align:center;font:600 12px var(--mono);color:#fff;opacity:0;transition:opacity .2s;text-shadow:0 1px 4px #000}
+.phone .cancel.show{opacity:1}
+.shutterrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.counter{font:600 12px var(--mono);color:var(--dtx2);line-height:1.5}
+.counter b{display:block;font-size:22px;color:var(--film2);font-weight:600}
+.shutter{all:unset;cursor:pointer;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#d9d3c8);box-shadow:0 0 0 5px var(--dark),0 0 0 8px #e9e3d6,0 10px 20px -6px #000;transition:transform .1s;touch-action:none;flex:none}
+.shutter:active,.shutter.down{transform:scale(.9)}
+.shutter:focus-visible{outline:3px solid var(--film);outline-offset:8px}
+.hint{font-size:12.5px;color:var(--dtx2);max-width:12em;text-align:right;line-height:1.5}
+/* sections */
+section{padding:96px 0;border-top:1px solid var(--rule)}
+.num{font:600 12px var(--mono);letter-spacing:.14em;color:var(--film);text-transform:uppercase}
+h2{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.04em;line-height:1.15;margin:12px 0 16px;font-weight:800}
+h2 .s{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0;color:var(--film)}
+.sub{color:var(--ink2);max-width:44em;font-size:17px;margin:0 0 42px}
+.dark{background:var(--dark);color:var(--dtx);border-top:0}
+.dark .sub{color:var(--dtx2)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--dline);border-radius:18px;overflow:hidden}
+.pillars div{padding:30px 28px;border-right:1px solid var(--dline)}
+.pillars div:last-child{border-right:0}
+.pillars .k{font:600 12px var(--mono);color:var(--film2)}
+.pillars h3{font-size:20px;margin:8px 0 8px;letter-spacing:-.02em}
+.pillars p{margin:0;color:var(--dtx2);font-size:15px}
+@media(max-width:860px){.pillars{grid-template-columns:1fr}.pillars div{border-right:0;border-bottom:1px solid var(--dline)}}
+.hl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1.5px solid var(--ink)}
+.hl div{padding:22px 20px 26px 0;border-bottom:1px solid var(--rule)}
+.hl b{display:block;font-size:17px;margin-bottom:4px;letter-spacing:-.01em}
+.hl span{color:var(--ink2);font-size:14.5px}
+.hl .ic{font:600 11px var(--mono);color:var(--ink3);display:block;margin-bottom:10px}
+@media(max-width:960px){.hl{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.hl{grid-template-columns:1fr}}
+/* film strip */
+.strip{position:relative;background:#141210;padding:26px 0;border-radius:6px;overflow:hidden}
+.strip:before,.strip:after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--paper) 10px 22px,transparent 22px 32px);opacity:.9}
+.strip:before{top:6px}.strip:after{bottom:6px}
+.roll{display:flex;gap:16px;overflow-x:auto;padding:0 22px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.roll figure{margin:0;flex:none;width:200px;scroll-snap-align:start}
+.roll img{border-radius:12px;border:1px solid #2c2925}
+.roll figcaption{font:600 11px var(--mono);color:#b9b0a0;margin-top:8px;letter-spacing:.04em}
+.roll figcaption b{color:var(--film2);font-weight:600}
+.wide{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.wide{grid-template-columns:1fr}}
+.plate{margin:0;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:10px;box-shadow:0 18px 30px -24px rgba(40,30,10,.5)}
+.plate img{border-radius:4px}
+.plate figcaption{font-size:13px;color:var(--ink3);padding:10px 4px 2px}
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:end}
+.modes figure{margin:0}
+.modes img{border-radius:22px;border:6px solid #23201c;box-shadow:0 30px 40px -30px #000}
+.modes figcaption{margin-top:14px}
+.modes figcaption b{display:block;font-size:16px}
+.modes figcaption span{font-size:14px;color:var(--dtx2)}
+@media(max-width:760px){.modes{grid-template-columns:1fr 1fr}.modes figure:last-child{grid-column:1/-1;max-width:50%;margin:0 auto}}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:46px}
+.steps3 div{border:1px solid var(--dline);border-radius:14px;padding:18px}
+.steps3 .k{font:600 26px var(--serif);font-style:italic;color:var(--film2)}
+.steps3 p{margin:2px 0 0;color:var(--dtx2);font-size:14.5px}
+@media(max-width:760px){.steps3{grid-template-columns:1fr}}
+/* split */
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:44px;align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+ul.tick{list-style:none;padding:0;margin:0}
+ul.tick li{position:relative;padding:0 0 12px 26px;color:var(--ink2)}
+ul.tick li:before{content:"";position:absolute;left:0;top:.62em;width:12px;height:12px;border-radius:50%;border:2px solid var(--film)}
+ul.tick b{color:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.trio{grid-template-columns:1fr}}
+/* table */
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec th{text-align:left;font:600 12px var(--mono);letter-spacing:.06em;color:var(--ink3);padding:14px 22px 14px 0;vertical-align:top;white-space:nowrap;width:1%;border-top:1px solid var(--rule)}
+.spec td{padding:12px 0;border-top:1px solid var(--rule);color:var(--ink2)}
+@media(max-width:620px){.spec th{display:block;width:auto;padding-bottom:0}.spec td{display:block;border-top:0;padding-top:4px}}
+/* install */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#faf7f1;border:1px solid var(--rule);border-radius:16px;padding:26px}
+.card h3{margin:0 0 14px;font-size:19px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:i}
+ol.steps li{counter-increment:i;position:relative;padding:0 0 16px 44px;color:var(--ink2)}
+ol.steps li:before{content:counter(i);position:absolute;left:0;top:-2px;font:italic 30px/1 var(--serif);color:var(--film)}
+ol.steps b{color:var(--ink);display:block}
+pre{margin:0;background:var(--dark);color:#e8e0d0;border-radius:12px;padding:18px;overflow:auto;font:400 13.5px/1.7 var(--mono)}
+pre .c{color:#8b8374}
+.note{border-left:3px solid var(--film);background:rgba(255,95,31,.07);padding:12px 16px;border-radius:0 10px 10px 0;color:var(--ink2);font-size:14.5px;margin-top:14px}
+details{border-top:1px solid var(--rule);padding:0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+summary:after{content:"+";font:400 22px var(--serif);color:var(--film)}
+details[open] summary:after{content:"−"}
+details p{margin:0 0 16px;color:var(--ink2);font-size:15px}
+.en p{color:var(--ink2);max-width:52em}
+footer{background:var(--dark);color:var(--dtx2);padding:54px 0 64px;font-size:13.5px}
+footer .ai{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--dline);border-radius:14px;padding:18px 20px;margin-bottom:28px}
+footer .ai .b{flex:none;font:600 11px var(--mono);letter-spacing:.1em;padding:4px 8px;border-radius:5px;background:var(--film);color:#fff}
+footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:var(--dtx)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.cols>*,.split>*,.wide>*,.trio>*,.modes>*{min-width:0}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><i></i>RealCam</a>
+  <div class="links"><a href="#honest">철학</a><a href="#modes">SLR · 스냅샷</a><a href="#themes">테마</a><a href="#connect">RealConnect</a><a href="#marks">사진 꾸미기</a><a href="#specs">전체 기능</a><a href="#install">설치</a><a href="#english">English</a></div>
+  <a class="gh" href="https://github.com/kgy9948/RealCam"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="exif"><span>22mm</span><span>F1.7</span><span>1/120</span><span>ISO 100</span><span>±0.0</span><span data-ver>RealCam</span></div>
+    <h1>찍힌 <span class="s">그대로</span>,<br>남기는 카메라.</h1>
+    <p class="lead">RealCam은 Camera2를 직접 다루는 안드로이드 프로 카메라입니다. 장면 인식 AI 대신 <b>정렬 + 평균, 톤 커브, 색 변환</b> 같은 수학적 처리만 쓰고, 화면에 보이는 그대로 저장합니다.</p>
+    <div class="cta">
+      <a class="btn primary" data-asset="apk" href="https://github.com/kgy9948/RealCam/releases/latest">⬇ APK 받기 <span class="mono" style="font-weight:400;font-size:12px;opacity:.7" data-ver2></span></a>
+      <a class="btn" href="#modes">무엇이 다른가요?</a>
+    </div>
+    <div class="meta">Android 13 이상 · Galaxy S24 Ultra에서 만들고 시험 · 한국어 / English · 무료 · 오픈소스(MIT)</div>
+  </div>
+  <div class="vf reveal in">
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <div class="phone" id="phone">
+      <img src="img/slr_info.png" alt="RealCam SLR 모드: 화면에 촬영 정보만 보입니다" width="600" height="1300">
+      <img class="live" src="img/mark.png" alt="" aria-hidden="true">
+      <span class="lvtag">LIVE VIEW</span>
+      <div class="cancel" id="cancel">◀ 밀어서 취소됨 ▶</div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="shutterrow">
+      <div class="counter">남은 컷<b id="shots">36</b></div>
+      <button class="shutter" id="shutter" aria-label="셔터: 누르고 있으면 실시간 화면, 떼면 촬영"></button>
+      <div class="hint">셔터를 <b style="color:var(--dtx)">꾹</b> 누르면 실시간 화면, 떼면 촬영. 누른 채 옆으로 밀면 취소.</div>
+    </div>
+  </div>
+</div></header>
+
+<section id="honest" class="dark"><div class="wrap">
+  <div class="num">01 — Philosophy</div>
+  <h2>AI가 그린 사진 말고,<br><span class="s">찍힌</span> 사진.</h2>
+  <p class="sub">요즘 휴대폰 카메라는 하늘을 더 파랗게, 얼굴을 더 매끈하게 "그려" 넣습니다. RealCam의 기본 촬영은 그런 보정을 쓰지 않습니다.</p>
+  <div class="pillars">
+    <div class="reveal"><span class="k">MATH, NOT SCENE AI</span><h3>수학적 처리만</h3><p>멀티프레임 정렬 · 평균, 톤 커브, 색 변환 행렬, 필름 그레인. 무엇을 했는지 설명할 수 있는 처리만 씁니다.</p></div>
+    <div class="reveal"><span class="k">WYSIWYG</span><h3>보이는 그대로 저장</h3><p>미리보기 · 사진 · 동영상이 모두 같은 GPU 셰이더를 씁니다. 화면에서 본 색이 그대로 파일이 됩니다.</p></div>
+    <div class="reveal"><span class="k">OPT-IN ONLY</span><h3>AI는 고를 때만</h3><p>스마트 촬영 · AI 최대 · 가상 조리개처럼 이름에 드러난 기능을 직접 고를 때만 제조사 처리나 기기 안 모델을 씁니다.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="num">02 — 1.0.0 Highlights</div>
+  <h2>이번 버전에서 달라진 것</h2>
+  <p class="sub">1.0.0부터 버전 번호를 새로 시작했습니다(이전 마지막 1.6.0). 같은 서명 키라서 1.6.0 위에 그대로 업데이트되고 설정과 프리셋도 이어집니다.</p>
+  <div class="hl">
+    <div class="reveal"><span class="ic">LANG</span><b>한국어 / English</b><span>설정 › 디자인 › 언어. 휴대폰이 한국어가 아니면 처음부터 English.</span></div>
+    <div class="reveal"><span class="ic">MODE</span><b>SLR · 스냅샷 모드</b><span>정보만 보다가, 셔터를 누르는 동안만 실시간 화면.</span></div>
+    <div class="reveal"><span class="ic">THEME</span><b>테마 26종</b><span>배치 · 버튼 · 다이얼 · 셔터음 · 설정 화면까지 통째로 바뀝니다.</span></div>
+    <div class="reveal"><span class="ic">REMOTE</span><b>RealConnect</b><span>다른 휴대폰 · 태블릿에서 이 카메라를 보고 조작.</span></div>
+    <div class="reveal"><span class="ic">MARK</span><b>사진 꾸미기</b><span>워터마크 · 촬영 정보 스트랩 · 프레임 각 5종을 JPEG에.</span></div>
+    <div class="reveal"><span class="ic">AE/AF</span><b>잠금 버튼</b><span>뷰파인더 옆 버튼으로 초점 · 노출 고정과 해제.</span></div>
+    <div class="reveal"><span class="ic">ROTATE</span><b>부드러운 회전</b><span>패널이 겹쳐지며 한 번에 돌고, 창 전체가 뒤따라 돕니다.</span></div>
+    <div class="reveal"><span class="ic">AUTO-OFF</span><b>자동 종료</b><span>3 / 5 / 10분. 녹화 · 인터벌 · RealConnect 중엔 닫지 않음.</span></div>
+  </div>
+</div></section>
+
+<section id="modes" class="dark"><div class="wrap">
+  <div class="num">03 — SLR · Snapshot</div>
+  <h2>뷰파인더를 <span class="s">들여다보는</span> 감각</h2>
+  <p class="sub">SLR(카메라 테마 · 전문 모드)과 스냅샷(클래식 테마)은 화면에 촬영 정보만 띄웁니다. 실시간 화면은 셔터를 누르고 있는 동안에만 보입니다 — 위의 셔터 버튼이 바로 그 방식입니다.</p>
+  <div class="steps3">
+    <div class="reveal"><span class="k">hold</span><p>셔터를 꾹 누르면 실시간 화면이 켜집니다. 줌 · 렌즈 버튼은 그대로 됩니다.</p></div>
+    <div class="reveal"><span class="k">release</span><p>손을 떼는 순간 찍힙니다. SLR은 P · Av · Tv · M, 스냅샷은 자동 + EV · 플래시.</p></div>
+    <div class="reveal"><span class="k">slide</span><p>누른 채 옆으로 밀면 취소. 처음 켜면 조작법 카드가 안내합니다.</p></div>
+  </div>
+  <div class="modes">
+    <figure class="reveal"><img src="img/slr_info.png" alt="SLR 모드 촬영 정보 화면" loading="lazy" width="600" height="1300"><figcaption><b>SLR — 촬영 정보</b><span>셔터 · 조리개 · ISO · AF · 화이트밸런스</span></figcaption></figure>
+    <figure class="reveal"><img src="img/slr_peek.png" alt="셔터를 누르는 동안의 실시간 화면" loading="lazy" width="600" height="1300"><figcaption><b>누르는 동안</b><span>실시간 화면이 잠깐 열립니다</span></figcaption></figure>
+    <figure class="reveal"><img src="img/snap_info.png" alt="스냅샷 모드 화면" loading="lazy" width="600" height="1300"><figcaption><b>스냅샷</b><span>클래식 테마의 똑딱이 감성</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="themes"><div class="wrap">
+  <div class="num">04 — 26 Themes</div>
+  <h2>색만 바꾸는 테마가 아닙니다</h2>
+  <p class="sub">RealCam UI 3 · 모바일 UI 5 · 카메라 UI 8 · 클래식 UI 7 · 데스크톱 UI 3. 배치 · 버튼 · 줌 · 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈) · 빠른 설정 · 셔터음 · 설정 화면 · 시작 애니메이션까지 테마마다 다릅니다.</p>
+</div>
+  <div class="wrap"><div class="strip reveal"><div class="roll">
+    <figure><img src="img/theme_mirage.png" alt="미라지 테마" loading="lazy" width="600" height="1300"><figcaption><b>01</b> 미라지</figcaption></figure>
+    <figure><img src="img/theme_instant.png" alt="인스턴트 테마" loading="lazy" width="600" height="1300"><figcaption><b>02</b> 인스턴트 (즉석 카메라)</figcaption></figure>
+    <figure><img src="img/theme_glass.png" alt="글래스 테마" loading="lazy" width="600" height="1300"><figcaption><b>03</b> 글래스 (리퀴드 글래스)</figcaption></figure>
+    <figure><img src="img/theme_expert.png" alt="엑스퍼트 테마" loading="lazy" width="600" height="1300"><figcaption><b>04</b> 엑스퍼트</figcaption></figure>
+    <figure><img src="img/virtual_aperture.png" alt="가상 조리개" loading="lazy" width="600" height="1300"><figcaption><b>05</b> 전문 모드 Av · 가상 조리개</figcaption></figure>
+    <figure><img src="img/video_presets.png" alt="녹화 프리셋" loading="lazy" width="600" height="1300"><figcaption><b>06</b> 녹화 프리셋</figcaption></figure>
+    <figure><img src="img/night.png" alt="야간 모드" loading="lazy" width="600" height="1300"><figcaption><b>07</b> 야간 모드</figcaption></figure>
+    <figure><img src="img/editor.png" alt="룩 편집기" loading="lazy" width="600" height="1333"><figcaption><b>08</b> 룩 편집기</figcaption></figure>
+    <figure><img src="img/settings_en.png" alt="English settings" loading="lazy" width="600" height="1300"><figcaption><b>09</b> English UI</figcaption></figure>
+  </div></div>
+  <div class="wide">
+    <figure class="plate reveal"><img src="img/demo_dials.png" alt="테마별 전문 모드 다이얼" loading="lazy" width="1600" height="943"><figcaption>테마별 전문 모드 다이얼 — 모양과 조작이 모두 다릅니다</figcaption></figure>
+    <figure class="plate reveal"><img src="img/demo_themes.png" alt="인스턴트 · 글래스 테마" loading="lazy" width="1520" height="1818"><figcaption>인스턴트(즉석 카메라) · 글래스(리퀴드 글래스) 테마와 시작 화면</figcaption></figure>
+  </div></div>
+</section>
+
+<section id="connect"><div class="wrap split">
+  <div>
+    <div class="num">05 — RealConnect</div>
+    <h2>다른 기기를<br><span class="s">원격 뷰파인더</span>로</h2>
+    <p class="sub" style="margin-bottom:24px">같은 Wi-Fi나 핫스폿에 있는 다른 휴대폰 · 태블릿에서 RealCam 화면을 보고 조작합니다. 삼각대 위 카메라를 멀리서 찍을 때, 단체 사진을 찍을 때.</p>
+    <ul class="tick">
+      <li><b>4자리 코드 또는 QR</b>로 연결 — 두 기기 모두 RealCam</li>
+      <li><b>셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 속도 · WB · 초점 · 필터</b>를 원격으로</li>
+      <li><b>DISP</b> 버튼으로 라이브 → 촬영 정보 → 최근 사진, 테마마다 다른 디자인</li>
+      <li>보는 쪽 기기는 카메라 권한 없이 뷰어로만 써도 됩니다</li>
+    </ul>
+  </div>
+  <figure class="plate reveal"><img src="img/demo_realconnect.png" alt="RealConnect DISP 화면 모음" loading="lazy" width="1600" height="1909"><figcaption>RealConnect — DISP: 라이브 → 촬영 정보 → 최근 사진 (테마마다 다른 디자인)</figcaption></figure>
+</div></section>
+
+<section id="marks" style="background:var(--paper2)"><div class="wrap">
+  <div class="num">06 — Photo marks</div>
+  <h2>사진 꾸미기, <span class="s">저장할 때</span> 바로</h2>
+  <p class="sub">워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장하는 순간 JPEG에 넣습니다. RAW는 손대지 않습니다. 카메라 브랜드 로고 없이, 촬영 정보와 직접 쓴 문구로만 꾸밉니다.</p>
+  <div class="trio">
+    <figure class="plate reveal"><img src="img/demo_frame.png" alt="프레임 5가지" loading="lazy" width="1156" height="1043"><figcaption>프레임 — 갤러리 매트 · 블랙 · 블러 배경 · 나무 액자 · 인스턴트 인화</figcaption></figure>
+    <figure class="plate reveal"><img src="img/demo_strap.png" alt="스트랩 5가지" loading="lazy" width="1146" height="978"><figcaption>스트랩 — 사진 아래 촬영 정보 띠</figcaption></figure>
+    <figure class="plate reveal"><img src="img/demo_watermark.png" alt="워터마크" loading="lazy" width="1041" height="718"><figcaption>워터마크 — 촬영 정보 · 서명 · 날짜 스탬프</figcaption></figure>
+  </div>
+  <figure class="plate reveal" style="margin-top:22px"><img src="img/film_presets.png" alt="필름 프리셋 모음" loading="lazy" width="1400" height="1368"><figcaption>필터 — 기본 · 필름 · 흑백 · 컬러 포인트 프리셋. 룩 편집기로 다듬고, 내 프리셋을 공유 코드로 주고받습니다.</figcaption></figure>
+</div></section>
+
+<section id="specs"><div class="wrap">
+  <div class="num">07 — Everything else</div>
+  <h2>전체 기능</h2>
+  <p class="sub">기기가 Camera2로 열어 주는 범위 안에서 모든 것을 끌어 씁니다. 처음 실행하면 설정 › 기기 카메라 정보에서 이 휴대폰이 서드파티 앱에 열어 준 기능을 확인할 수 있습니다.</p>
+  <table class="spec">
+    <tr><th>MODES</th><td>일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마의 SLR) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷</td></tr>
+    <tr><th>MANUAL</th><td>ISO, 셔터 1/8000 ~ 30초, EV, 화이트밸런스(프리셋 + 켈빈 2000–10000K + 틴트), 초점 C-AF / S-AF / MF, AE/AF 잠금</td></tr>
+    <tr><th>WB</th><td>센서 자체 색 보정 데이터(DNG와 같은 데이터)로 켈빈 → 채널 게인을 계산하는 정밀 화이트밸런스</td></tr>
+    <tr><th>PHOTO</th><td>JPEG / RAW+JPEG / RAW(DNG), 4:3 · 1:1 · 16:9, 초고해상도, JPEG 품질, 타이머, 플래시(밝기 조절은 지원 기기에서)</td></tr>
+    <tr><th>PROCESS</th><td>자연스럽게(최소 NR, 샤프닝 OFF, 기본) / 표준 / AI 최대 · 멀티프레임 정렬 · 평균, HDR, 고스트 제거, ISP 트윅, 노출 · 초점 브라케팅, 인터벌 촬영</td></tr>
+    <tr><th>VIDEO</th><td>기기가 여는 모든 해상도 · 프레임(최대 8K / 120fps), HEVC · H.264, 10-bit HLG HDR, Log / 플랫 톤, OIS · EIS · 강력 보정, 48kHz 스테레오 AAC, 녹화 프리셋(유튜브 · 릴스 · 쇼츠 · 틱톡)</td></tr>
+    <tr><th>APERTURE</th><td>가상 조리개 f/1.4–f/16: 기기 안 피사체 분리 + 초점 거리 기반 배경 흐림 (JPEG, 선택 기능)</td></tr>
+    <tr><th>STORAGE</th><td>휴대폰(DCIM/RealCam) / 휴대폰 + 선택한 폴더 / 선택한 폴더만(USB · SD · 클라우드 앱 폴더), RealCam 뷰어</td></tr>
+    <tr><th>ASSIST</th><td>격자, 수평계 · 수직계, 히스토그램, 포커스 피킹, 제브라, 볼륨 키 단축키, 셔터 길게 누르기 / 밀기 동작, 렌즈 버튼(mm로 고르기), 자동 종료</td></tr>
+  </table>
+</div></section>
+
+<section id="install" style="background:var(--paper2)"><div class="wrap">
+  <div class="num">08 — Install</div>
+  <h2>설치</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>휴대폰에 설치</h3>
+      <ol class="steps">
+        <li><b>APK 받기</b><a href="https://github.com/kgy9948/RealCam/releases/latest">Releases</a>에서 <code>RealCam-&lt;버전&gt;.apk</code>를 받습니다.</li>
+        <li><b>설치 허용</b>열고 "출처를 알 수 없는 앱 설치"를 허용합니다.</li>
+        <li><b>권한 허용</b>카메라 · 마이크 권한을 허용하면 끝. 결과물은 <code>DCIM/RealCam</code>에 저장되고 갤러리에 바로 보입니다.</li>
+      </ol>
+      <pre><span class="c"># 또는 PC에서</span>
+adb install -r RealCam-1.0.0.apk</pre>
+      <div class="note">Android 13 이상 (Galaxy S24 Ultra에서 만들고 시험). 제조사가 서드파티 앱에 열어 준 기능만 쓸 수 있습니다.</div>
+    </div>
+    <div class="card" id="build">
+      <h3>직접 빌드</h3>
+      <p style="color:var(--ink2);margin:0 0 14px;font-size:15px">JDK 17 이상, Android SDK 35 (최신 Android Studio면 충분).</p>
+<pre>git clone https://github.com/kgy9948/RealCam.git
+cd RealCam
+./gradlew assembleRelease
+<span class="c"># → app/build/outputs/apk/release/app-release.apk</span>
+
+<span class="c"># 단위 테스트 + UI 스냅샷</span>
+./gradlew testDebugUnitTest</pre>
+      <div class="note">서명 키는 저장소에 없습니다. 키가 없으면 디버그 키로 서명되므로 공식 APK 위에 업데이트 설치는 되지 않습니다(기존 앱을 지우고 설치).</div>
+    </div>
+  </div>
+  <h3 style="margin:48px 0 6px;font-size:20px">알려진 한계</h3>
+  <details><summary>펌웨어가 막은 기능은 풀 수 없습니다</summary><p>카메라 HAL이 일반 앱에 열지 않은 기능은 어떤 앱도 쓸 수 없습니다. RealCam은 기기가 Camera2로 여는 범위 안에서 모든 것을 끌어 씁니다.</p></details>
+  <details><summary>멀티프레임 합성 · 필터가 안 되는 경우</summary><p>멀티프레임 합성은 JPEG(초고해상도 아님)에서 동작합니다. RAW · 초고해상도 · 플래시 촬영은 단일 프레임이고, 초고해상도 사진에는 메모리 문제로 필터가 적용되지 않습니다.</p></details>
+  <details><summary>가상 조리개 · 플래시 밝기</summary><p>가상 조리개는 JPEG에만 적용되고 Google Play 서비스가 필요합니다. 플래시 밝기 조절은 Android 15 이상 + 제조사 지원이 필요합니다.</p></details>
+  <details><summary>셔터음</summary><p>Camera2 앱은 셔터음을 직접 재생하므로 RealCam에서 끌 수 있습니다. 무음 촬영을 다른 사람의 동의 없는 촬영에 쓰면 안 됩니다.</p></details>
+</div></section>
+
+<section id="english" class="en"><div class="wrap">
+  <div class="num">09 — English</div>
+  <h2>RealCam in <span class="s">English</span></h2>
+  <p><b>RealCam</b> is a Camera2 pro camera for Android 13+ (built and tested on the Galaxy S24 Ultra). By default it uses only well-defined math — multi-frame align + average, tone curves, colour matrices, film grain — and no scene AI. The preview, photos and videos share one GPU shader, so what you see is what is saved.</p>
+  <p><b>SLR & Snapshot modes</b> show only shooting info; the live picture appears while you hold the shutter — let go to shoot, slide sideways to cancel. <b>26 themes</b> change the whole camera screen. <b>RealConnect</b> lets another phone or tablet view and control the camera over Wi-Fi. <b>Photo marks</b> bake watermarks, info straps and frames into the JPEG. Full manual control, Kelvin white balance from the sensor's own calibration, video up to 8K / 120 fps with 10-bit HLG and Log.</p>
+  <p><b>Install:</b> get <code>RealCam-&lt;version&gt;.apk</code> from <a href="https://github.com/kgy9948/RealCam/releases/latest">Releases</a>. The UI follows the phone language (Korean or English) and can be changed in Settings › Design › Language.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="ai"><span class="b">AI-MADE</span><div><b style="color:var(--dtx)">AI로 만든 프로젝트입니다.</b> 이 앱의 코드 · 문서 · 이 웹사이트는 Anthropic의 AI 모델 Claude(Claude Code)를 사용해 만들었고, 작성자가 방향을 정하고 실제 휴대폰에서 써 보며 다듬었습니다.<br>Built with AI: the code, docs and this site were created with Claude (Claude Code) by Anthropic, directed and tested on real phones by the author.</div></div>
+  <div class="row">
+    <div>© 2026 kgy9948 · <a href="https://github.com/kgy9948/RealCam/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/kgy9948/RealCam/blob/main/CHANGELOG.md">변경 사항</a> · <a href="https://github.com/kgy9948/RealCam/issues">문제 신고</a></div>
+    <div>같은 작성자의 앱: <a href="https://kgy9948.github.io/ReNow/">ReNow</a> · <a href="https://kgy9948.github.io/DeckNow/">DeckNow</a></div>
+  </div>
+  <p style="margin-top:18px">Galaxy, Samsung은 Samsung의 상표입니다. Android, Google Play는 Google LLC의 상표입니다. 이 프로젝트는 Samsung · Google과 관련이 없습니다.</p>
+</div></footer>
+
+<script>
+(() => {
+  const REPO = 'kgy9948/RealCam';
+  // --- hold-to-view shutter (mirrors the app's SLR mode) ---
+  const phone = document.getElementById('phone'), btn = document.getElementById('shutter');
+  const flash = document.getElementById('flash'), cancel = document.getElementById('cancel'), shots = document.getElementById('shots');
+  let holding = false, x0 = 0, cancelled = false, left = 36;
+  const start = e => { holding = true; cancelled = false; x0 = e.clientX ?? 0; phone.classList.add('holding'); btn.classList.add('down'); cancel.classList.remove('show'); };
+  const move = e => { if (!holding || cancelled) return; if (Math.abs((e.clientX ?? 0) - x0) > 70) { cancelled = true; phone.classList.remove('holding'); cancel.classList.add('show'); setTimeout(() => cancel.classList.remove('show'), 1200); } };
+  const end = () => {
+    if (!holding) return; holding = false; btn.classList.remove('down'); phone.classList.remove('holding');
+    if (cancelled) return;
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    left = left > 1 ? left - 1 : 36; shots.textContent = left;
+  };
+  btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); start(e); });
+  btn.addEventListener('pointermove', move);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', () => { holding = false; btn.classList.remove('down'); phone.classList.remove('holding'); });
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start({}); } });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') end(); });
+  // --- reveal ---
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+  document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+  // --- latest release ---
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject()).then(rel => {
+    document.querySelectorAll('[data-ver]').forEach(e => e.textContent = rel.tag_name);
+    document.querySelectorAll('[data-ver2]').forEach(e => e.textContent = rel.tag_name);
+    const apk = rel.assets.find(a => /\.apk$/i.test(a.name));
+    if (apk) document.querySelectorAll('[data-asset=apk]').forEach(a => a.href = apk.browser_download_url);
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

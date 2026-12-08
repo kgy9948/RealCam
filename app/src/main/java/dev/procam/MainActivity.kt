@@ -1,0 +1,311 @@
+package dev.procam
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.Surface
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.testTag
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.procam.ui.CameraScreen
+
+class MainActivity : ComponentActivity() {
+    companion object {
+        /** Open the camera even when this device is set to start in RealConnect. */
+        const val EXTRA_CAMERA = "dev.procam.CAMERA"
+        /** The panels swing round in ~450 ms (rememberFrameAnim); the window turns after that. */
+        const val WINDOW_TURN_DELAY_MS = 500L
+    }
+
+    private var vm: CameraViewModel? = null
+    /** Text shared to RealCam (a preset / tweak code from a messenger) waiting for the view model. */
+    private var pendingImport: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) pendingImport = sharedText(intent)
+        // RealConnect 전용: this device is only a monitor / remote — open straight into RealConnect
+        if (savedInstanceState == null && pendingImport == null && !intent.getBooleanExtra(EXTRA_CAMERA, false) && Prefs(this).viewerOnly) {
+            RemoteViewerActivity.open(this, null)
+            finish()
+            return
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // The window turns with the phone (screenshots come out the way it is held) while NaturalFrame keeps drawing the
+        // app in the portrait frame: a seamless rotation means nothing visible jumps or cross-fades when it turns.
+        window.attributes = window.attributes.apply { rotationAnimation = WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS }
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        val prefs = Prefs(this)
+        prefs.applyTheme()
+        dev.procam.ui.Themes.systemDark = isNightMode()
+        // Logo sting only on a real start (not after rotation / process restore), and only if not turned off.
+        val playSplash = savedInstanceState == null && prefs.launchAnimation
+        // A fresh install (nothing seen, no old settings) gets the long intro; later starts the short aperture opening.
+        val firstRun = prefs.seenVersion == -1 && !prefs.hasOldData
+        setContent {
+            val sysDark = androidx.compose.foundation.isSystemInDarkTheme()
+            androidx.compose.runtime.LaunchedEffect(sysDark) { dev.procam.ui.Themes.systemDark = sysDark }
+            val dark = dev.procam.ui.Themes.dark
+            val pal = dev.procam.ui.Themes.p
+            SideEffect {
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            val scheme = if (dark) darkColorScheme(primary = pal.accent, secondary = pal.accent, background = pal.screen, surface = pal.card)
+            else lightColorScheme(primary = pal.accent, secondary = pal.accent, background = pal.screen, surface = pal.card)
+            MaterialTheme(colorScheme = scheme) {
+                var granted by remember { mutableStateOf(hasPermission(Manifest.permission.CAMERA)) }
+                // After two refusals Android stops showing the dialog (the request returns "denied" at once):
+                // the button then opens the app's settings page instead of doing nothing.
+                var blocked by remember { mutableStateOf(false) }
+                val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+                    granted = res[Manifest.permission.CAMERA] == true || hasPermission(Manifest.permission.CAMERA)
+                    blocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+                }
+                // back from the settings page with the permission given
+                val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+                androidx.compose.runtime.DisposableEffect(owner) {
+                    val obs = LifecycleEventObserver { _, e ->
+                        if (e == Lifecycle.Event.ON_RESUME && !granted && hasPermission(Manifest.permission.CAMERA)) granted = true
+                    }
+                    owner.lifecycle.addObserver(obs)
+                    onDispose { owner.lifecycle.removeObserver(obs) }
+                }
+                LaunchedEffect(Unit) {
+                    if (!granted || !hasPermission(Manifest.permission.RECORD_AUDIO)) {
+                        launcher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+                    }
+                }
+                var splash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(playSplash) }
+                dev.procam.ui.NaturalFrame {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                    if (granted) {
+                        val model: CameraViewModel = viewModel()
+                        vm = model
+                        LaunchedEffect(model) { pendingImport?.let { model.importCode(it) }; pendingImport = null }
+                        LifecycleBinding(model)
+                        // 화면 방향: lock the window too, so system screenshots match what is on screen
+                        val lock = model.orientLock
+                        // 자동 회전: the app turns its panels from its own orientation reading, and the window follows
+                        // only once that animation is over. A window turn is seamless but holds the app's drawing until
+                        // the turn is in place (~70 ms), which showed as a hitch when it fell in the middle of the panels
+                        // swinging round. Holding the phone upside down keeps the window upright, as the panels do.
+                        val held = model.deviceOrientation
+                        val firstTurn = remember { booleanArrayOf(true) }
+                        val windowTurn = model.assist.windowTurn
+                        LaunchedEffect(lock, held, windowTurn) {
+                            val first = firstTurn[0]
+                            firstTurn[0] = false
+                            requestedOrientation = when (lock) {
+                                dev.procam.camera.ScreenOrient.PORTRAIT -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                dev.procam.camera.ScreenOrient.LANDSCAPE -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                else -> {
+                                    // at start keep the side the window already took (the reading may still be the default 0)
+                                    if (!windowTurn) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT   // the app turns inside a portrait window
+                                    else if (first) windowOrientationNow()
+                                    else { kotlinx.coroutines.delay(WINDOW_TURN_DELAY_MS); windowOrientationFor(held) }
+                                }
+                            }
+                        }
+                        CameraScreen(model)
+                        if (!splash) dev.procam.ui.IntroOverlay(model)
+                    } else {
+                        PermissionScreen(
+                            blocked = blocked,
+                            onRequest = {
+                                if (blocked) openAppSettings()
+                                else launcher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+                            },
+                            onViewer = { Prefs(this@MainActivity).viewerOnly = true; RemoteViewerActivity.open(this@MainActivity, null) },
+                        )
+                    }
+                    if (splash) dev.procam.ui.LaunchSplash(firstRun) { splash = false }
+                }
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val text = sharedText(intent) ?: return
+        vm?.importCode(text) ?: run { pendingImport = text }
+    }
+
+    private fun sharedText(i: Intent?): String? =
+        if (i?.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT) else null
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    /** The fixed window orientation for an OrientationEventListener reading (0 / 90 / 180 / 270, clockwise turn). */
+    private fun windowOrientationFor(held: Int): Int = when (held) {
+        90 -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE   // left side up → display ROTATION_270
+        270 -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE          // right side up → display ROTATION_90
+        else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+
+    /** The fixed window orientation matching the way the window is turned right now. */
+    @Suppress("DEPRECATION")
+    private fun windowOrientationNow(): Int = when ((display ?: windowManager.defaultDisplay)?.rotation) {
+        Surface.ROTATION_90 -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        Surface.ROTATION_270 -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+        else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+
+    private fun openAppSettings() {
+        val i = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))
+        try { startActivity(i) } catch (_: Throwable) {}
+    }
+
+    private fun hasPermission(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+    // ---------------- 자동 종료: close after N minutes with no touch / key (assist.autoOffMin, 0 = never)
+    private var lastInput = android.os.SystemClock.uptimeMillis()
+    private val idleHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val idleCheck = object : Runnable {
+        override fun run() {
+            checkIdle(android.os.SystemClock.uptimeMillis())
+            idleHandler.postDelayed(this, 10_000)
+        }
+    }
+
+    /** Touches and keys (volume / camera keys too) count as use. */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        lastInput = android.os.SystemClock.uptimeMillis()
+    }
+
+    private fun checkIdle(now: Long) {
+        val model = vm ?: return
+        val minutes = model.assist.autoOffMin
+        if (minutes <= 0 || isFinishing) return
+        // recording / interval / timer / saving / a RealConnect viewer: never cut off, and count again from when it ends
+        if (model.busyForAutoOff) { lastInput = now; return }
+        if (now - lastInput >= minutes * 60_000L) {
+            android.widget.Toast.makeText(this, txf("{0}분 동안 조작이 없어 RealCam을 닫았습니다", minutes), android.widget.Toast.LENGTH_SHORT).show()
+            finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lastInput = android.os.SystemClock.uptimeMillis()
+        idleHandler.removeCallbacks(idleCheck)
+        idleHandler.postDelayed(idleCheck, 10_000)
+    }
+
+    override fun onPause() {
+        idleHandler.removeCallbacks(idleCheck)
+        super.onPause()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val model = vm
+        if (model != null) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_CAMERA -> { if (event.repeatCount == 0) model.onShutterPressed(); return true }
+                KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN ->
+                    if (model.onVolumeKey(keyCode == KeyEvent.KEYCODE_VOLUME_UP, event.repeatCount)) return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        val model = vm
+        if (model != null && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
+            model.onVolumeKeyUp(keyCode == KeyEvent.KEYCODE_VOLUME_UP)) return true
+        return super.onKeyUp(keyCode, event)
+    }
+}
+
+@Composable
+private fun LifecycleBinding(model: CameraViewModel) {
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner, model) {
+        val obs = LifecycleEventObserver { _, e ->
+            when (e) {
+                Lifecycle.Event.ON_RESUME -> model.onResume()
+                Lifecycle.Event.ON_PAUSE -> model.onPause()
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+}
+
+@Composable
+private fun PermissionScreen(blocked: Boolean, onRequest: () -> Unit, onViewer: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(dev.procam.ui.ScreenBg).padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("RealCam", color = dev.procam.ui.Ink, fontSize = 32.sp)
+        Spacer(Modifier.height(16.dp))
+        Text(
+            tx("카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RealCam 폴더에만 저장됩니다."),
+            color = Color.LightGray, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        if (blocked) {
+            Text(
+                tx("권한 요청이 두 번 거절되어 더 이상 창이 뜨지 않습니다.\n설정 › 권한에서 카메라와 마이크를 허용해 주세요."),
+                color = Color.LightGray, textAlign = TextAlign.Center, fontSize = 13.sp,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+        Button(onClick = onRequest, modifier = Modifier.testTag("permButton")) { Text(if (blocked) tx("설정에서 권한 허용") else tx("권한 허용")) }
+        Spacer(Modifier.height(12.dp))
+        // a tablet used only as a monitor for another phone's RealCam needs no camera permission
+        androidx.compose.material3.TextButton(onClick = onViewer) { Text(tx("이 기기를 RealConnect 뷰어로만 쓰기"), color = Color.LightGray) }
+    }
+}
+

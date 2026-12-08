@@ -1,0 +1,203 @@
+<div align="center">
+
+# 📷 RealCam
+
+**AI 보정 없이 "찍힌 그대로" — Camera2를 직접 다루는 안드로이드 프로 카메라**
+*A Camera2 pro camera for Android that keeps photos honest: math, not scene AI*
+
+![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
+![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
+![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
+![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Made with Claude](https://img.shields.io/badge/made%20with-Claude%20Code-D97757)
+
+<img src="screenshots/v100_slr_info.png" width="23%"> <img src="screenshots/v100_theme_mirage.png" width="23%"> <img src="screenshots/v100_realconnect_panel.png" width="23%"> <img src="screenshots/v100_en_photo.png" width="23%">
+
+**[🌐 웹사이트](https://kgy9948.github.io/RealCam/)** · **[⬇ APK 다운로드](https://github.com/kgy9948/RealCam/releases/latest)**
+
+[기능](#-기능) · [스크린샷](#-스크린샷) · [설치](#-설치) · [사용법](#-사용법) · [직접 빌드](#-직접-빌드) · [변경 사항](CHANGELOG.md) · [English](#-english)
+
+</div>
+
+> [!NOTE]
+> **AI로 만든 프로젝트입니다.** 이 앱의 코드 · 문서 · 웹사이트는 Anthropic의 AI 모델 **Claude(Claude Code)**를 사용해 만들었고, 작성자가 방향을 정하고 직접 써 보며 다듬었습니다.
+> *Built with AI: the code, docs and website were created with Claude (Claude Code) by Anthropic, directed and tested by the author.*
+
+> [!NOTE]
+> 기본 촬영은 장면 인식 · AI 보정 없이 **정렬 + 평균, 톤 커브, 색 변환** 같은 수학적 처리만 씁니다.
+> 스마트 촬영 · AI 최대 · 가상 조리개처럼 이름에 드러난 기능을 고를 때만 제조사 처리나 기기 안 학습 모델을 씁니다.
+> 미리보기 · 사진 · 동영상이 모두 같은 GPU 셰이더를 쓰므로 **화면에 보이는 그대로 저장**됩니다.
+
+> [!IMPORTANT]
+> 1.0.0부터 버전 번호를 새로 시작합니다(이전 마지막 버전 1.6.0). 같은 서명 키라서 1.6.0 위에 그대로 업데이트되고, 설정과 프리셋도 이어집니다.
+
+---
+
+## ✨ 기능
+
+### 1.0.0 하이라이트
+
+| | |
+|---|---|
+| 🌐 **한국어 / English** | 설정 › 디자인 › 언어: 휴대폰 설정 따라 · 한국어 · English. 휴대폰이 한국어가 아니면 처음부터 English |
+| 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
+| 🎨 **테마 26종** | 색만이 아니라 배치 · 버튼 · 줌 · 모드 다이얼 · 빠른 설정 · 셔터음 · 설정 화면 · 시작 애니메이션이 테마마다 통째로 바뀝니다 |
+| 📡 **RealConnect** | 같은 Wi-Fi · 핫스폿의 다른 휴대폰 · 태블릿에서 이 카메라 화면을 보고 셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 · WB · 초점 · 필터 조작 (4자리 코드 또는 QR). DISP로 라이브 / 정보 / 촬영 정보 / 최근 사진 |
+| 🖼️ **사진 꾸미기** | 워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장할 때 JPEG에 넣습니다 (RAW는 그대로) |
+| 🔒 **AE/AF 잠금 버튼** | 뷰파인더 옆 버튼으로 마지막에 누른 곳의 초점 · 노출 고정 / 해제 |
+| 🔄 **회전** | 패널이 이전 모습과 겹쳐지며 한 번에 돌고, 다 돈 뒤 창 전체가 따라 돌아 시스템 스크린샷도 든 방향대로. 자동 · 세로 · 가로 · 테마 따라 |
+| ⏻ **자동 종료** | 3 / 5(기본) / 10분 조작이 없으면 닫기. 녹화 · 인터벌 · 타이머 · 저장 · RealConnect 중에는 닫지 않음 |
+
+### 전체 기능
+
+| 구분 | 내용 |
+|---|---|
+| 모드 | 일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마의 SLR) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷 |
+| 테마 | RealCam UI 3 · 모바일 UI 5 · 카메라 UI 8 · 클래식 UI 7 · 데스크톱 UI 3. 테마마다 다른 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈)과 설정 화면 |
+| 가상 조리개 | f/1.4–f/16, 기기 안 피사체 분리 + 초점 거리 기반 배경 흐림(JPEG) |
+| 녹화 프리셋 | 유튜브 · 릴스/숏츠/틱톡용 기본 프리셋, 추가 · 공유 코드 · 삭제 |
+| 수동 제어 | ISO, 셔터(1/8000 ~ 30초), EV, 화이트밸런스(프리셋 + 켈빈 2000–10000K + 틴트), 초점(C-AF/S-AF/MF), AE/AF 잠금 |
+| 정밀 WB | 센서 자체 색 보정 데이터(DNG와 같은 데이터)로 켈빈 → 채널 게인 계산 |
+| 사진 | JPEG / RAW+JPEG / RAW(DNG), 4:3 · 1:1 · 16:9, 초고해상도, JPEG 품질, 타이머, 플래시(밝기 조절은 지원 기기에서), 사진 꾸미기 |
+| 처리 | 자연스럽게(최소 NR, 샤프닝 OFF, 기본) / 표준 / AI 최대 |
+| 동영상 | 기기가 여는 모든 해상도 · 프레임(최대 8K / 120fps), HEVC · H.264, 10-bit HLG HDR, Log/플랫 톤, OIS · EIS · 강력 보정, 48kHz 스테레오 AAC |
+| 저장 | 휴대폰(DCIM/RealCam) / 휴대폰 + 선택한 폴더 / 선택한 폴더만(USB · SD · 클라우드 앱 폴더), RealCam 뷰어 |
+| 필터 | 기본 · 필름 · 흑백 · 컬러 포인트 프리셋 + 룩 편집기, 내 프리셋 저장 · 공유 |
+| 합성 · 트윅 | 멀티프레임 정렬 · 평균, HDR, 고스트 제거, ISP 트윅, 노출 · 초점 브라케팅, 인터벌 촬영, 자동 ISO 상한 · 최저 셔터 |
+| 보조 | 격자, 수평계 · 수직계, 히스토그램, 포커스 피킹, 제브라, 볼륨 키 단축키, 셔터 길게 누르기 / 밀기 동작, 렌즈 버튼(mm로 고르기), 자동 종료 |
+
+---
+
+## 📸 스크린샷
+
+| SLR 모드 (촬영 정보) | SLR 조작법 안내 | 스냅샷 모드 | 셔터를 누르는 동안 |
+|:-:|:-:|:-:|:-:|
+| <img src="screenshots/v100_slr_info.png" width="200"> | <img src="screenshots/v100_slr_tutorial.png" width="200"> | <img src="screenshots/v100_snap_info.png" width="200"> | <img src="screenshots/v100_slr_peek.png" width="200"> |
+| **테마: 미라지** | **테마: 엑스퍼트** | **테마: 인스턴트** | **테마: 글래스** |
+| <img src="screenshots/v100_theme_mirage.png" width="200"> | <img src="screenshots/v100_theme_expert.png" width="200"> | <img src="screenshots/v100_theme_instant.png" width="200"> | <img src="screenshots/v100_theme_glass.png" width="200"> |
+| **RealConnect 촬영 정보** | **사진 꾸미기** | **English UI** | **English 설정** |
+| <img src="screenshots/v100_realconnect_panel.png" width="200"> | <img src="screenshots/v100_mark.png" width="200"> | <img src="screenshots/v100_en_photo.png" width="200"> | <img src="screenshots/v100_en_settings.png" width="200"> |
+| **전문 모드 다이얼** | **가상 조리개 (Av)** | **녹화 프리셋** | **룩 편집기** |
+| <img src="screenshots/v16_02_expert_dial.png" width="200"> | <img src="screenshots/v16_06b_Av_virtual.png" width="200"> | <img src="screenshots/v16_10b_video_presets.png" width="200"> | <img src="screenshots/04_editor.png" width="200"> |
+
+> 스크린샷은 Robolectric + Roborazzi UI 스냅샷 테스트로 만든 화면입니다(카메라 미리보기는 검은 화면).
+
+---
+
+## 📥 설치
+
+1. [Releases](https://github.com/kgy9948/RealCam/releases/latest)에서 `RealCam-<버전>.apk`를 받습니다.
+2. 휴대폰에서 열고 "출처를 알 수 없는 앱 설치"를 허용합니다.
+3. 카메라 · 마이크 권한을 허용합니다. 결과물은 `DCIM/RealCam`에 저장되고 갤러리에 바로 보입니다.
+
+또는 PC에서:
+
+```powershell
+adb install -r RealCam-1.0.0.apk
+```
+
+> [!TIP]
+> 처음 실행하면 **설정 → 기기 카메라 정보**를 확인하세요. 제조사가 서드파티 앱에 열어 준 기능(8K, 4K120, 200MP, 10-bit, Log 톤 커브, 제조사 확장 등)이 그대로 표시됩니다.
+
+## 🕹️ 사용법
+
+| 하고 싶은 것 | 방법 |
+|---|---|
+| 언어 바꾸기 | 설정 → 디자인 → 언어 (바꾸면 앱이 다시 시작) |
+| 테마 바꾸기 | 설정 → 디자인 (목록 / 격자 보기) |
+| 모드 세트 바꾸기 | 설정 맨 위 **촬영 모드 구성** → 일반 모드 / 전문 모드 |
+| SLR · 스냅샷 | 셔터를 꾹 누르면 실시간 화면 → 떼면 촬영, 누른 채 옆으로 밀면 취소(세로로 들면 좌 · 우, 가로로 들면 위 · 아래). 정보 칸을 누르고 ◀ ▶로 값 변경 |
+| RealConnect | 설정 → RealConnect, 두 기기 모두 RealCam · 같은 Wi-Fi, 코드 4자리 또는 QR |
+| 사진 꾸미기 | 설정 → 사진, 또는 빠른 설정의 **꾸미기** |
+| 배경 흐림 | 전문 모드 Av · M의 조리개 칸 (처음 한 번 모델 다운로드) |
+| 렌즈 직접 고르기 | 줌 버튼 끝의 렌즈 버튼 |
+| AE/AF 잠금 | 뷰파인더 옆 잠금 버튼, 또는 화면 길게 누르기 |
+
+---
+
+## 🛠️ 직접 빌드
+
+**필요한 것**: JDK 17+, Android SDK 35 (Android Studio 최신 버전이면 충분)
+
+```powershell
+git clone https://github.com/kgy9948/RealCam.git
+```
+```powershell
+cd RealCam
+```
+```powershell
+./gradlew assembleRelease
+```
+
+- 결과물: `app/build/outputs/apk/release/app-release.apk`
+- 서명 키는 저장소에 없습니다. 키가 없으면 **디버그 키로 서명**되므로 공식 APK 위에 업데이트 설치는 되지 않습니다(기존 앱을 지우고 설치).
+
+### 테스트
+
+```powershell
+./gradlew testDebugUnitTest
+```
+
+JVM 단위 테스트와 Robolectric/Roborazzi UI 스냅샷(`app/build/ui-snapshots/`)을 돌립니다. 영어 화면만 따로 보려면:
+
+```powershell
+./gradlew testDebugUnitTest -Plang=en --tests "dev.procam.UiSnapshotTest.enScreens"
+```
+
+### 번역
+
+화면 글자는 한국어 원문을 `tx("…")` / `txf("…{0}…", 값)`으로 감싸고, 영어는 `app/src/main/assets/i18n/en.tsv`(한국어 → 영어, 탭 구분, 줄바꿈은 `\n`)에서 찾습니다. 표에 없는 문장은 한국어로 보입니다.
+
+### 프로젝트 구조
+
+```text
+camera/  LensCaps · CameraEngine · BurstMerger · Night · PhotoMark(사진 꾸미기) · VirtualAperture · VideoPresets · Models
+gl/      EglCore · FilterProgram(공용 색 셰이더) · PreviewRenderer · PhotoFilterProcessor
+media/   VideoRecorder · MediaStoreSaver · FolderSink · RealCamMedia · QrScanner · LocationTracker
+remote/  RealConnect (RemoteHost · RemoteProto · 뷰어)
+filter/  필터 파라미터 · 필름 프리셋 · PresetCodec(공유 코드)
+ui/      Compose 화면 (테마 Skins*, 촬영 화면, 설정 프레임, RealConnect DISP, 오버레이, NaturalFrame 회전)
+I18n.kt  언어 선택 · tx / txf
+```
+
+---
+
+## ⚠️ 알려진 한계
+
+* 펌웨어(카메라 HAL)가 막아 둔 기능은 일반 앱이 풀 수 없습니다. 이 앱은 **기기가 Camera2로 여는 범위 안에서** 모든 것을 끌어 씁니다.
+* 셔터음: Camera2 앱은 셔터음을 직접 재생하므로 RealCam에서 끌 수 있습니다. 무음 촬영은 타인의 동의 없는 촬영에 쓰면 안 됩니다.
+* 멀티프레임 합성은 JPEG(초고해상도 아님)에서 동작합니다. RAW / 초고해상도 / 플래시 촬영은 단일 프레임입니다.
+* 초고해상도 사진에는 메모리 문제로 필터가 적용되지 않습니다. 사진 꾸미기는 큰 사진을 줄여서 넣습니다.
+* 가상 조리개는 JPEG에만 적용됩니다. Google Play 서비스가 없는 기기에서는 쓸 수 없습니다.
+* 플래시 밝기는 Android 15 이상 + 제조사 지원이 필요합니다.
+* SLR · 스냅샷 모드에서도 볼륨 키와 RealConnect 셔터는 바로 찍습니다(누르고 있는 동작이 없으므로).
+* 영어 번역은 앱 화면 문구 전체를 담았지만, 아직 실제 기기에서 모든 화면을 확인하지는 않았습니다.
+
+---
+
+## 🌐 English
+
+**RealCam** is a Camera2 camera app for Android (built and tested on the Galaxy S24 Ultra). The UI is available in **Korean and English**:
+Settings › Design › Language (follows the phone by default; English from the start when the phone isn't set to Korean).
+By default it uses only well-defined math (multi-frame align + average, tone curves, colour matrices, film grain) and no scene AI;
+the preview, photos and videos share one GPU shader, so what you see is what is saved.
+
+- **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
+- **26 themes** that change the whole camera screen: layout, buttons, zoom, mode dial, quick panel, shutter sound, settings screen and launch animation.
+- **RealConnect**: view and control this camera from another phone or tablet running RealCam on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens.
+- **Photo marks**: watermarks, info straps and frames baked into the JPEG (RAW untouched).
+- **Full manual control**: ISO, shutter (1/8000–30 s), EV, Kelvin white balance from the sensor's own calibration, MF / AF, an AE/AF lock button.
+- **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
+- **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
+
+Install `RealCam-1.0.0.apk` from Releases. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
+
+---
+
+## 📄 라이선스 · License
+
+[MIT](LICENSE) · Galaxy, Samsung은 Samsung의 상표입니다. 이 프로젝트는 Samsung · Google과 관련이 없습니다.

@@ -1,0 +1,1128 @@
+RealConnect 연결됨 · {0}	RealConnect connected · {0}
+RealConnect 연결 끊김	RealConnect disconnected
+외부 마이크 연결됨: {0}	External mic connected: {0}
+ · 녹음에 사용	 · used for recording
+카메라 미리보기를 시작하지 못했습니다 – 앱을 다시 열어 보세요	Couldn't start the camera preview – try reopening the app
+{0} 렌즈를 열지 못해 {1}로 돌아갑니다	Couldn't open the {0} lens, going back to {1}
+선택한 폴더에 저장하지 못했습니다 ({0}) – 휴대폰에 보관했습니다	Couldn't save to the chosen folder ({0}) – kept on the phone
+알 수 없는 이유	unknown reason
+가상 조리개 모델을 받는 중입니다 (Google Play 서비스, 한 번만)	Downloading the virtual aperture model (Google Play services, once)
+이 기기에서는 가상 조리개를 쓸 수 없습니다 (Google Play 서비스 필요)	Virtual aperture isn't available on this device (needs Google Play services)
+이 렌즈는 조리개가 고정이고 가상 조리개도 쓸 수 없어 Av 모드를 쓸 수 없습니다	This lens has a fixed aperture and virtual aperture isn't available, so Av mode can't be used
+이 렌즈는 조리개가 고정이라 동영상 Av를 쓸 수 없습니다 (가상 조리개는 사진 전용)	This lens has a fixed aperture, so video Av can't be used (virtual aperture is photo only)
+이 폴더에는 계속 저장할 수 없습니다 ({0})	Can't keep saving to this folder ({0})
+녹화 중에는 프리셋을 바꿀 수 없습니다	Presets can't be changed while recording
+HDR 끔	HDR off
+「{0}」 적용	"{0}" applied
+ (이 렌즈에 맞춰 {0})	 (adjusted for this lens: {0})
+내 프리셋 {0}	My preset {0}
+「{0}」 프리셋을 저장했습니다	Saved preset "{0}"
+「{0}」 삭제	Deleted "{0}"
+ · '기본 프리셋 복원'으로 되살릴 수 있습니다	 · bring it back with 'Restore default presets'
+기본 프리셋이 모두 있습니다	All default presets are already there
+기본 프리셋 {0}개를 복원했습니다	Restored {0} default presets
+편집됨	edited
+내 프리셋	My preset
+「{0}」 저장됨	"{0}" saved
+ 사본	 copy
+붙여넣을 코드가 없습니다	Nothing to paste
+이미 있는 프리셋 「{0}」	Preset "{0}" already exists
+「{0}」 프리셋을 가져왔습니다	Imported preset "{0}"
+이미 있는 녹화 프리셋 「{0}」	Recording preset "{0}" already exists
+「{0}」 녹화 프리셋을 가져왔습니다	Imported recording preset "{0}"
+트윅 설정을 가져왔습니다	Imported tweak settings
+RealCam 코드가 아닙니다	Not a RealCam code
+플래시: {0}	Flash: {0}
+노출 보정 %+.1f	Exposure comp. %+.1f
+이 설정(AI 최대 등)에서는 연속 촬영을 할 수 없습니다	Burst isn't available with this setting (AI max etc.)
+연속 촬영 {0}장	Burst: {0} shots
+인터벌 촬영 중지 · {0}장	Interval stopped · {0} shots
+인터벌 촬영 완료 · {0}장	Interval done · {0} shots
+촬영 설정을 초기화했습니다	Shooting settings reset
+프리셋을 초기화했습니다	Presets reset
+초광각	Ultra wide
+광각	Wide
+망원	Tele
+ (크롭)	 (crop)
+{0}분 동안 조작이 없어 RealCam을 닫았습니다	RealCam closed after {0} min without input
+카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RealCam 폴더에만 저장됩니다.	RealCam needs camera and microphone access.\nPhotos and videos are saved only to DCIM/RealCam on this device.
+권한 요청이 두 번 거절되어 더 이상 창이 뜨지 않습니다.\n설정 › 권한에서 카메라와 마이크를 허용해 주세요.	The permission request was declined twice, so it won't pop up again.\nAllow Camera and Microphone in Settings › Permissions.
+설정에서 권한 허용	Allow in Settings
+권한 허용	Allow access
+이 기기를 RealConnect 뷰어로만 쓰기	Use this device only as a RealConnect viewer
+절약	Saver
+640px · 약 0.5~1 Mbps	640px · about 0.5–1 Mbps
+보통	Normal
+960px · 약 1~3 Mbps	960px · about 1–3 Mbps
+고화질	High
+1280px · 약 3~6 Mbps	1280px · about 3–6 Mbps
+저장 안 함	Don't save
+사진은 카메라 폰에만 저장됩니다	Photos are saved only on the camera phone
+미리보기 크기	Preview size
+긴 변 2048px JPEG를 이 기기의 Pictures/RealConnect에 저장	Save a 2048px (long side) JPEG to Pictures/RealConnect on this device
+원본	Original
+카메라 폰에 저장된 JPEG를 그대로 받아 Pictures/RealConnect에 저장 (RAW는 미리보기 크기)	Receive the JPEG saved on the camera phone as is and save it to Pictures/RealConnect (RAW: preview size)
+연결이 끊겨 다시 연결하는 중… ({0}/5)	Connection lost, reconnecting… ({0}/5)
+코드는 숫자 4자리입니다	The code is 4 digits
+뷰어	Viewer
+RealConnect QR 코드가 아닙니다	Not a RealConnect QR code
+주소 형식: 192.168.0.10 또는 192.168.0.10:48620	Address format: 192.168.0.10 or 192.168.0.10:48620
+인코더 준비 실패 – 설정을 바꿔 보세요	Encoder setup failed – try other settings
+저장 공간에 파일을 만들 수 없습니다	Can't create a file in storage
+QuickTake 인코더를 만들 수 없습니다	Can't create the QuickTake encoder
+다른 앱이 카메라를 사용 중입니다	Another app is using the camera
+기기 정책으로 카메라가 비활성화됨	Camera disabled by device policy
+카메라 오류 ({0}) – 이 렌즈는 서드파티 앱에 열려있지 않을 수 있습니다	Camera error ({0}) – this lens may not be open to third-party apps
+카메라를 열 수 없음: {0}	Can't open the camera: {0}
+인코더 오류	Encoder error
+이 조합은 카메라가 지원하지 않습니다 – 해상도/프레임/HDR 설정을 낮춰 보세요	The camera doesn't support this combination – try lower resolution / frame rate / HDR
+세션 생성 실패: {0}	Session setup failed: {0}
+제조사 AI 처리를 열 수 없어 기본 처리로 바꿉니다	Can't open the maker's AI processing, switching to basic processing
+미리보기 요청 실패: {0}	Preview request failed: {0}
+AI 처리 중… 잠시 후 다시 촬영하세요	AI processing… shoot again in a moment
+AI 처리 촬영 실패	AI processing shot failed
+촬영 실패: {0}	Shot failed: {0}
+저장 중… 잠시 후 다시 촬영하세요	Saving… shoot again in a moment
+이 렌즈는 {0} 브라케팅을 지원하지 않아 한 장만 찍습니다	This lens doesn't support {0} bracketing, taking one shot
+촬영 실패 ({0})	Shot failed ({0})
+{0} 브라케팅 · {1}개 파일로 저장	{0} bracketing · saved as {1} files
+초고해상도 사진은 필터 없이 원본으로 저장됩니다	Ultra-high-res photos are saved as originals without filters
+저장 실패: {0}	Save failed: {0}
+피사체를 찾지 못해 가상 조리개 없이 저장했습니다	No subject found, saved without virtual aperture
+전면 {0}mm	Front {0}mm
+사진 꾸미기: 큰 사진은 1/{0} 크기로 줄여 저장합니다	Photo marks: large photos are saved at 1/{0} size
+메모리 부족 – 사진 꾸미기 없이 저장했습니다	Out of memory – saved without photo marks
+사진 꾸미기 실패: {0}	Photo marks failed: {0}
+합성 처리 중… 잠시 후 다시 촬영하세요	Merging… shoot again in a moment
+촬영 실패 – 프레임을 받지 못했습니다	Shot failed – no frames received
+합성 실패	Merge failed
+메모리 부족 – 트윅에서 합성 프레임 수를 줄이세요	Out of memory – lower the merge frame count in Tweaks
+합성 저장 실패: {0}	Merged save failed: {0}
+RealCam 야간 ({0}프레임 합성)	RealCam Night ({0}-frame merge)
+RealCam ({0}프레임 합성)	RealCam ({0}-frame merge)
+자동	Auto
+야간	Night
+인물(보케)	Portrait (bokeh)
+얼굴 보정	Face retouch
+전면	Front
+ · 논리 멀티	 · logical multi
+ · 물리 렌즈 직접 (논리 {0})	 · physical lens direct (logical {0})
+ · 숨김 ID	 · hidden ID
+하드웨어 레벨: 	Hardware level:
+수동 센서: {0} · 수동 후처리: {1} · RAW: {2}	Manual sensor: {0} · Manual post-processing: {1} · RAW: {2}
+ISO: {0} · 셔터: {1}	ISO: {0} · Shutter: {1}
+줌 배율: {0} ~ {1}	Zoom ratio: {0} ~ {1}
+10-bit HDR(HLG): {0} · 톤커브: {1} · 미리보기 안정화: {2}	10-bit HDR (HLG): {0} · Tone curve: {1} · Preview stabilization: {2}
+합성 입력(YUV): {0} · 톤맵 모드: {1} · 셰이딩: {2}	Merge input (YUV): {0} · Tone map modes: {1} · Shading: {2}
+핫픽셀: {0} · 색수차: {1} · 왜곡: {2}	Hot pixel: {0} · Chromatic aberration: {1} · Distortion: {2}
+물리 카메라: {0}	Physical cameras: {0}
+동영상: 	Video:
+제조사 확장(AI 처리): 	Maker extensions (AI processing):
+고속: 	High speed:
+AE FPS 범위: 	AE FPS ranges:
+제조사 전용 요청 키({0}): 	Maker request keys ({0}):
+카메라 목록: {0} {1}	Camera list: {0} {1}
+시스템이 카메라 ID를 하나도 알려주지 않았습니다	The system didn't report any camera IDs
+스마트	Smart
+스마트 촬영 모드	Smart shooting mode
+장면을 알아서 판단하고 AI 보정을 최대로 씁니다. 제조사 AI 처리 + 다중 프레임 합성 + 고품질 노이즈 제거. 셔터만 누르세요.	Reads the scene and uses AI processing to the max. Maker AI processing + multi-frame merge + high-quality noise reduction. Just press the shutter.
+일반	Basic
+일반 촬영 모드	Basic shooting mode
+노출·초점·색은 자동, AI 보정은 일부만. 다중 프레임 합성과 기기 표준 처리로 자연스럽게 찍습니다.	Exposure, focus and colour are automatic, with only some AI processing. Natural shots with multi-frame merge and the device's standard processing.
+프로그램	Program
+프로그램 촬영 모드 (P)	Program shooting mode (P)
+프로 모드에서 조리개와 셔터 스피드만 자동으로 고정한 모드. ISO·노출 보정·화이트밸런스·초점은 직접 고릅니다.	Pro mode with only aperture and shutter speed set automatically. You choose ISO, exposure comp., white balance and focus.
+조리개	Aperture
+조리개 수동 모드 (Av)	Aperture priority (Av)
+조리개(F값)를 직접 정하면 셔터 스피드는 자동. 노출 보정·ISO·화이트밸런스도 직접 조절. 조리개가 고정인 폰은 가상 조리개로 배경 흐림을 정합니다.	Set the aperture (f-number) and the shutter speed follows automatically. Exposure comp., ISO and white balance are yours too. On phones with a fixed aperture, virtual aperture sets the background blur.
+셔터	Shutter
+셔터 스피드 수동 모드 (Tv)	Shutter priority (Tv)
+셔터 스피드를 직접 정하고 밝기는 ISO AUTO가 맞춥니다. 노출 보정·ISO·화이트밸런스도 직접 조절. 빠르게 하면 움직임이 멈추고, 느리게 하면 흐름이 담깁니다.	Set the shutter speed and ISO AUTO sets the brightness. Exposure comp., ISO and white balance are yours too. Fast freezes motion, slow captures the flow.
+프로	Pro
+프로 모드 (M)	Pro mode (M)
+조리개·셔터 스피드·ISO·초점·화이트밸런스까지 모든 요소를 직접 정합니다. 화면에 보이는 밝기가 그대로 찍힙니다.	You set everything: aperture, shutter speed, ISO, focus and white balance. What you see on screen is what you get.
+사진	Photo
+자동 노출 사진. 처리 방식(자연스럽게·표준·AI 최대)과 합성은 빠른 설정에서 직접 고릅니다.	Auto-exposure photo. Pick the processing (Natural · Standard · AI max) and merging in quick settings.
+ISO·셔터·EV·WB·초점 중 필요한 것만 수동으로. 손대지 않은 값은 AUTO로 남습니다.	Only what you need manual: ISO, shutter, EV, WB, focus. Anything you don't touch stays AUTO.
+어두운 곳에서 여러 장을 길게 찍어 합성합니다. 폰을 내려놓거나 삼각대에 올리면 노출을 더 길게 씁니다.	Takes several long shots in the dark and merges them. Put the phone down or on a tripod for longer exposures.
+동영상	Video
+노출·초점 자동 동영상. 해상도·비율·프레임만 고르면 됩니다.	Video with auto exposure and focus. Just pick resolution, aspect ratio and frame rate.
+프로 동영상	Pro video
+ISO·셔터·WB·초점을 직접 + 비트레이트·톤(Log) 설정. 영상 작업용.	ISO, shutter, WB and focus by hand + bitrate and tone (Log). For video work.
+끄기	Off
+켜기	On
+상시	Always
+완전 끄기	Fully off
+노이즈 제거·샤프닝 OFF – 센서 그대로	Noise reduction and sharpening OFF – straight from the sensor
+자연스럽게	Natural
+최소 노이즈 제거, 샤프닝 OFF (권장)	Minimal noise reduction, sharpening OFF (recommended)
+표준	Standard
+기기 기본 처리	Device default processing
+고품질	High quality
+강한 노이즈 제거 + 샤프닝	Strong noise reduction + sharpening
+AI 최대	AI max
+제조사 AI 처리(삼성 카메라 확장)로 사진을 찍고, 노이즈 제거·샤프닝·렌즈 보정을 모두 최고 단계로	Shoots with the maker's AI processing (Samsung camera extensions), with noise reduction, sharpening and lens correction all at the highest level
+주광	Daylight
+흐림	Cloudy
+그늘	Shade
+형광등	Fluorescent
+백열등	Incandescent
+켈빈	Kelvin
+기본 감마	Standard gamma
+플랫	Flat
+대비를 낮춘 편집용 프로파일	Low-contrast profile for editing
+로그 감마 – 후보정(컬러 그레이딩) 전제	Log gamma – meant for colour grading
+OIS만	OIS only
+표준 (OIS+EIS)	Standard (OIS+EIS)
+강력 (미리보기 일치)	Strong (matches preview)
+높음	High
+최대	Max
+유선·USB 자동	Wired · USB auto
+블루투스 포함 자동	Auto incl. Bluetooth
+내장 마이크만	Built-in mic only
+캠코더 (기본)	Camcorder (default)
+무가공 (원음)	Unprocessed (raw sound)
+일반 마이크	Plain mic
+녹음 안 함	No audio
+확대	Zoom in
+축소	Zoom out
+촬영·녹화	Shoot · record
+다음 모드	Next mode
+이전 모드	Previous mode
+전·후면 전환	Front/back switch
+플래시 전환	Flash toggle
+시스템 볼륨	System volume
+줌	Zoom
+촬영	Shoot
+모드 변경	Change mode
+노출 보정	Exposure comp.
+동영상 촬영	Video
+누르는 동안 동영상을 찍습니다 (QuickTake). 누른 채 오른쪽 자물쇠로 밀면 손을 떼도 계속 녹화	Records video while held (QuickTake). Slide to the lock on the right while holding to keep recording after you let go
+연속 촬영	Burst
+누르는 동안 한 장씩 계속 찍습니다 (합성 없이 빠르게)	Keeps taking single shots while held (fast, no merging)
+조이스틱	Joystick
+누른 채 움직이면 셔터가 조이스틱이 됩니다. 위·아래와 좌·우에 맡길 기능(줌 · 노출 보정 · ISO · 셔터 속도 · 초점 · 색온도)은 따로 고르며, 많이 밀수록 빠르게 바뀝니다. 손을 떼면 제자리로 돌아옵니다 (촬영 안 함, 바꾼 값은 유지)	Hold and move: the shutter becomes a joystick. Choose what up/down and left/right control (zoom · exposure comp. · ISO · shutter speed · focus · colour temperature); the further you push, the faster it changes. Let go and it springs back (no shot, changed values stay)
+반셔터	Half-press
+누르면 초점·노출을 잠그고, 손을 떼면 찍습니다 (DSLR 반셔터). 셔터 밖으로 밀어 떼면 취소	Press to lock focus and exposure, let go to shoot (like a DSLR half-press). Slide off the shutter before letting go to cancel
+끔	Off
+꾹 눌러도 한 번 누른 것과 같습니다	A long press works like a single press
+셔터 속도	Shutter speed
+초점	Focus
+색온도	Colour temp.
+없음	None
+동영상 고정 녹화	Locked video recording
+3초 타이머	3 s timer
+밀어서 줌	Slide to zoom
+갤러리 앱	Gallery app
+휴대폰의 갤러리 앱을 엽니다	Opens the phone's gallery app
+최근 사진	Latest photo
+RealCam으로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다	Opens the last photo (or video) taken with RealCam
+RealCam 뷰어	RealCam viewer
+테마 모양의 RealCam 뷰어로 DCIM/RealCam의 사진을 최신순으로 넘겨 봅니다	Flip through DCIM/RealCam photos, newest first, in a themed RealCam viewer
+외부 앱	Other app
+갤러리 등 다른 앱으로 엽니다	Opens in the gallery or another app
+기기 기본	Device default
+60Hz (한국)	60Hz (Korea)
+삼성 ISP 톤 커브	Samsung ISP tone curve
+표준 sRGB 곡선 – 덜 꾸민 대비	Standard sRGB curve – plainer contrast
+방송 표준 곡선 – 약간 밝은 중간톤	Broadcast standard curve – slightly brighter midtones
+감마 2.2	Gamma 2.2
+순수 감마 – 가장 평탄함	Pure gamma – the flattest
+ISP 고품질 톤맵	ISP high-quality tone map
+약하게 (노이즈 최소)	Light (least noise)
+강하게 (움직임 우선)	Strong (motion first)
+노출 3장 ±1	3 exposures ±1
+노출 3장 ±2	3 exposures ±2
+노출 5장 ±2	5 exposures ±2
+초점 5장	5 focus steps
+초점 10장	10 focus steps
+자동 회전	Auto-rotate
+세로 고정	Portrait lock
+가로 고정	Landscape lock
+테마를 따라감	Follow theme
+워터마크	Watermark
+스트랩	Strap
+프레임	Frame
+커스텀	Custom
+한 줄	One line
+모서리 배지	Corner badge
+날짜 스탬프	Date stamp
+서명	Signature
+반복 (보호)	Tiled (protect)
+화이트	White
+블랙	Black
+필름 데이터	Film data
+미니멀	Minimal
+사진 색	Photo colour
+갤러리 매트	Gallery mat
+블러 배경	Blurred backdrop
+나무 액자	Wood frame
+인스턴트 인화	Instant print
+워터마크 · {0} · {1}	Watermark · {0} · {1}
+스트랩 · {0}	Strap · {0}
+프레임 · {0}	Frame · {0}
+광각 24mm	Wide 24mm
+시스템	System
+부드러운 이중 클릭	Soft double click
+전자식 짧은 클릭	Short electronic click
+디지털 셔터	Digital shutter
+유리 클릭	Glass click
+휴대폰 이중 셔터	Phone double shutter
+포컬플레인 셔터	Focal-plane shutter
+미러 업·다운	Mirror up/down
+필름 감기 모터	Film advance motor
+리프 셔터	Leaf shutter
+전자음 + 클릭	Beep + click
+알림 차임	Notification chime
+팝	Pop
+가벼운 틱	Light tick
+묵직한 리프 셔터	Heavy leaf shutter
+리프 셔터 + 썸휠 감기	Leaf shutter + thumbwheel wind
+RealCam 트윅 설정\n{0}\n\nRealCam → 설정 → 트윅 → 가져오기 에서 붙여넣으세요.	RealCam tweak settings\n{0}\n\nPaste in RealCam → Settings → Tweaks → Import.
+비트레이트 {0}	Bitrate {0}
+손떨림 {0}	Stabilization {0}
+유튜브	YouTube
+가로로 들고 촬영 · 4K 16:9 · 업로드 권장 비트레이트	Hold it sideways · 4K 16:9 · recommended upload bitrate
+릴스 · 숏츠 · 틱톡	Reels · Shorts · TikTok
+세로로 들고 촬영하면 9:16 · 1080p · 강력 손떨림 보정	Hold it upright for 9:16 · 1080p · strong stabilization
+프리셋	Preset
+RealCam 녹화 프리셋 「{0}」\n{1}\n{2}\n\n	RealCam recording preset "{0}"\n{1}\n{2}\n\n
+RealCam → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오기	RealCam → Settings → Video → Recording presets → Paste to import
+기본	Basic
+필름	Film
+흑백	B&W
+포인트	Colour pop
+내추럴	Natural
+비비드	Vivid
+크롬	Chrome
+시네마 틸	Cinema teal
+시네마 웜	Cinema warm
+블리치 바이패스	Bleach bypass
+매트	Matte
+쿨	Cool
+골든아워	Golden hour
+파스텔	Pastel
+따뜻한 피부톤, 낮은 대비, 차분한 녹색 · 고운 입자	Warm skin tones, low contrast, calm greens · fine grain
+포트레이트용 저감도 – 아주 부드럽고 담백함	Low-speed portrait film – very soft and clean
+가장 선명한 컬러 네거티브 – 진한 빨강·파랑	The most vivid colour negative – deep reds and blues
+노란 햇살 느낌의 데일리 필름	Everyday film with a yellow sunshine feel
+필름 카메라 감성 – 진한 색, 거친 입자	Film camera mood – rich colour, coarse grain
+녹색 섀도, 시원한 필름 컬러	Green shadows, cool film colour
+밝고 공기감 있는 파스텔 – 웨딩 필름	Bright, airy pastel – wedding film
+풍경용 슬라이드 – 아주 진한 채도와 깊은 파랑	Landscape slide – very rich saturation and deep blues
+중립적인 슬라이드 필름 – 깨끗한 기준 색	Neutral slide film – clean reference colour
+빈티지 슬라이드 – 깊은 빨강과 묵직한 섀도	Vintage slide – deep reds and heavy shadows
+텅스텐 시네마 필름 – 푸른 밤, 빛 주변 붉은 할레이션	Tungsten cinema film – blue nights, red halation around lights
+주광 시네마 필름 – 깨끗한 색 + 은은한 할레이션	Daylight cinema film – clean colour + gentle halation
+모노	Mono
+느와르	Noir
+세피아	Sepia
+다큐멘터리 흑백 – 강한 대비, 거친 입자	Documentary B&W – strong contrast, coarse grain
+부드러운 계조의 흑백	B&W with soft gradation
+초고감도 흑백 – 큼직한 입자	Ultra-high-speed B&W – big grain
+빨강만	Red only
+주황만	Orange only
+노랑만	Yellow only
+초록만	Green only
+하늘만	Sky only
+파랑만	Blue only
+보라만	Purple only
+분홍만	Pink only
+RealCam 필터 프리셋 「{0}」\n{1}\n\nRealCam → 필터 → 가져오기 에서 붙여넣거나, 이 메시지를 RealCam으로 공유하세요.	RealCam filter preset "{0}"\n{1}\n\nPaste it in RealCam → Filters → Import, or share this message to RealCam.
+가져온 프리셋	Imported preset
+휴대폰	Phone
+휴대폰 + 폴더	Phone + folder
+선택한 폴더만	Chosen folder only
+폴더에 파일을 만들 수 없음	Can't create a file in the folder
+복사 크기 불일치	Copy size mismatch
+유선 이어폰	Wired earphones
+라인 입력	Line in
+도크	Dock
+블루투스 LE	Bluetooth LE
+블루투스	Bluetooth
+외부	External
+이 해상도/프레임에서 10-bit HEVC 인코더를 찾을 수 없습니다	No 10-bit HEVC encoder for this resolution / frame rate
+{0}x{1}@{2} 인코더 없음	No encoder for {0}x{1}@{2}
+카메라에 연결할 수 없습니다. 같은 Wi-Fi(또는 핫스폿)에 있는지 확인하세요.	Can't connect to the camera. Check that both are on the same Wi-Fi (or hotspot).
+로컬 네트워크 주소가 아닙니다 ({0}). RealConnect는 같은 네트워크 안에서만 씁니다.	Not a local network address ({0}). RealConnect only works within the same network.
+상대 기기의 RealCam 버전이 달라 연결할 수 없습니다. 두 기기 모두 최신 버전으로 업데이트하세요.	The other device runs a different RealCam version. Update both to the latest version.
+카메라 확인에 실패했습니다. 코드를 다시 확인하세요.	Camera check failed. Check the code again.
+코드가 여러 번 틀려 1분 동안 연결이 막혔습니다.	Too many wrong codes – connecting is blocked for 1 minute.
+연결 코드가 맞지 않습니다.	The connection code doesn't match.
+카메라와의 연결이 끊겼습니다. 카메라 폰에서 RealCam이 켜져 있는지 확인하세요.	Lost the connection to the camera. Check that RealCam is open on the camera phone.
+인터벌 {0}	Interval {0}
+장	 shots
+ · 다음 {0}초	 · next in {0}s
+AE/AF 잠금 해제	Unlock AE/AF
+AE/AF 잠금	AE/AF lock
+ 마이크	 mic
+일시정지됨	Paused
+외부 마이크	External mic
+설정	Settings
+플래시	Flash
+빠른 설정	Quick settings
+필터	Filters
+밝게	Brighten
+합성 {0}	Merge {0}
+인터벌 {0}s	Interval {0}s
+가상 	Virtual
+렌즈 선택	Choose lens
+닫기	Close
+녹화 중에는 렌즈를 바꿀 수 없습니다	The lens can't be changed while recording
+ID {0}을(를) 직접 쓰는 중이라 줌·렌즈 전환이 되지 않습니다	Using ID {0} directly, so zoom and lens switching are off
+자동으로	Automatic
+화각	Field of view
+셀피	Selfie
+카메라 직접 선택 (고급)	Pick a camera directly (advanced)
+후면	Back
+ · 고정 화각(줌 안 됨)	 · fixed view (no zoom)
+물리 렌즈 · 숨김 ID는 설정 → 렌즈 · 제한 해제에서 켜고 끕니다.	Physical lenses · hidden IDs are turned on and off in Settings → Lenses · Unlock.
+배율 바 오른쪽 렌즈 버튼이나 배율 바를 꾹 눌러 이 화면을 엽니다. 배율 바를 옆으로 밀면 연속 줌.	Long-press the lens button right of the zoom bar, or the zoom bar itself, to open this screen. Slide the zoom bar sideways for smooth zoom.
+이 렌즈는 조리개가 고정	This lens has a fixed aperture
+이고 가상 조리개(Google Play 서비스)도 쓸 수 없어 선택할 수 없습니다. 다이얼이 제자리로 돌아갑니다.	 and virtual aperture (Google Play services) isn't available, so it can't be chosen. The dial goes back.
+그대로 두면 선택돼요 · 화면을 탭하면 바로 선택	Leave it to choose · tap the screen to choose now
+잠시 후 원래 모드로 돌아갑니다	Going back to the previous mode shortly
+녹화 계속	Resume recording
+일시정지	Pause
+클라우드·앱으로 보내기	Send to cloud · apps
+재생 · 방금 찍은 사진	Play · last shot
+방금 찍은 사진	Last shot
+갤러리	Gallery
+녹화 고정	Lock recording
+카메라 전환	Switch camera
+연속 촬영 	Burst
+동영상 녹화 고정	Lock video recording
+초점·노출 잠금 · 떼면 촬영	Focus & exposure locked · let go to shoot
+여기서 떼면 취소	Let go here to cancel
+연결	Connect
+열기	Open
+암호 복사	Copy password
+복사	Copy
+열 수 있는 앱이 없습니다	No app can open this
+복사했습니다	Copied
+밝기	Brightness
+그림자	Shadows
+초기화	Reset
+삼성 야간 처리 (AI 최대)	Samsung night processing (AI max)
+삼각대 감지	Tripod detected
+손으로 들고	Handheld
+ · 약 {0}초	 · about {0}s
+어두워요 · 야간 모드	It's dark · Night mode
+움직이지 마세요	Hold still
+{0}/{1}장	{0}/{1} shots
+가져오기	Import
+새로 만들기	New
+‘새로 만들기’로 나만의 룩을 만들거나, 친구가 보낸 코드를 복사한 뒤 ⧉(가져오기)를 누르세요.	Make your own look with 'New', or copy a code a friend sent and tap ⧉ (Import).
+편집	Edit
+공유	Share
+프리셋 공유	Share preset
+내 프리셋으로 복제	Duplicate as my preset
+삭제	Delete
+강도	Strength
+수학적 색 변환만 사용 · AI·장면 인식 없음	Math colour transforms only · no AI or scene detection
+10-bit HDR은 센서 원본으로 기록 (필터는 미리보기만)	10-bit HDR is recorded from the raw sensor (filter on preview only)
+클린 기록 경로 사용 중 (필터는 미리보기만)	Clean recording path in use (filter on preview only)
+톤	Tone
+색	Colour
+그레인	Grain
+효과	Effects
+룩 편집	Edit look
+기반: {0}	Based on: {0}
+취소	Cancel
+적용	Apply
+저장	Save
+프리셋 이름	Preset name
+새로 저장	Save as new
+덮어쓰기	Overwrite
+노출	Exposure
+대비	Contrast
+하이라이트	Highlights
+섀도	Shadows
+필름 커브	Film curve
+페이드	Fade
+틴트	Tint
+채도	Saturation
+자연 채도	Vibrance
+섀도 채도	Shadow saturation
+하이라이트 채도	Highlight saturation
+스플릿 토닝	Split toning
+섀도 색	Shadow colour
+섀도 강도	Shadow strength
+하이라이트 색	Highlight colour
+하이라이트 강도	Highlight strength
+스플릿 양	Split balance
+채널 믹서 (필름 염료 반응)	Channel mixer (film dye response)
+빨강	Red
+초록	Green
+파랑	Blue
+양	Amount
+크기	Size
+거칠기	Roughness
+컬러 그레인	Colour grain
+필름 입자 프리셋	Film grain presets
+입자 크기는 화면 높이 기준이라 미리보기·사진·영상에서 같은 크기로 보입니다. 영상에서는 프레임마다 새로 생성됩니다.	Grain size follows the screen height, so it looks the same in preview, photos and video. In video it is generated anew every frame.
+할레이션	Halation
+비네팅	Vignette
+선명도	Clarity
+할레이션: 시네마 필름처럼 밝은 빛 주변에 붉은 번짐을 만듭니다.	Halation: a red glow around bright lights, like cinema film.
+흑백 컬러 필터	B&W colour filter
+컬러 포인트 · 한 색만 남기기	Colour pop · keep one colour
+나머지 색 지우기	Remove other colours
+남길 색	Colour to keep
+색 범위	Colour range
+고른 색 계열만 컬러로 남고 나머지는 회색이 됩니다. 흰색·회색처럼 채도가 낮은 부분은 항상 회색입니다.	Only the chosen colour family stays in colour, the rest turns grey. Low-saturation areas like white and grey are always grey.
+주황	Orange
+노랑	Yellow
+하늘	Sky
+보라	Purple
+분홍	Pink
+버전 표기를 1.0.0부터 새로 시작합니다. 설정과 프리셋은 그대로 이어집니다	Version numbers start over at 1.0.0. Your settings and presets carry over
+AE/AF 잠금 버튼: 뷰파인더 왼쪽 버튼으로 초점·노출을 마지막에 누른 곳(처음엔 가운데)에 고정 / 해제 (설정 › 보조에서 끄기)	AE/AF lock button: the button left of the viewfinder locks / unlocks focus and exposure where you last tapped (the centre at first) (turn off in Settings › Assist)
+RealCam 뷰어: 사진이 흐릿하고 깨져 보이던 문제 수정 (작은 미리보기 대신 화면 크기에 맞춘 원본으로 표시)	RealCam viewer: fixed photos looking blurry and broken (now shows the original fitted to the screen instead of a small preview)
+화면 회전 끊김 수정: 폰 방향을 더 빨리 알아채고, 버튼·패널이 머뭇거리거나 자리가 튀지 않고 이전 모습과 새 모습이 겹쳐지며 한 번에 쭉 돌아갑니다. 다 돈 뒤에 화면 전체가 따라 돕니다 (설정 › 디자인 › 창도 함께 회전으로 끌 수 있음)	Smoother screen rotation: notices the phone's orientation sooner, and buttons and panels no longer hesitate or jump — the old and new look overlap and turn in one go. The whole screen follows once they have turned (can be turned off in Settings › Design › Turn the window too)
+자동 종료: 3분 / 5분(기본) / 10분 동안 조작이 없으면 RealCam을 닫습니다. 동영상 녹화·인터벌·타이머·저장 중이나 RealConnect 뷰어 연결 중에는 닫지 않습니다 (설정 › 촬영 보조, 꺼짐 가능)	Auto-off: closes RealCam after 3 / 5 (default) / 10 minutes without input. It stays open while recording video, running an interval or timer, saving, or connected as a RealConnect viewer (Settings › Shooting assist, can be turned off)
+권한을 두 번 거절한 뒤 '권한 허용'을 눌러도 아무 반응이 없던 문제: 이제 앱 설정 화면으로 안내합니다	Tapping 'Allow access' did nothing after the permission was declined twice: it now takes you to the app's settings page
+테마 26종: 카메라 화면의 색·배치·버튼·줌·모드 선택·빠른 설정·셔터음·설정 화면이 테마마다 통째로 바뀝니다 (설정 › 디자인, 목록 / 격자 보기)	26 themes: colours, layout, buttons, zoom, mode picker, quick settings, shutter sound and settings screens all change with the theme (Settings › Design, list / grid view)
+RealCam UI: 스탠다드 · RealCam 심플(라이트) · RealCam PRO	RealCam UI: Standard · RealCam Simple (light) · RealCam PRO
+모바일 UI: 은하수 · 은하수 클래식 · 바나나 · 바나나 클래식 · 모던. 라이트 / 다크 / 휴대폰 설정 따라	Mobile UI: Milky Way · Milky Way Classic · Banana · Banana Classic · Modern. Light / dark / follow phone
+카메라 UI(항상 다크): 미라지 · 버딕트 · 엑스퍼트(레인지파인더, 빨간 점·▶●◀ 노출계·FAV 메뉴) · 엑스퍼트 라이트(하이브리드 미러리스, Q.MENU 띠) · 미디엄 · 스냅 · 옐로 · 패널	Camera UI (always dark): Mirage · Verdict · Expert (rangefinder, red dot, ▶●◀ meter, FAV menu) · Expert Light (hybrid mirrorless, Q.MENU strip) · Medium · Snap · Yellow · Panel
+클래식 UI: 실루엣 · 파인드 · 세라믹 · 프리즘 · 메탈 · 하프 · 인스턴트(요즘 즉석 카메라). 데스크톱 UI: 타일 · 터미널 · 글래스(리퀴드 글래스)	Classic UI: Silhouette · Find · Ceramic · Prism · Metal · Half · Instant (today's instant camera). Desktop UI: Tile · Terminal · Glass (liquid glass)
+테마마다 다른 모드 다이얼: 휠 · 윗면 다이얼(돌려서) · 눈금(눌러서) · 드럼 · 유리 렌즈, 한 칸씩 걸리는 다이얼도 있습니다	A different mode dial per theme: wheel · top dial (turn) · scale (press) · drum · glass lens, some with click stops
+화면 방향: 자동 회전 · 세로 고정 · 가로 고정 · 테마를 따라감(테마마다 세로/가로 지정) (설정 › 디자인)	Screen orientation: auto-rotate · portrait lock · landscape lock · follow theme (each theme picks portrait / landscape) (Settings › Design)
+테마마다 다른 설정 화면 (탭 · 아이콘 레일 · 글자 탭 · LCD 메뉴 · 설명서 …). 설정 맨 위 버튼으로 RealCam 일반 설정 화면으로 볼 수도 있습니다	A different settings screen per theme (tabs · icon rail · text tabs · LCD menu · manual …). The button at the top of Settings shows the plain RealCam settings screen instead
+처음 설치 때 설정 안내: 테마(일반 · 라이트 · 프로) · 촬영 모드 구성 · 셔터 꾹 누르기 · 물리 렌즈 직접 사용. 휴대폰을 가로로 들어도 맞춰 돌아갑니다	Setup guide on first install: theme (basic · light · pro) · shooting modes · shutter long-press · physical lenses. It turns along when you hold the phone sideways
+셔터 조이스틱: 화면 아래쪽으로도 짧게 밀면 끝까지 민 것으로 처리, 가로로 들면 방향도 맞춰집니다. 튀거나 제자리로 돌아오지 않던 문제 수정	Shutter joystick: a short push towards the bottom of the screen counts as a full push, and directions follow when held sideways. Fixed it jumping or not springing back
+숨겨진 카메라 ID 탐색은 기본으로 꺼짐 (설정 › 렌즈 · 제한 해제에서 켤 수 있음)	Hidden camera ID search is off by default (turn on in Settings › Lenses · Unlock)
+테마마다 다른 시작 애니메이션 (처음 설치했을 때는 렌즈 인트로)	A different opening animation per theme (lens intro on first install)
+RealConnect(옛 원격 뷰파인더): 다른 휴대폰·태블릿의 RealCam으로 이 카메라 화면을 보고 셔터·녹화·모드·줌·ISO·셔터 스피드·WB·초점·비율·해상도·필터를 조작 (같은 Wi-Fi·핫스폿 안에서만, 4자리 코드 또는 QR로 연결, 설정 › RealConnect)	RealConnect (formerly remote viewfinder): see this camera's screen on RealCam on another phone or tablet and control shutter, recording, mode, zoom, ISO, shutter speed, WB, focus, aspect ratio, resolution and filters (same Wi-Fi / hotspot only, connect with a 4-digit code or QR, Settings › RealConnect)
+RealConnect DISP 버튼: 라이브 → 라이브 + 정보 → 촬영 정보(화면 없이 미러리스·DSLR 뒷면 LCD처럼 셔터·조리개·EV·ISO·WB·초점만, 눌러서 바로 조절) → 최근 사진 → 설정. 테마마다 모양이 다릅니다	RealConnect DISP button: Live → Live + info → Shot info (no picture, just shutter, aperture, EV, ISO, WB and focus like the rear LCD of a mirrorless or DSLR, tap to adjust) → Recent photos → Settings. Looks different per theme
+RealConnect로만 쓸 때의 설정: 촬영 모드로 전환 · 연결된 기기(속도·연결 시간·다시 연결) · 화질(비트레이트)·프레임 · 촬영한 사진 이 기기에 저장(미리보기/원본) · 촬영 후 미리보기 · 데이터 절약 · 자동 다시 연결 · 화면 켜두기 · 테마. '앱을 열면 RealConnect로 시작'을 켜면 바로 뷰어로 열립니다	Settings when used only for RealConnect: switch to shooting mode · connected device (speed, connected time, reconnect) · quality (bitrate) and frame rate · save shots on this device (preview / original) · review after shooting · data saver · auto reconnect · keep screen on · theme. Turn on 'Start in RealConnect' to open straight into the viewer
+사진 꾸미기: 일반 · 워터마크(일반 정보 / 커스텀 문구, 한 줄·모서리 배지·날짜 스탬프·서명·반복 5종) · 스트랩(사진 아래 촬영 정보 띠, 화이트·블랙·필름 데이터·미니멀·사진 색 5종) · 프레임(액자처럼, 갤러리 매트·블랙·블러 배경·나무 액자·인스턴트 인화 5종). 설정 › 사진 또는 빠른 설정의 '꾸미기'	Photo marks: none · watermark (basic info / custom text; one line, corner badge, date stamp, signature, tiled) · strap (a strip of shot info under the photo; white, black, film data, minimal, photo colour) · frame (like a picture frame; gallery mat, black, blurred backdrop, wood frame, instant print). Settings › Photo or 'Marks' in quick settings
+셔터 길게 누르기 선택: 없음(기본) · 동영상(QuickTake) · 연속 촬영 · 조이스틱(위아래 줌, 좌우 노출) · 반셔터. 셔터를 좌·우·위로 밀 때 동작도 각각 지정, 기본은 꺼져 있어 셔터가 움직이지 않습니다 (설정 › 촬영 보조)	Shutter long-press: none (default) · video (QuickTake) · burst · joystick (up/down zoom, left/right exposure) · half-press. Sliding the shutter left / right / up can be set separately; off by default so the shutter doesn't move (Settings › Shooting assist)
+렌즈 선택을 쉽게: 줌 버튼 끝의 렌즈 버튼으로 초점거리(mm)·렌즈를 한 화면에서 고릅니다	Easier lens choice: the lens button at the end of the zoom buttons picks focal length (mm) and lens on one screen
+전문 모드의 프로 동영상에서 P · Av · Tv · M 노출 모드 선택 (Av는 조리개를 바꿀 수 있는 렌즈에서)	P · Av · Tv · M exposure modes in Pro video of the expert set (Av on lenses with an adjustable aperture)
+초기화: 촬영 설정 · 프리셋 · 모든 설정 (설정 › 정보 · 초기화)	Reset: shooting settings · presets · all settings (Settings › About · Reset)
+전문 모드 6가지: 스마트 촬영 · 일반 촬영 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M). 미러리스 · DSLR처럼 모드 다이얼로 바꿉니다	6 expert modes: Smart · Basic · Program (P) · Aperture priority (Av) · Shutter priority (Tv) · Pro (M). Switch with a mode dial like a mirrorless or DSLR
+일반 모드(야간·사진·동영상·프로·프로 동영상)와 전문 모드는 설정 맨 위 '촬영 모드 구성'에서 선택	Choose the basic set (Night · Photo · Video · Pro · Pro video) or the expert set under 'Shooting modes' at the top of Settings
+가상 조리개(f/1.4~f/16): 조리개가 고정인 폰에서도 피사체를 분리해 배경 흐림을 조절. 전문 모드의 Av · M에서만 (기기 안에서 처리, Google Play 서비스 필요)	Virtual aperture (f/1.4–f/16): separates the subject to control background blur even on phones with a fixed aperture. Expert Av · M only (processed on the device, needs Google Play services)
+녹화 프리셋: 유튜브 · 릴스/숏츠/틱톡 기본 제공, 직접 저장하고 코드로 공유	Recording presets: YouTube · Reels/Shorts/TikTok built in; save your own and share them as codes
+볼륨 키 단축키: 줌 · 촬영 · 모드 변경 · 노출 보정 · 전/후면 · 플래시를 위·아래 키에 따로 지정	Volume key shortcuts: zoom · shoot · change mode · exposure comp. · front/back · flash, separately for the up and down keys
+프로 · 전문 모드에서 플래시 밝기 조절 (Android 15 이상에서 기기가 지원하는 경우)	Flash strength control in Pro and expert modes (Android 15+, where the device supports it)
+P·Av·Tv와 프로 모드의 ISO/셔터 AUTO가 장면 밝기를 계속 따라갑니다	ISO / shutter AUTO in P · Av · Tv and Pro mode keeps following the scene brightness
+동영상: 해상도 · 비율 · 프레임을 따로 고릅니다	Video: resolution · aspect ratio · frame rate are chosen separately
+렌즈·비율 전환 때 화면이 튀지 않게, 화면 회전 애니메이션도 더 자연스럽게	No jumps when switching lenses or aspect ratio, and smoother rotation animation
+찍힌 그대로	As it was shot
+RealCam에 오신 걸 환영해요	Welcome to RealCam
+처음 몇 가지만 골라 주세요. 모두 나중에 설정에서 바꿀 수 있어요	Pick just a few things first. You can change all of them later in Settings
+화면을 탭하면 초점·밝기, 길게 누르면 AE/AF 잠금	Tap the screen for focus & brightness, long-press for AE/AF lock
+두 번 탭하면 전면 ↔ 후면, 두 손가락으로 벌리면 확대	Double-tap for front ↔ back, pinch out to zoom
+볼륨 버튼도 셔터로 쓸 수 있어요	The volume buttons work as a shutter too
+테마	Theme
+촬영 화면의 구성과 설정 화면이 테마마다 달라요. 설정 › 디자인에서 카메라 · 클래식 · 데스크톱 계열까지 {0}가지 중에서 언제든 바꿀 수 있어요.	Each theme has its own camera layout and settings screen. Switch any time in Settings › Design among {0} themes, including camera, classic and desktop styles.
+일반 · 스탠다드	Basic · Standard
+RealCam 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에	RealCam's default layout · summary pill top bar · every feature on screen
+라이트 · RealCam 심플	Light · RealCam Simple
+야간 · 사진 · 동영상만 · 큰 셔터 · 가장 단순하고 가벼운 화면	Night · Photo · Video only · big shutter · the simplest, lightest screen
+프로 · RealCam PRO	Pro · RealCam PRO
+노출 HUD · 미니 히스토그램 · 눈금 줌 · 항상 다크	Exposure HUD · mini histogram · scale zoom · always dark
+촬영 모드 구성	Shooting modes
+나중에 설정 맨 위 '촬영 모드 구성'에서 바꿀 수 있어요.	You can change this later under 'Shooting modes' at the top of Settings.
+일반 모드	Basic modes
+야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밀어서 바꿉니다.	Night · Photo · Video · Pro · Pro video. Tap the mode bar above the shutter or swipe it sideways, like a phone's own camera.
+전문 모드	Expert modes
+스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다.	Smart · Basic · Program (P) · Aperture priority (Av) · Shutter priority (Tv) · Pro (M) + Night · Video. Turn a mode dial to switch, like a mirrorless or DSLR camera.
+셔터 꾹 누르기	Shutter long-press
+셔터를 길게 눌렀을 때 할 일이에요. 설정 › 촬영 보조에서 바꿀 수 있어요.	What a long press on the shutter does. You can change it in Settings › Shooting assist.
+끔 (기본)	Off (default)
+물리 렌즈 직접 사용	Use physical lenses directly
+논리 카메라 안의 초광각 · 망원 센서를 따로 열어 렌즈 목록에서 직접 고를 수 있어요. 설정 › 렌즈 · 제한 해제에서 바꿀 수 있어요.	Open the ultra-wide and tele sensors inside the logical camera separately and pick them from the lens list. You can change this in Settings › Lenses · Unlock.
+켬	On
+렌즈 목록에 센서가 하나씩 따로 나옵니다. 렌즈마다 수동 설정 범위가 넓어질 수 있지만, 렌즈를 바꿀 때 잠깐 끊깁니다.	Each sensor shows up separately in the lens list. Manual ranges may be wider per lens, but switching lenses pauses briefly.
+휴대폰이 알려 주는 카메라만 씁니다. 줌 버튼으로 렌즈가 매끄럽게 바뀝니다.	Uses only the cameras the phone reports. The zoom buttons switch lenses smoothly.
+빠른 설정 · 필터	Quick settings · filters
+빠른 설정(테마에 따라 요약 알약 · Fn · Q · FAV · 설명서 · MENU 버튼)에서 비율·형식·타이머, 동영상은 녹화 프리셋·해상도·비율·프레임	Quick settings (summary pill · Fn · Q · FAV · manual · MENU button, depending on the theme) hold aspect ratio, format and timer; for video, recording presets, resolution, aspect ratio and frame rate
+볼륨 키는 기본으로 줌입니다. 촬영·모드 변경 등으로 바꾸려면 설정 › 촬영 보조	The volume keys zoom by default. To shoot or change modes instead, see Settings › Shooting assist
+필터 · 필름 룩은 직접 만들어 저장하고 코드로 공유할 수 있어요	Make your own filters and film looks, save them and share them as codes
+톱니바퀴(또는 MENU)는 전체 설정: 테마, 저장 위치, 트윅, 렌즈 제한 해제, RealConnect	The gear (or MENU) opens all settings: theme, save location, tweaks, lens unlock, RealConnect
+시작 애니메이션 · RealConnect	Opening animation · RealConnect
+앱을 켤 때 테마마다 다른 시작 애니메이션이 나와요. 다른 폰·태블릿을 모니터와 리모컨으로 쓰려면 설정 › RealConnect.	Each theme plays its own opening animation when the app starts. To use another phone or tablet as a monitor and remote, see Settings › RealConnect.
+시작 애니메이션	Opening animation
+건너뛰기	Skip
+시작하기	Get started
+다음	Next
+업데이트됨	Updated
+사용법 보기	How to use
+확인	OK
+ (프로 모드)	 (Pro mode)
+셔터 A	Shutter A
+조이스틱 기능 없음 (설정 › 촬영 보조)	No joystick function (Settings › Shooting assist)
+디자인: {0} ›	Design: {0} ›
+사진 꾸미기 미리보기	Photo marks preview
+프로그램 촬영 모드(P)에서는 셔터 스피드를 카메라가 정합니다. 직접 바꾸려면 셔터 스피드 수동(Tv) 또는 프로(M) 모드로 바꾸세요.	In Program mode (P) the camera sets the shutter speed. To set it yourself, switch to Shutter priority (Tv) or Pro (M).
+프로그램 촬영 모드(P)에서는 조리개를 카메라가 정합니다. 직접 바꾸려면 조리개 수동(Av) 또는 프로(M) 모드로 바꾸세요.	In Program mode (P) the camera sets the aperture. To set it yourself, switch to Aperture priority (Av) or Pro (M).
+조리개 수동 모드(Av)에서는 셔터 스피드가 자동입니다. 조리개·ISO·EV를 바꾸면 밝기에 맞춰 따라옵니다.	In Aperture priority (Av) the shutter speed is automatic. It follows the brightness when you change aperture, ISO or EV.
+셔터 스피드 수동 모드(Tv)에서는 조리개가 자동입니다 (조리개가 고정인 렌즈는 고정값).	In Shutter priority (Tv) the aperture is automatic (fixed on lenses with a fixed aperture).
+이 렌즈는 조리개가 고정(f/{0})입니다. 밝기는 ISO·셔터로 조절하세요.	This lens has a fixed aperture (f/{0}). Adjust brightness with ISO and shutter.
+ISO와 셔터가 모두 수동이면 EV 보정이 적용되지 않습니다 (한쪽을 AUTO로 두면 적용)	EV compensation doesn't apply when both ISO and shutter are manual (set one to AUTO for it to apply)
+AE 잠금	AE lock
+AWB 잠금	AWB lock
+이 렌즈는 정밀 켈빈 제어를 노출하지 않아 가장 가까운 프리셋을 사용합니다	This lens doesn't expose fine Kelvin control, so the nearest preset is used
+피킹	Peaking
+초점 거리	Focus distance
+가상 조리개	Virtual aperture
+이 렌즈는 해당 수동 제어를 서드파티 앱에 제공하지 않습니다	This lens doesn't offer that manual control to third-party apps
+이 기기에서는 가상 조리개를 쓸 수 없습니다 (Google Play 서비스의 피사체 분리 모델 필요).	Virtual aperture isn't available on this device (needs the subject segmentation model from Google Play services).
+피사체 분리 모델을 받는 중… (한 번만, Google Play 서비스)	Downloading the subject segmentation model… (once, Google Play services)
+가상 조리개 준비 중…	Preparing virtual aperture…
+피사체를 찾는 중 – 사람·동물·물건이 화면에 있어야 배경이 흐려집니다.	Looking for a subject – the background blurs only when a person, animal or object is in view.
+가상 조리개: 피사체를 분리해 배경만 F값만큼 흐립니다 (밝기는 그대로). 숫자가 작을수록 많이 흐립니다. JPEG 사진에 적용되며 RAW·동영상에는 적용되지 않습니다.	Virtual aperture: separates the subject and blurs only the background by the f-number (brightness stays). Smaller numbers blur more. Applies to JPEG photos, not RAW or video.
+플래시 밝기: 이 기기는 조절을 지원하지 않습니다 (Android 15 이상 + 제조사 지원 필요).	Flash strength: this device doesn't support adjusting it (needs Android 15+ and maker support).
+동영상에서는 플래시를 '상시'로 켜면 이 밝기로 비춥니다.	In video, setting the flash to 'Always' lights at this strength.
+플래시를 '켜기'나 '상시'로 두면 적용됩니다. 밝기를 정하면 프리플래시 측광 없이 그 세기로 터집니다.	Applies when the flash is 'On' or 'Always'. With a set strength it fires at that level without pre-flash metering.
+플래시가 정한 세기로 터집니다 (최대 {0}단계 중).	The flash fires at the set strength (out of {0} levels).
+라이브	Live
+라이브 + 정보	Live + info
+촬영 정보	Shot info
+보기	View
+화면	Screen
+정보	Info
+디스플레이	Display
+노출 모드	Exposure mode
+셔터 스피드	Shutter speed
+화이트밸런스	White balance
+프로 동영상(전문 모드)에서 고릅니다	Chosen in Pro video (expert modes)
+프로 계열 모드에서 바꿀 수 있습니다	Can be changed in the Pro-type modes
+이 모드에서는 카메라가 정합니다	The camera sets this in this mode
+조리개 고정 렌즈 또는 자동 모드	Fixed-aperture lens or auto mode
+이 렌즈에서는 바꿀 수 없습니다	Can't be changed on this lens
+촬영 정보 — RealConnect	Shot info — RealConnect
+모드	Mode
+배터리 {0}%	Battery {0}%
+재생	Playback
+필름 보관함	Film archive
+새로 고침	Refresh
+카메라 폰의 RealCam 폴더(DCIM/RealCam)에 사진이 없습니다	No photos in the camera phone's RealCam folder (DCIM/RealCam)
+다른 휴대폰의 RealCam 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.	See and control RealCam on another phone from this device. On the camera phone turn on Settings › RealConnect › Allow RealConnect, and put both devices on the same Wi-Fi (or the camera phone's hotspot).
+연결 중…	Connecting…
+최근 연결	Recent connections
+다시 연결	Reconnect
+같은 네트워크의 카메라	Cameras on this network
+찾는 중… 카메라 폰에서 RealCam을 켜 두세요.	Searching… keep RealCam open on the camera phone.
+QR 코드로 연결	Connect with a QR code
+카메라 폰의 설정 › RealConnect에 나오는 QR 코드를 이 기기의 RealCam 카메라로 비추고, 화면에 뜨는 '연결'을 누르세요.	Point this device's RealCam camera at the QR code in the camera phone's Settings › RealConnect, then tap 'Connect' on screen.
+카메라로 QR 비추기	Scan QR with the camera
+주소로 직접 연결	Connect by address
+주소 (예: 192.168.0.10)	Address (e.g. 192.168.0.10)
+로컬 네트워크 안에서만 연결됩니다. 영상은 암호화하지 않으므로 공용 Wi-Fi에서는 쓰지 마세요.	Connects only within the local network. Video isn't encrypted, so don't use it on public Wi-Fi.
+연결 코드 4자리	4-digit connection code
+카메라 상태를 받는 중…	Getting the camera status…
+이 기기에 저장됨 · {0}	Saved on this device · {0}
+탭하면 닫힙니다	Tap to close
+잠시 후 닫힙니다 · 탭하면 바로 닫기	Closes shortly · tap to close now
+RealConnect 설정	RealConnect settings
+뒤로	Back
+촬영 모드	Shooting mode
+촬영 모드로 전환	Switch to shooting mode
+이 기기의 카메라로 RealCam을 씁니다 (처음이면 카메라 권한을 묻습니다)	Use RealCam with this device's camera (asks for camera access the first time)
+앱을 열면 RealConnect로 시작	Start in RealConnect when the app opens
+이 기기를 다른 폰의 모니터 · 리모컨으로만 쓸 때	When this device is only a monitor and remote for another phone
+연결된 기기	Connected device
+연결 {0}분째	Connected for {0} min
+수신 	Received
+ · 영상 {0}fps	 · video {0}fps
+연결 끊기	Disconnect
+다시 연결하는 중…	Reconnecting…
+연결된 카메라가 없습니다	No camera connected
+최근: {0} · {1}	Recent: {0} · {1}
+기록 지우기	Clear history
+화질 (비트레이트)	Quality (bitrate)
+ · 느린 Wi-Fi에서는 절약을 고르세요	 · pick Saver on slow Wi-Fi
+영상 프레임	Video frame rate
+촬영 시 이 기기에도 저장	Also save shots on this device
+ · 이번 연결에서 {0}장 저장	 · {0} saved this session
+촬영 후 미리보기	Review after shooting
+탭할 때까지	Until tapped
+{0}초	{0}s
+영상 없는 화면에서 전송 멈춤	Pause streaming on screens without video
+DISP 촬영 정보 · 최근 사진에서는 프리뷰를 받지 않아 배터리와 데이터를 아낍니다	DISP shot info · recent photos skip the preview stream to save battery and data
+연결이 끊기면 다시 연결	Reconnect when disconnected
+Wi-Fi가 잠깐 끊겨도 2초 뒤 최대 5번 다시 연결합니다	If Wi-Fi drops briefly, reconnects after 2 s, up to 5 times
+화면 켜짐 유지	Keep screen on
+RealConnect를 쓰는 동안 이 기기의 화면이 꺼지지 않게 합니다	Keeps this device's screen on while using RealConnect
+DISP 버튼 · 촬영 정보 · 최근 사진이 테마에 맞춰 바뀝니다 (이 기기의 RealCam 테마도 함께 바뀝니다)	The DISP button, shot info and recent photos follow the theme (this device's RealCam theme changes too)
+프리뷰를 받는 중…	Getting the preview…
+프리뷰가 멈췄습니다 · 카메라 폰 화면이 켜져 있는지 확인하세요	The preview stopped · check that the camera phone's screen is on
+ 일시정지	 paused
+WB · 초점	WB · Focus
+촬영 설정	Shooting settings
+플래시\n{0}	Flash\n{0}
+초점·노출 잠금 해제	Unlock focus & exposure
+화면을 탭하면 초점, 길게 누르면 초점·노출 잠금	Tap the screen to focus, long-press to lock focus & exposure
+녹화 중에는 렌즈를 바꾸지 않고 디지털 줌만 씁니다	While recording the lens doesn't change; digital zoom only
+노출 보정 %+.1f EV	Exposure comp. %+.1f EV
+ISO · 셔터 스피드 · WB · 수동 초점은 프로 계열 모드(프로 · P · Av · Tv · M · 프로 동영상)에서 바꿀 수 있습니다.	ISO, shutter speed, WB and manual focus can be changed in the Pro-type modes (Pro · P · Av · Tv · M · Pro video).
+이 렌즈는 수동 노출을 지원하지 않습니다	This lens doesn't support manual exposure
+셔터 스피드 	Shutter speed
+이 모드에서는 셔터 스피드를 카메라가 정합니다 (Tv · M 모드에서 직접 선택)	The camera sets the shutter speed in this mode (choose it yourself in Tv · M)
+WB · 초점 방식은 프로 계열 모드에서 바꿀 수 있습니다. 지금은 화면을 탭해 초점을 맞추세요.	WB and focus mode can be changed in the Pro-type modes. For now, tap the screen to focus.
+ · 지금 {0}K	 · now {0}K
+색온도 {0}K	Colour temp. {0}K
+이 렌즈는 수동 초점을 지원하지 않습니다	This lens doesn't support manual focus
+초점 거리 	Focus distance
+해상도	Resolution
+녹화 중에는 바꿀 수 없습니다	Can't be changed while recording
+비율	Aspect ratio
+형식	Format
+타이머	Timer
+사용 설명서	User's manual
+제{0}장  {1}	Chapter {0}  {1}
+설정  ›  {0}	Settings  ›  {0}
+  {0} 스타일 설정으로 보기	  View as {0}-style settings
+  RealCam 일반 설정으로 보기…	  View as plain RealCam settings…
+차례	Contents
+SET UP  ·  설정	SET UP
+작은 사용 설명서	Pocket manual
+저장 위치 · 클라우드	Save location · cloud
+트윅 · 합성	Tweaks · merging
+트윅	Tweaks
+촬영 보조	Shooting assist
+보조	Assist
+렌즈 · 제한 해제	Lenses · unlock
+렌즈	Lenses
+커넥트	Connect
+정보 · 초기화	About · reset
+디자인	Design
+초고해상도	Ultra-high-res
+합성 {0}장	Merge {0}
+합성 끔	Merge off
+격자	Grid
+수평·수직계	Levels
+수평계	Level
+히스토그램	Histogram
+제브라	Zebra
+무음	Silent
+모두 끔	All off
+{0}개 렌즈 · 	{0} lenses ·
+숨김 ID	Hidden IDs
+물리 렌즈	Physical lenses
+강제 모드	Forced mode
+꺼짐 · 다른 기기를 뷰파인더로 쓰기	Off · remote viewfinder
+연결됨 · {0}	Connected · {0}
+연결 대기 중 · 코드 {0}	Waiting for connection · code {0}
+다크	Dark
+ · 시작 애니메이션	 · intro
+휴대폰 (DCIM/RealCam)	Phone (DCIM/RealCam)
+스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상 · 프로 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다 (돌리면 설명 카드 → 그대로 두거나 화면 탭).	Smart · Basic · Program (P) · Aperture priority (Av) · Shutter priority (Tv) · Pro (M) + Night · Video · Pro video. Turn a mode dial to switch, like a mirrorless or DSLR camera (turning shows an info card → leave it or tap the screen).
+야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밉니다.	Night · Photo · Video · Pro · Pro video. Tap the mode bar above the shutter or swipe it sideways, like a phone's own camera.
+ (녹화 중에는 바꿀 수 없습니다)	 (can't be changed while recording)
+기본 촬영은 장면 인식·AI 보정 없이 정렬 + 평균 같은 수학적 처리만 씁니다. 스마트 촬영·AI 최대·가상 조리개(피사체 분리)를 고를 때만 제조사 AI나 기기 안 학습 모델을 씁니다.	Default shooting uses only maths like alignment + averaging, with no scene detection or AI retouching. The maker's AI or on-device trained models are used only when you pick Smart, AI max or virtual aperture (subject segmentation).
+화면비	Aspect ratio
+초고해상도는 4:3으로만 저장됩니다	Ultra-high-res is saved in 4:3 only
+센서가 이 비율을 직접 지원하지 않아 4:3 중앙을 잘라 저장합니다 (RAW는 4:3 원본)	The sensor doesn't support this ratio directly, so it's cropped from the 4:3 centre (RAW stays the 4:3 original)
+초고해상도 (센서 전체 화소)	Ultra-high-res (full sensor pixels)
+{0}×{1} · {2}MP · 줌·RAW·필터 제한	{0}×{1} · {2}MP · zoom/RAW/filters limited
+이 렌즈는 전체 화소 모드를 앱에 노출하지 않음	This lens doesn't expose full-pixel mode to apps
+JPEG 품질	JPEG quality
+처리	Processing
+이 렌즈: 삼성 카메라 확장 '{0}'로 촬영 (여러 장 합성 + AI 노이즈 제거·디테일). 야간 모드는 '야간' 확장	This lens: shoots with Samsung camera extension '{0}' (multi-frame merge + AI noise reduction and detail). Night mode: 'Night' extension
+을 씁니다.	 in use.
+이 없어 RealCam 야간 합성을 씁니다.	 not available, so RealCam's night merge is used.
+ 셔터 후 처리에 1–3초 걸립니다.	 Processing takes 1–3 s after the shutter.
+이 렌즈는 제조사 AI 처리를 앱에 열어 주지 않습니다 → ISP 노이즈 제거·샤프닝·렌즈 보정을 최고 단계로, 합성 사진은 프레임마다 ISP 노이즈 제거 후 합성합니다.	This lens doesn't open the maker's AI processing to apps → ISP noise reduction, sharpening and lens correction at the highest level; merged photos are denoised by the ISP per frame before merging.
+RAW가 켜져 있으면 제조사 AI 처리를 쓸 수 없습니다(JPEG만 지원) → ISP 최고 단계로 처리합니다.	The maker's AI processing can't be used while RAW is on (JPEG only) → processed at the ISP's highest level.
+초고해상도에서는 제조사 AI 처리를 쓸 수 없습니다 → ISP 최고 단계로 처리합니다.	The maker's AI processing isn't available in ultra-high-res → processed at the ISP's highest level.
+제조사 AI 처리를 열지 못했습니다 → ISP 최고 단계로 처리합니다.	Couldn't open the maker's AI processing → processed at the ISP's highest level.
+편의 기능	Conveniences
+위치 권한이 없어 위치 정보를 저장할 수 없습니다	No location permission, so location can't be saved
+위치 정보 저장	Save location
+사진·동영상에 촬영 위치(GPS)를 기록합니다 · 위치 확인됨	Records where photos and videos were taken (GPS) · location found
+사진·동영상에 촬영 위치(GPS)를 기록합니다 · 위치 찾는 중	Records where photos and videos were taken (GPS) · finding location
+사진을 공유하면 위치도 함께 전달될 수 있습니다	Sharing a photo may share its location too
+QR 코드 인식	QR code scanning
+사진 모드에서 QR 코드를 비추면 링크·텍스트를 띄웁니다	Shows links and text when you point Photo mode at a QR code
+전면 사진 좌우 반전	Mirror front photos
+미리보기에서 보이던 그대로(거울처럼) 저장합니다	Saves exactly as seen in the preview (like a mirror)
+전면 화면 플래시	Front screen flash
+전면 카메라에서 플래시를 켜면 화면을 하얗게 밝혀 얼굴을 비춥니다	With the flash on, the front camera lights your face by turning the screen white
+사진 모드에서 셔터를 길게 누르면 바로 동영상이 촬영되고(QuickTake), 누른 채 오른쪽 자물쇠로 밀면 손을 떼도 계속 촬영됩니다. 화면을 탭하면 밝기·그림자 슬라이더가 나타납니다.	In Photo mode, a long press on the shutter records video right away (QuickTake); slide to the lock on the right while holding to keep recording after you let go. Tap the screen for brightness and shadow sliders.
+사진 꾸미기	Photo marks
+종류	Type
+사진을 그대로 저장합니다	Saves the photo as is
+사진 위에 글자를 얹습니다	Puts text on top of the photo
+사진 아래에 촬영 정보 띠를 붙입니다	Adds a strip of shot info under the photo
+사진을 액자처럼 여백 안에 넣고 아래에 정보를 적습니다	Places the photo in a margin like a picture frame, with info underneath
+워터마크 내용	Watermark content
+기기 이름 · 촬영 정보 · 날짜	Device name · shot info · date
+직접 쓴 문구	Your own text
+워터마크 문구	Watermark text
+예: © 홍길동 2026	e.g. © Jane Doe 2026
+인화지 문구	Print caption
+비우면 촬영 날짜	Empty = date taken
+기기 이름	Device name
+비우면 {0}	Empty = {0}
+RealCam 글자	RealCam wordmark
+띠·액자에 작은 RealCam 글자를 넣습니다	Adds a small RealCam wordmark to the strap or frame
+날짜·시간	Date & time
+촬영 날짜와 시각을 함께 적습니다	Also writes the date and time taken
+JPEG 사진에만 적용됩니다 (RAW·동영상은 그대로). 꾸민 사진은 똑바로 세운 방향으로 저장되고, 2600만 화소보다 큰 사진(초고해상도 등)은 가로·세로를 1/2 또는 1/4로 줄여 꾸밉니다.	Applies to JPEG photos only (RAW and video unchanged). Marked photos are saved upright, and photos over 26 MP (ultra-high-res etc.) are scaled to 1/2 or 1/4 per side before marking.
+화질	Quality
+이 해상도에 없는 비율은 흐리게 표시됩니다	Ratios this resolution lacks are greyed out
+코덱	Codec
+비트레이트 (프로 동영상 전용)	Bitrate (Pro video only)
+일반 동영상 모드는 항상 '높음'으로 기록합니다	Normal video mode always records at 'High'
+키프레임 간격	Keyframe interval
+짧을수록 편집·탐색이 정확하고, 길수록 같은 비트레이트에서 화질이 좋아지고 파일이 작아집니다 (기본 카메라는 고정)	Shorter is more precise to edit and scrub; longer gives better quality and smaller files at the same bitrate (fixed in the stock camera)
+0.5초	0.5 s
+1초	1 s
+2초	2 s
+5초	5 s
+색 · 다이내믹 레인지	Colour · dynamic range
+BT.2020 · HEVC Main10 · 센서 원본 경로	BT.2020 · HEVC Main10 · raw sensor path
+이 렌즈는 10-bit 출력을 앱에 제공하지 않음	This lens doesn't offer 10-bit output to apps
+톤 프로파일	Tone profile
+이 렌즈는 톤커브 제어를 노출하지 않음	This lens doesn't expose tone curve control
+영상에 필터 적용	Apply filter to video
+끄면 카메라 → 인코더 직결 ‘클린’ 경로 (필터는 미리보기만)	Off = 'clean' path straight from camera to encoder (filter on preview only)
+안정화 · 오디오	Stabilization · audio
+손떨림 보정	Stabilization
+오디오	Audio
+48kHz 스테레오 · AAC 320kbps	48kHz stereo · AAC 320kbps
+연결된 외부 마이크 없음 · USB-C 마이크, 유선 이어폰 마이크, 블루투스 헤드셋을 연결하면 자동으로 감지합니다	No external mic connected · USB-C mics, wired earphone mics and Bluetooth headsets are detected automatically
+녹음에 사용: 	Recording with:
+ · 블루투스는 통화 음질(16kHz 모노)입니다	 · Bluetooth is call quality (16kHz mono)
+감지됨: 	Detected:
+ · 지금은 내장 마이크로 녹음합니다	 · recording with the built-in mic for now
+녹화에 ISP 노이즈 제거·샤프닝·렌즈 보정을 최고 단계로 적용합니다 (동영상에는 제조사 AI 확장이 없습니다)	Applies ISP noise reduction, sharpening and lens correction at the highest level to recordings (there is no maker AI extension for video)
+녹화 프리셋	Recording presets
+  기본	  default
+  · 사용 중	  · in use
+녹화 프리셋 공유	Share recording preset
+프리셋이 없습니다. 아래에서 현재 설정을 저장하거나 기본 프리셋을 복원하세요.	No presets. Save the current settings below or restore the default presets.
+현재 설정을 프리셋으로 저장	Save current settings as a preset
+동영상이나 프로 동영상 모드에서 저장할 수 있습니다.	Can be saved in Video or Pro video mode.
+붙여넣어 가져오기	Paste to import
+기본 프리셋 복원	Restore default presets
+세로·가로 모두 지원 · 수평이면 초록색	Portrait and landscape · green when level
+수직계	Plumb
+앞뒤 기울기 점(똑바로 세우면 초록) · 바닥을 내려찍을 때는 십자 두 개가 겹치면 노란색	Tilt dot (green when upright) · when shooting straight down, yellow when the two crosses meet
+RGB + 휘도 · 클리핑 경고	RGB + luminance · clipping warning
+AE/AF 잠금 버튼	AE/AF lock button
+화면 왼쪽 버튼으로 마지막에 탭한 곳(처음엔 가운데)에 초점·노출을 고정합니다. 화면을 길게 눌러도 잠깁니다	The button on the left of the screen locks focus and exposure where you last tapped (the centre at first). A long press on the screen locks too
+자동 종료	Auto-off
+아무 조작이 없으면 RealCam을 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다	Closes RealCam when nothing happens, to save battery. It stays open while recording video, running an interval or timer, saving, or with a RealConnect viewer connected
+꺼짐	Off
+{0}분	{0} min
+ (기본)	 (default)
+노출 · 초점	Exposure · focus
+포커스 피킹	Focus peaking
+초점이 맞은 윤곽을 빨간색으로 표시	Outlines in focus shown in red
+기준 밝기를 넘는 영역에 줄무늬	Stripes over areas brighter than the threshold
+제브라 기준	Zebra threshold
+조작 · 소리	Controls · sound
+볼륨 키 단축키	Volume key shortcuts
+위·아래 키에 각각 동작을 정합니다. 줌과 EV는 누르고 있으면 계속 바뀝니다. 카메라 키는 항상 촬영입니다.	Set an action for each of the up and down keys. Zoom and EV keep changing while held. The camera key always shoots.
+ (직접 설정)	 (custom)
+볼륨 위 (+)	Volume up (+)
+볼륨 아래 (−)	Volume down (−)
+. 사진 모드들에서 동작합니다 (동영상 · 야간 제외).	. Works in the photo modes (not Video · Night).
+조이스틱 위·아래	Joystick up/down
+위로 밀면 값이 커지고(확대 · 밝게 · 가까이 · 높은 K), 아래로 밀면 작아집니다. ISO · 셔터 속도 · 초점 · 색온도는 프로 모드들에서만 움직입니다.	Push up to increase (zoom in · brighter · closer · higher K), down to decrease. ISO, shutter speed, focus and colour temperature move only in the Pro modes.
+조이스틱 좌·우	Joystick left/right
+오른쪽으로 밀면 늘고, 왼쪽으로 밀면 줄어듭니다.	Push right to increase, left to decrease.
+셔터 왼쪽으로 밀기	Slide shutter left
+갤러리 쪽. 기본은 없음(셔터가 움직이지 않는 보통 버튼). 연속 촬영 · 줌은 손을 뗄 때까지 이어집니다.	Towards the gallery. Default is none (the shutter stays put like a normal button). Burst and zoom continue until you let go.
+셔터 오른쪽으로 밀기	Slide shutter right
+전·후면 전환 버튼 쪽. 동영상 고정 녹화는 셔터를 다시 누르면 멈춥니다.	Towards the front/back button. Locked video recording stops when you press the shutter again.
+셔터 위로 밀기	Slide shutter up
+화면 쪽. 밀어서 줌은 위로 갈수록 확대, 내리면 축소.	Towards the screen. Slide to zoom: further up zooms in, down zooms out.
+셔터음 · 녹화음	Shutter · recording sounds
+이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RealCam이 소리를 재생하지 않습니다.	This device's region recommends a shutter sound (local rules). Off = RealCam plays no sound.
+끄면 촬영·녹화 시작/종료 소리를 내지 않습니다	Off = no sound when shooting or starting/stopping recording
+테마별 셔터음	Theme shutter sounds
+지금 스킨: {0} · {1}. 끄면 휴대폰 기본 셔터음.	Current skin: {0} · {1}. Off = the phone's default shutter sound.
+ 무음·진동일 때는 국내 규격에 따라 기본 셔터음으로 바뀝니다.	 In silent or vibrate it switches to the default shutter sound, per local rules.
+들어보기	Listen
+멀티프레임 합성 (HDR+ 방식)	Multi-frame merge (HDR+ style)
+멀티프레임 합성	Multi-frame merge
+셔터 한 번에 여러 장을 찍어 정렬·평균 → 노이즈 감소 + HDR. AI 없음	Takes several frames per shutter press, aligns and averages them → less noise + HDR. No AI
+JPEG · 기본 화소에서만 동작 (현재 RAW 또는 초고해상도 선택됨)	Works only with JPEG at the default resolution (RAW or ultra-high-res is selected now)
+ · 브라케팅을 켜면 쉬어 갑니다	 · pauses while bracketing is on
+프레임 수	Frame count
+많을수록 깨끗하지만 저장이 느려지고 메모리를 더 씁니다	More is cleaner but saves slower and uses more memory
+{0}장	×{0}
+HDR 언더 노출	HDR underexposure
+어둡게 찍어 하이라이트를 지키고 합성 후 섀도를 되살립니다 (자동 노출일 때)	Shoots darker to keep the highlights, then lifts the shadows after merging (with auto exposure)
+고스트 제거	Ghost removal
+움직이는 피사체가 겹쳐 보이지 않도록 다른 프레임을 버리는 기준	How strictly frames are dropped so moving subjects don't show doubled
+합성 전 ISP 노이즈 제거	ISP noise reduction before merge
+보통 끔 – 합성 자체가 노이즈를 줄이고 디테일은 보존	Usually off – merging already reduces noise while keeping detail
+촬영 방식	Capture method
+브라케팅	Bracketing
+셔터 한 번에 노출을 바꿔 가며 따로 저장 · Lightroom 등에서 HDR 병합용 (RAW를 켜면 DNG도 함께)	Saves shots at different exposures from one press · for HDR merging in Lightroom etc. (with RAW on, DNG too)
+가까운 곳 → 무한대로 초점을 옮겨 가며 따로 저장 · 접사 포커스 스태킹용 (삼각대 권장)	Saves shots focused from near to infinity · for macro focus stacking (tripod recommended)
+노출 또는 초점을 바꿔 여러 장을 한 번에 · 켜 두면 멀티프레임 합성·AI 최대 대신 동작합니다	Several shots at once with changing exposure or focus · when on, it replaces multi-frame merge and AI max
+인터벌 촬영	Interval shooting
+셔터를 누르면 {0}초마다 자동 촬영 · 셔터를 다시 누르면 멈춤 (타임랩스용)	After the shutter, shoots every {0}s automatically · press the shutter again to stop (for timelapse)
+정해진 간격으로 자동 촬영 (사진 · 프로 · 야간 모드)	Shoots automatically at a set interval (Photo · Pro · Night modes)
+10초	10 s
+30초	30 s
+1분	1 min
+촬영 횟수	Shot count
+무제한	Unlimited
+10장	10 shots
+30장	30 shots
+100장	100 shots
+300장	300 shots
+ISP 블록 (Camera2)	ISP blocks (Camera2)
+렌즈 셰이딩 보정	Lens shading correction
+끄면 주변부 어두움(비네팅)·색 얼룩이 그대로 남습니다	Off = corner darkening (vignetting) and colour blotches stay
+핫픽셀 보정	Hot pixel correction
+장노출에서 생기는 밝은 점 제거	Removes bright dots from long exposures
+색수차 보정	Chromatic aberration correction
+윤곽의 보라·초록 테두리 제거	Removes purple / green fringes on edges
+왜곡 보정	Distortion correction
+초광각의 휘어짐 보정 (끄면 원본 화각)	Straightens ultra-wide bending (off = original field of view)
+노출 · 톤	Exposure · tone
+플리커 방지	Anti-flicker
+형광등·LED 깜빡임 대응 – 한국 전원은 60Hz	Handles fluorescent / LED flicker – Korean mains is 60Hz
+톤 커브	Tone curve
+저조도 미리보기	Low-light preview
+어두운 곳에서 사진 뷰파인더를 15fps까지 낮춰 더 밝고 깨끗하게	In the dark, drops the photo viewfinder to 15fps for a brighter, cleaner view
+자동 ISO 상한	Auto ISO limit
+자동 노출이 이 감도를 넘지 않게 합니다 – 대신 셔터가 길어집니다 (최대 1/4초)	Auto exposure won't go above this ISO – the shutter gets longer instead (up to 1/4 s)
+이 렌즈는 수동 센서 제어를 노출하지 않음	This lens doesn't expose manual sensor control
+최저 셔터 속도	Slowest shutter speed
+자동 노출이 이보다 느린 셔터를 쓰지 않게 합니다 – 움직이는 피사체·아이를 선명하게 (대신 ISO 상승)	Auto exposure won't use a slower shutter – sharp moving subjects and kids (ISO rises instead)
+설정 공유	Share settings
+트윅 공유	Share tweaks
+트윅 설정 공유	Share tweak settings
+기본값	Defaults
+GCam 설정(XML)처럼 트윅 조합을 코드로 주고받을 수 있습니다. 기기가 지원하지 않는 항목은 회색으로 표시되고 적용되지 않습니다.	Swap tweak combinations as codes, like GCam settings (XML). Items your device doesn't support are greyed out and not applied.
+{0} · 이 렌즈는 제어를 노출하지 않음	{0} · this lens doesn't expose the control
+카메라를 찾지 못했습니다	No camera found
+다시 찾기	Search again
+제한 해제	Unlock
+논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (줌 버튼 대신 위 목록에서 선택)	Streams the ultra-wide / tele sensors hidden inside the logical camera directly (pick from the list above instead of the zoom buttons)
+숨겨진 카메라 ID 탐색	Search hidden camera IDs
+OS 목록에 없는 카메라 ID 0–63을 직접 조회	Queries camera IDs 0–63 that aren't in the OS list
+미공개 해상도·프레임 강제 시도	Force unlisted resolutions / frame rates
+8K30 · 4K60/120 · FHD240 등을 광고 여부와 무관하게 요청 (⚠ 표시, 기기가 거부할 수 있음)	Requests 8K30 · 4K60/120 · FHD240 etc. whether advertised or not (⚠ marked, the device may refuse)
+삼성은 일부 기능을 자사 카메라 앱에만 허용하도록 펌웨어(카메라 HAL)에서 막아 둡니다. 	Samsung blocks some features in the firmware (camera HAL) so only its own camera app can use them.
+이 제한은 루팅 없이 앱이 바꿀 수 있는 시스템 설정이 아니며, 루팅은 Knox 퓨즈를 영구히 끊어 	This limit isn't a system setting an app can change without rooting, and rooting permanently trips the Knox fuse,
+삼성 페이·보안 폴더·보증에 영향을 줍니다. 위 옵션은 루팅 없이 열 수 있는 모든 경로입니다.	affecting Samsung Pay, Secure Folder and the warranty. The options above are every path open without rooting.
+라이트 / 다크	Light / dark
+카메라 계열 테마는 항상 다크입니다 (어두운 곳에서 눈부심 없이 쓰는 실제 카메라 화면처럼).	Camera-style themes are always dark (like a real camera screen, no glare in the dark).
+'시스템 따라'는 휴대폰이 다크 모드면 다크, 아니면 라이트를 씁니다.	'Follow system' uses dark when the phone is in dark mode, light otherwise.
+테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RealCam 일반 설정 화면을 볼 수도 있습니다.	Each theme changes not just colours but the camera layout (top bar, zoom, mode picker, shutter, quick menu), the opening animation, shutter sound and the settings frame. The button at the top of Settings shows the plain RealCam settings screen.
+테마 보기	Theme view
+목록	List
+화면 방향	Screen orientation
+앱 화면 방향	App screen orientation
+자동 회전은 폰을 돌리는 대로, 고정은 폰을 어떻게 들어도 그 방향으로 그립니다. 사진·동영상의 방향은 언제나 폰을 실제로 든 방향을 따릅니다.	Auto-rotate follows the phone; a lock draws in that orientation however you hold it. Photos and videos always follow how the phone is actually held.
+창도 함께 회전	Turn the window too
+켜면 시스템 캡처·화면 녹화가 폰을 든 방향으로 저장됩니다(버튼이 다 돈 뒤 화면 전체가 한 번 더 돕니다). 끄면 창은 세로에 고정되고 앱 안에서만 돌아 회전이 더 매끄럽지만, 가로로 든 캡처는 옆으로 누워 저장됩니다.	On: system screenshots and screen recordings are saved the way the phone is held (the whole screen turns once more after the buttons finish). Off: the window stays portrait and only the app turns, which is smoother, but sideways screenshots are saved lying on their side.
+'{0}' 테마의 방향	Orientation of the '{0}' theme
+테마마다 따로 기억합니다. 카메라·클래식 테마는 가로, 휴대폰·RealCam·PC 테마와 하프는 세로가 기본입니다.	Remembered per theme. Camera and classic themes default to landscape; phone, RealCam and PC themes and Half to portrait.
+세로	Portrait
+가로	Landscape
+시작	Start
+앱을 켤 때 조리개가 열리며 카메라가 나타납니다(1초 이내, 처음 설치했을 때만 약 3초 인트로). 탭하면 건너뜁니다.	When the app opens, an aperture opens and the camera appears (under 1 s; a ~3 s intro only on first install). Tap to skip.
+사용법 다시 보기	Show the guide again
+업데이트 내역 ({0})	What's new ({0})
+뷰파인더 위에 그려지는 배율 바·수평계·히스토그램은 사진 위에서 잘 보이도록 모든 테마에서 어두운 유리 스타일을 유지합니다.	The zoom bar, level and histogram drawn over the viewfinder keep a dark glass style in every theme so they stay readable over the picture.
+이 폰을 카메라로	This phone as the camera
+RealConnect 허용	Allow RealConnect
+같은 Wi-Fi(또는 이 폰의 핫스폿)에 있는 다른 휴대폰·태블릿의 RealCam이 이 카메라 화면을 보고 촬영·설정을 조작할 수 있습니다. RealCam이 화면에 켜져 있는 동안만 연결을 받습니다.	RealCam on another phone or tablet on the same Wi-Fi (or this phone's hotspot) can see this camera's screen and control shooting and settings. Connections are accepted only while RealCam is on screen.
+연결 QR 코드	Connection QR code
+연결 코드	Connection code
+연결됨: {0}	Connected: {0}
+Wi-Fi 또는 핫스폿에 연결되어 있지 않습니다	Not connected to Wi-Fi or a hotspot
+대기 중 · {0}:{1}	Waiting · {0}:{1}
+코드 · 연결	Code · connection
+새 코드 만들기	New code
+뷰어 기기에서 RealCam → 설정 → RealConnect → '카메라 폰에 연결'을 누르면 같은 네트워크의 카메라가 목록에 뜹니다. 고른 뒤 위 4자리 코드를 넣으세요. 또는 뷰어 기기의 RealCam 카메라로 위 QR 코드를 비추고 '연결'을 누르면 바로 붙습니다.	On the viewer device, tap RealCam → Settings → RealConnect → 'Connect to a camera phone' and cameras on the same network are listed. Pick one and enter the 4-digit code above. Or point the viewer's RealCam camera at the QR code above and tap 'Connect' to join at once.
+이 기기를 뷰파인더로	This device as a viewfinder
+카메라 폰에 연결	Connect to a camera phone
+다른 폰의 RealCam 화면을 이 기기에서 보고 셔터·모드·줌·ISO·셔터 스피드·WB·초점 등을 조작합니다. 태블릿은 가로로도 쓸 수 있습니다.	See RealCam on another phone from this device and control shutter, mode, zoom, ISO, shutter speed, WB, focus and more. Tablets work in landscape too.
+보안: 로컬 네트워크(사설 주소)에서 오는 연결만 받고, 코드는 네트워크로 보내지 않고 확인만 합니다(틀리면 5번 뒤 1분 차단). 화면 영상과 조작 명령은 암호화하지 않으므로 카페·공항 같은 공용 Wi-Fi에서는 쓰지 말고, 집 Wi-Fi나 이 폰의 핫스폿에서 쓰세요. 연결된 동안에는 배터리와 발열이 늘어납니다.	Security: only connections from the local network (private addresses) are accepted, and the code is only checked, never sent over the network (blocked for 1 min after 5 wrong tries). The screen video and controls are not encrypted, so don't use it on public Wi-Fi like cafés or airports — use home Wi-Fi or this phone's hotspot. Battery use and heat go up while connected.
+촬영 설정 초기화	Reset shooting settings
+사진·동영상·트윅·필터·노출 값(ISO·셔터·조리개·가상 조리개)을 처음 상태로. 프리셋과 앱 설정(테마·보조 기능·저장 위치)은 그대로.	Photo, video, tweak, filter and exposure values (ISO · shutter · aperture · virtual aperture) back to the start. Presets and app settings (theme · assist · save location) stay.
+프리셋 초기화	Reset presets
+직접 만든 필터 프리셋을 지우고 녹화 프리셋을 기본(유튜브 · 릴스/숏츠/틱톡)으로 되돌립니다.	Deletes your own filter presets and returns recording presets to the defaults (YouTube · Reels/Shorts/TikTok).
+모든 설정 초기화	Reset all settings
+RealCam을 처음 설치한 상태로 되돌리고 앱을 다시 시작합니다 (처음 설정 화면이 다시 나옵니다). 찍은 사진·동영상은 지워지지 않습니다.	Returns RealCam to a fresh install and restarts the app (the setup screens come back). Your photos and videos are not deleted.
+모두 초기화	Reset all
+기기 카메라 정보	Device camera info
+되돌릴 수 없습니다. 진행할까요?	This can't be undone. Continue?
+갤러리 버튼	Gallery button
+누르면	Tap
+사진 열기	Open photos
+길게 누르면 마지막 사진을 다른 앱·클라우드로 보냅니다. RealCam 뷰어는 테마마다 모양이 다르고, 이 휴대폰에 RealCam이 저장한 사진(DCIM/RealCam)을 보여 줍니다.	A long press sends the last photo to another app or the cloud. The RealCam viewer looks different per theme and shows the photos RealCam saved on this phone (DCIM/RealCam).
+저장할 곳	Save to
+저장 위치	Save location
+먼저 아래에서 폴더를 고르세요. 그 전에는 휴대폰(DCIM/RealCam)에만 저장됩니다.	Choose a folder below first. Until then, saves go only to the phone (DCIM/RealCam).
+DCIM/RealCam에만 저장합니다 (갤러리에 바로 표시)	Saves only to DCIM/RealCam (shows in the gallery right away)
+DCIM/RealCam에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다	Saves to DCIM/RealCam and copies the same file to the chosen folder
+선택한 폴더로 옮깁니다. 복사가 확인되면 휴대폰 사본은 지웁니다 (실패하면 휴대폰에 남김)	Moves to the chosen folder. Once the copy is confirmed the phone copy is deleted (kept on the phone if it fails)
+폴더 선택 화면을 열 수 없습니다	Can't open the folder picker
+폴더 선택	Choose folder
+폴더 바꾸기	Change folder
+현재: {0}	Current: {0}
+USB 메모리, SD카드, 폴더를 제공하는 클라우드 앱	USB drives, SD cards, cloud apps that provide folders
+시스템 폴더 선택 화면에 나오는 저장소라면 어디든 고를 수 있습니다: USB-C 메모리(OTG), SD카드, 그리고 폴더 선택을 지원하는 클라우드 앱. 사진(합성·RAW 포함), 동영상, QuickTake가 모두 복사되고 EXIF·위치 정보도 그대로입니다.	Any storage shown in the system folder picker can be chosen: USB-C drives (OTG), SD cards and cloud apps that support folder picking. Photos (incl. merged and RAW), videos and QuickTake are all copied, with EXIF and location intact.
+클라우드	Cloud
+방금 찍은 사진·영상 보내기	Send the latest photo / video
+Google Drive, OneDrive, Dropbox 등 '보내기'를 받는 앱에 바로 저장 · 촬영 화면에서 갤러리 버튼을 길게 눌러도 됩니다	Saves straight to apps that accept 'Share', like Google Drive, OneDrive or Dropbox · or long-press the gallery button on the camera screen
+자동 백업: RealCam은 DCIM/RealCam에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요.	Auto backup: RealCam saves to DCIM/RealCam, so turn on backup of that folder in apps like Google Photos (device folder backup) or Samsung Cloud / OneDrive gallery sync and shots upload as you take them. For clouds that don't appear in the folder picker, like Google Drive, use this or 'Share'.
+처리 강도	Processing strength
+RealCam 합성	RealCam merge
+꾸미기	Marks
+손으로 들면 최대 1/4초 × 15장(약 3초), 폰을 내려놓거나 삼각대에 올리면 자이로가 감지해 최대 1초 × 15장으로 찍습니다.	Handheld: up to 1/4 s × 15 frames (about 3 s). Put the phone down or on a tripod and the gyro notices, shooting up to 1 s × 15 frames.
+직접 설정	Custom
+비트레이트	Bitrate
+강력	Strong
+손떨림	Stabilization
+플래시 밝기	Flash level
+비트레이트·톤(Log)은 프로 동영상 모드에서 고릅니다.	Bitrate and tone (Log) are chosen in Pro video mode.
+합성	Merge
+화소	Pixels
+스마트 촬영 모드: AI 처리·합성(8장 이상)·JPEG를 RealCam이 정합니다. 직접 고르려면 P·Av·Tv·M을 쓰세요.	Smart mode: RealCam picks AI processing, merging (8+ frames) and JPEG. To choose yourself, use P · Av · Tv · M.
+일반 촬영 모드: 기기 표준 처리 + 합성. 처리 방식(자연스럽게·AI 최대)은 P·Av·Tv·M에서 고릅니다.	Basic mode: device standard processing + merging. Pick the processing (Natural · AI max) in P · Av · Tv · M.
+→ {0} (눌러서 고르기)	→ {0} (tap to choose)
+  설정 패널	  Settings panel
+설명서	Manual
+셔터 다이얼은 Tv · M · 프로 · 프로 동영상 모드에서 돌립니다	Turn the shutter dial in Tv · M · Pro · Pro video modes
+ISO 다이얼은 P · Av · Tv · M · 프로 모드에서 돌립니다	Turn the ISO dial in P · Av · Tv · M · Pro modes
+필름 	Film
+모드 다이얼 · {0}	Mode dial · {0}
+줌 확대	Zoom in
+줌 축소	Zoom out
+메뉴	Menu
+조명	Light
+옵션	Options
+  카메라	  Camera
+M월 d일 HH:mm	M/d HH:mm
+동영상 · 사진으로 전환	Video · switch to photo
+사진 · 동영상으로 전환	Photo · switch to video
+노출을 자동으로 되돌렸습니다	Exposure back to auto
+초록 버튼 · 노출 자동 복귀	Green button · exposure back to auto
+스냅 초점 · {0}	Snap focus · {0}
+빠른 설정 (i 메뉴)	Quick settings (i menu)
+셔터 다이얼은 Tv · M · 프로 모드에서 돌립니다	Turn the shutter dial in Tv · M · Pro modes
+노출계 	Meter
+과다	Over
+적정	Correct
+부족	Under
+RealCam 고유 디자인 · 기본과 프로	RealCam's own design · basic and pro
+모바일	Mobile
+휴대폰 카메라 앱 구성 · 라이트/다크	Phone camera app layout · light/dark
+카메라	Camera
+미러리스 · DSLR 화면 구성 · 항상 다크	Mirrorless · DSLR layout · always dark
+클래식	Classic
+필름 카메라 구성 · 갈색(베이지·세피아) 팔레트 · 라이트/다크	Film camera layout · brown (beige · sepia) palette · light/dark
+데스크톱 운영체제 창 구성 · 라이트/다크	Desktop OS window layout · light/dark
+스탠다드	Standard
+RealCam 고유 구성 · 요약 알약 상단바 · 앰버 포인트	RealCam's own layout · summary pill top bar · amber accent
+RealCam 심플	RealCam Simple
+꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면	Only the essentials · three modes: Night · Photo · Video · top bar with just flash and settings · big shutter · light screen
+노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · 앰버·시안 포인트 · 항상 다크	Exposure HUD top bar · mini histogram · scale zoom · tap mode bar · amber and cyan accents · always dark
+은하수	Milky Way
+아이콘 줄 상단바 · 동그란 줌 버튼 · 알약 모드 탭 · 펼치는 목록 메뉴 · 블루 포인트	Icon-row top bar · round zoom buttons · pill mode tabs · drop-down list menus · blue accent
+은하수 클래식	Milky Way Classic
+옛 휴대폰 카메라 · 반투명 검은 바 · 사각 아이콘 · 카메라/동영상 스위치 · 유광 셔터	Older phone camera · translucent black bars · square icons · camera/video switch · glossy shutter
+바나나	Banana
+최소 상단바 · 셔터 위 컨트롤 줄 · 노란 포인트 · 굵은 링 셔터	Minimal top bar · control row above the shutter · yellow accent · thick ring shutter
+바나나 클래식	Banana Classic
+입체 시절 디자인 · 브러시드 알루미늄 바 · 은색 알약 셔터 · 사진/동영상 토글 · 조리개 열림	Skeuomorphic era · brushed aluminium bar · silver pill shutter · photo/video toggle · opening aperture
+모던	Modern
+머티리얼 토널 버튼 · 세그먼트 메뉴 · 셔터 아래 모드 칩	Material tonal buttons · segmented menus · mode chips under the shutter
+미라지	Mirage
+미러리스 정보 화면 · Fn 메뉴 격자 · mm 줌 바 · 주황 하이라이트	Mirrorless info screen · Fn menu grid · mm zoom bar · orange highlight
+버딕트	Verdict
+DSLR 라이브뷰 · Q 빠른 제어 · 노출 레벨 눈금 · W/T 줌 버튼 · 빨간 포인트	DSLR live view · Q quick control · exposure level scale · W/T zoom buttons · red accent
+엑스퍼트	Expert
+레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 28·35·50·75 화각 프레임 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴	High-end rangefinder · red dot · white info line · 28·35·50·75 frame lines · ▶●◀ meter · FAV menu
+엑스퍼트 라이트	Expert Light
+하이브리드 미러리스 · Q.MENU 띠와 값 드럼 · 화각 눈금 줌 · 모드 다이얼 · 왼쪽 탭 메뉴 · 레드 포인트	Hybrid mirrorless · Q.MENU strip and value drums · field-of-view scale zoom · mode dial · left tab menu · red accent
+실루엣	Silhouette
+똑딱이 필름 카메라 · 컷 수 창 · 렌즈 링 줌 · 슬라이드 모드 스위치 · 설명서 메뉴	Point-and-shoot film camera · frame counter window · lens ring zoom · slide mode switch · manual-style menu
+파인드	Find
+레인지파인더 · 상판 셔터·ISO·EV 다이얼 · 필름 시뮬레이션 · 원형 모드 다이얼	Rangefinder · top shutter, ISO and EV dials · film simulations · round mode dial
+세라믹	Ceramic
+90년대 디지털 카메라 · LCD 표시창 · 십자 버튼 · LCD 메뉴	90s digital camera · LCD status panel · cross keys · LCD menu
+미디엄	Medium
+중형 카메라 · 간결한 회색 정보 줄 · 큰 터치 타일 메뉴 · 정사각 프레임 가이드 · 리프 셔터 · 오렌지 포인트	Medium format · clean grey info line · big touch tile menu · square frame guide · leaf shutter · orange accent
+스냅	Snap
+스트리트 스냅 컴팩트 · 스냅 초점 거리 · 28 · 35 · 50mm 화각 버튼 · ADJ 메뉴 · 그린 포인트	Street snap compact · snap focus distance · 28 · 35 · 50mm buttons · ADJ menu · green accent
+옐로	Yellow
+미러리스 · i 메뉴 격자 · 모드 다이얼 · 노출 정보 줄 · 노란 포인트	Mirrorless · i menu grid · mode dial · exposure info line · yellow accent
+패널	Panel
+미러리스 · 슈퍼 컨트롤 패널 격자 · 모드 다이얼 · 먼지 털기 시작 화면 · 파란 포인트	Mirrorless · super control panel grid · mode dial · dust-shake start screen · blue accent
+프리즘	Prism
+필름 일안 반사식(SLR) · 상단 표시 패널 · 초록 버튼(자동 복귀) · 모드 다이얼 · 컨트롤 패널 격자	Film SLR · top display panel · green button (back to auto) · mode dial · control panel grid
+메탈	Metal
+기계식 필름 SLR · 금속 상판 셔터 다이얼 · 노출계 LED(+ ● −) · 나사식 릴리스 · 가로 주행 셔터막	Mechanical film SLR · metal top shutter dial · meter LEDs (+ ● −) · threaded release · horizontal shutter curtain
+하프	Half
+하프 프레임 필름 카메라 · 세로 프레임 창 · 셀레늄 노출계 무늬 · 72컷 카운터 · 썸휠 · 슬라이드 모드	Half-frame film camera · portrait frame window · selenium meter pattern · 72-shot counter · thumbwheel · slide mode
+타일	Tile
+데스크톱 창 · 제목 표시줄 · 확장 카드 메뉴 · 밑줄 탭 모드 · 강조색 셔터	Desktop window · title bar · expanding card menus · underlined mode tabs · accent-colour shutter
+터미널	Terminal
+리눅스 데스크톱 · 상단 패널과 시계 · 하단 독 · 오렌지 포인트 · 시스템 메뉴	Linux desktop · top panel with clock · bottom dock · orange accent · system menu
+인스턴트	Instant
+요즘 즉석 카메라 · 둥근 투톤 몸체 · 세 가지 색 줄무늬 · 큰 주황 셔터 · 필름 팩 카운터 · 사진이 나오는 시작 화면	Today's instant camera · rounded two-tone body · three-colour stripe · big orange shutter · film pack counter · print-out start screen
+글래스	Glass
+리퀴드 글래스 데스크톱 · 떠 있는 유리 캡슐 · 창 신호등 · 유리 독 셔터 · 반투명 사이드바 설정	Liquid glass desktop · floating glass capsules · window traffic lights · glass dock shutter · translucent sidebar settings
+시스템 따라	Follow system
+라이트	Light
+아직 RealCam으로 찍은 사진이 없어 갤러리 앱을 엽니다	No RealCam photos yet, opening the gallery app
+갤러리 앱을 열 수 없습니다	Can't open the gallery app
+이 사진을 열 앱이 없어 갤러리 앱을 엽니다	No app can open this photo, opening the gallery app
+삭제했습니다	Deleted
+삭제할 수 없습니다	Can't delete
+RealCam 폴더에 사진이 없습니다	No photos in the RealCam folder
+갤러리 앱 열기	Open gallery app
+동영상 재생	Play video
+사진 — {0}	Photo — {0}
+인화 {0}	Print {0}
+yyyy년 M월 d일	MMM d, yyyy
+이전	Previous
+다른 앱으로 열기	Open with another app
+이 동영상을 삭제할까요?	Delete this video?
+이 사진을 삭제할까요?	Delete this photo?
+휴대폰에서 완전히 지워지며 되돌릴 수 없습니다.	It is removed from the phone for good and can't be undone.
+최소 초점거리: {0}	Minimum focus distance: {0}
+고정 초점	Fixed focus
+JPEG 최대: {0} · 초고해상도: {1} · RAW: {2}	JPEG max: {0} · Ultra-high-res: {1} · RAW: {2}
+미노출	not exposed
+{0} 계열만 컬러로 남기고 나머지는 흑백	Only {0} tones stay in colour, the rest goes B&W
+지금 모드({0})와 해상도·비율·프레임·코덱·비트레이트·HDR·손떨림·톤·오디오·처리·키프레임을 저장합니다.	Saves the current mode ({0}) with resolution, aspect ratio, frame rate, codec, bitrate, HDR, stabilization, tone, audio, processing and keyframes.
+빨강	Red
+주황	Orange
+노랑	Yellow
+초록	Green
+하늘	Sky
+파랑	Blue
+보라	Purple
+분홍	Pink
+앱 언어	App language
+바꾸면 RealCam이 다시 시작됩니다.	RealCam restarts when you change it.
+휴대폰 설정	Phone setting
+SLR 모드	SLR mode
+옛 SLR처럼 화면에는 촬영 정보만 보이고, 셔터를 꾹 누르는 동안만 실시간 화면이 보입니다. 손을 떼면 찍히고, 누른 채 옆으로 밀면 취소. 노출은 P · Av · Tv · M 중에서 고릅니다.	Like an old SLR: the screen shows only shooting info, and the live picture appears only while you hold the shutter. Let go to shoot; slide sideways while holding to cancel. Exposure: choose P · Av · Tv · M.
+스냅샷	Snapshot
+스냅샷 모드	Snapshot mode
+필름 똑딱이처럼 화면에는 촬영 정보만 보이고, 셔터를 꾹 누르는 동안만 실시간 화면이 보입니다. 손을 떼면 찍히고, 누른 채 옆으로 밀면 취소. 노출은 자동이고 EV와 플래시만 고릅니다.	Like a film point-and-shoot: the screen shows only shooting info, and the live picture appears only while you hold the shutter. Let go to shoot; slide sideways while holding to cancel. Exposure is automatic; you choose only EV and flash.
+촬영 취소	Shot cancelled
+셔터를 꾹 누르고 있다가 떼면 찍힙니다	Hold the shutter, then let go to shoot
+떼면 촬영 · 옆으로 밀면 취소	Let go to shoot · slide sideways to cancel
+취소됨 · 손을 떼세요	Cancelled · let go
+옛 SLR 카메라처럼 평소에는 촬영 정보만 보입니다. 뷰파인더를 들여다보듯 셔터를 꾹 누르고 있는 동안만 실시간 화면이 나옵니다.	Like an old SLR camera, the screen normally shows only shooting info. As if looking through the viewfinder, the live picture appears only while you hold the shutter.
+옛 필름 똑딱이처럼 평소에는 촬영 정보만 보입니다. 셔터를 꾹 누르고 있는 동안만 실시간 화면이 나옵니다.	Like an old film point-and-shoot, the screen normally shows only shooting info. The live picture appears only while you hold the shutter.
+손을 떼면 찍힙니다. 짧게 톡 누르면 찍히지 않아요.	Let go to take the picture. A quick tap doesn't shoot.
+누른 채로 셔터를 옆으로 밀면 취소됩니다 (세로로 들면 좌·우, 가로로 들면 위·아래).	Slide the shutter sideways while holding to cancel (left/right held upright, up/down held sideways).
+값을 누르고 ◀ ▶로 바꿉니다. '모드'에서 P · Av · Tv · M을 고르세요.	Tap a value and change it with ◀ ▶. Pick P · Av · Tv · M under 'Mode'.
+노출은 자동입니다. EV와 플래시를 누르고 ◀ ▶로 바꿉니다.	Exposure is automatic. Tap EV or flash and change it with ◀ ▶.
+줌 버튼과 렌즈 버튼은 그대로 쓸 수 있습니다.	The zoom and lens buttons work as usual.
+셔터를 꾹 누르는 동안 실시간 화면 · 떼면 촬영 · 누른 채 옆으로 밀면 취소	Hold the shutter to see live · let go to shoot · slide sideways while holding to cancel
+English UI: 설정 › 디자인 › 언어에서 휴대폰 설정 / 한국어 / English (휴대폰이 한국어가 아니면 처음부터 English)	English UI: Settings › Design › Language — phone setting / 한국어 / English (English from the start when the phone isn't set to Korean)
+SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테마): 화면에는 촬영 정보만, 셔터를 꾹 누르는 동안만 실시간 화면, 떼면 촬영 · 누른 채 옆으로 밀면 취소. SLR은 P · Av · Tv · M, 스냅샷은 자동 + EV · 플래시. 줌 · 렌즈 선택 가능, 처음 켜면 조작법 안내	SLR mode (camera themes · expert modes) and Snapshot mode (classic themes): only shooting info on screen, live picture only while the shutter is held, let go to shoot · slide sideways while holding to cancel. SLR: P · Av · Tv · M; Snapshot: auto + EV · flash. Zoom and lens choice work; a how-to appears the first time

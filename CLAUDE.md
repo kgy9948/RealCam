@@ -1,0 +1,120 @@
+# RealCam — notes for continuing development
+
+Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
+`dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
+Current release: 1.0.0 (versionCode 11; numbering restarted after 1.6.0). Tested on the user's S24 Ultra only where the
+report says so — say what was not checked on device when delivering.
+
+## Build / test
+- `./gradlew compileDebugKotlin` – quick compile check.
+- `./gradlew testDebugUnitTest` – JVM unit tests + Robolectric/Roborazzi UI snapshots → `app/build/ui-snapshots/`.
+  Optional `-ProboOfflineDir=<dir>` points Robolectric at pre-downloaded android-all jars.
+- `./gradlew lintRelease assembleRelease` – release APK, signed with `keystore/realcam.keystore`
+  (alias androiddebugkey, passwords `android`, cert SHA-256 2a892247…b0af). Every shipped APK used this key; never change it.
+- Ship as `RealCam-<version>.apk` in the project root (delete the previous one); verify with `apksigner verify --print-certs`.
+
+## Layout
+- `CameraViewModel.kt` – all UI state, session spec building (`buildSpec`, `extensionFor`), shutter / timer / interval logic,
+  save-target handling. Kotlin init order matters: state read by `init` (pushFilter etc.) must be declared above `init`.
+- `camera/CameraEngine.kt` – Camera2 session/requests: `applyCommon` (exposure, WB, focus, processing), `applyTweaks` (ISP blocks),
+  `doCapture` (single shot, brackets, ISO/shutter limits), `doBurst` (YUV multi-frame merge, night), extension sessions
+  (`createExtSession`, `doExtCapture`) for "AI 최대", QuickTake recording.
+- `camera/Models.kt` – settings data classes (PhotoSettings, VideoSettings, Tweaks, AssistSettings, Bracket) + `ExposureMath`.
+- `camera/TweakCodec.kt` – tweak share codes; new Tweaks fields need encode + decode entries. `Prefs.kt` – SharedPreferences.
+- `camera/LensCaps.kt` – per-lens capabilities incl. vendor extensions (`ExtCaps`). `camera/BurstMerger.kt`, `camera/Night.kt` – merge math.
+- `gl/` – shared GLSL colour pipeline for preview, video and photos. `filter/` – filter params, film presets, PresetCodec.
+- `media/` – VideoRecorder (MediaCodec/MediaMuxer, pause), MediaStoreSaver (+ FolderSink copy to a SAF folder), QR, location, mics.
+- `camera/VirtualAperture.kt` – 가상 조리개: ML Kit subject segmentation (Play services module, downloaded on first use)
+  → mask; `radius(f, focusDiopters)`. Preview: PreviewRenderer reads a 384px frame, segments async, GL bokeh (FilterProgram
+  `BokehPass`, mode 1 = background blur, mode 2 = composite). Photo: `CameraEngine.virtualMask` + PhotoFilterProcessor. JPEG only.
+- `camera/VideoPresets.kt` – recording presets (built-in 유튜브 / 릴스·숏츠·틱톡, share codes `RealCam:video:1:…`).
+- Volume keys: `KeyAction` / `KeyPreset` in Models.kt, `CameraViewModel.onVolumeKey`, MainActivity key hooks.
+- `ui/` – Compose: CameraScreen, SettingsScreen (pages enum `Page`), Overlays (level/LevelMath, histogram…), Theme
+  (`FrameAnim`/`rotateLayout` rotation animation, 10 themes + follow system), Intro (splash, guide, RELEASE_NOTES), FilterUi, ProControls.
+
+## i18n (Korean / English)
+- Every user-visible Korean literal is wrapped: `tx("…")`, or `txf("…{0}…", a, b)` for templates (`I18n.kt`, object `L`).
+  English lives in `app/src/main/assets/i18n/en.tsv` (Korean → English, tab separated, `\n` escaped). Missing key → Korean shows.
+- Choice: pref "app.lang" in "procam" (0 follow phone, 1 KO, 2 EN), design page 언어 section; changing it restarts the process.
+  `L.ko(s)` maps a translated string back (names saved in prefs while in English). Dates/number formats switch Locale in English.
+- New strings: wrap them, then add the English line to en.tsv (the session scripts lived in the scratchpad: lex/keys/apply/merge/missing.py;
+  `missing.py` lists unwrapped or untranslated literals). Keep `{0}` placeholders identical.
+- Robolectric runs Korean unless `-Plang=en` (system property `realcam.lang`); `UiSnapshotTest.enScreens` covers all skins and settings
+  pages in English (`en_*.png`). Long English labels: ModeSlideSwitch shrinks to 10 sp with ≥10 modes, LensCard allows 2 lines.
+
+## SLR / 스냅샷 (hold-to-view modes)
+- `CaptureMode.SLR` (camera skins, expert set, after MANUAL; `slrProgram` P/Av/Tv/M, pref "slrprog") and `CaptureMode.SNAP`
+  (classic skins, normal + expert; auto + EV/flash). `mode.holdView` true for both.
+- Screen: `HoldInfoScreen` (ui/RealConnect.kt) draws the DISP info panel over the viewfinder (live picture hidden) and edits through
+  `RemoteHost.applyCommand` (`InfoLink`). Shutter (CameraScreen): held = `vm.peeking` (live view), release after ≥250 ms = shoot,
+  push > 44 dp along the bar = cancel. Uses pointer event `uptimeMillis` (SystemClock does not move in Robolectric).
+- First use: `HoldTutorial` card (Prefs "tut.<MODE>"). Volume keys / RealConnect shutter still shoot directly.
+- `exposureProgram` returns `slrProgram` in SLR; `dropSlrAv()` leaves Av when the virtual aperture is UNAVAILABLE.
+
+## Gotchas
+- A `var x … private set` property generates `setX`; a public `fun setX(...)` then clashes on the JVM — use another name.
+- Landscape UI is done by rotating layouts (`rotateLayout`). Since 1.0.0 the window itself turns with the phone
+  (`fullSensor` in the manifest, fixed orientations set by MainActivity, seamless rotation) so system screenshots come out the way the phone is held, but `ui/NaturalFrame.kt`
+  counter-rotates the whole app back into the natural portrait frame and supplies the insets at the phone's own top /
+  bottom (`LocalNaturalInsets`). The viewfinder is a TextureView for that reason (a SurfaceView would not turn with it;
+  Robolectric falls back to SurfaceView). Gesture loops started once (`pointerInput(Unit)`) must read `rot` through
+  `rememberUpdatedState`.
+- Skins: Skins.kt (first set), Skins2/3/4/5.kt (5 = INSTANT, GLASS); settings frames SettingsFrame.kt / 2 / 3 (one per skin, `setFrame`).
+  Mode dial per skin: `ui/ModeDials.kt` (`Skin.dialLook`; WHEEL stays in CameraScreen's `ModeDial`).
+  New skins need entries in the exhaustive `when`s (Theme palette / tone, SkinSplash, setFrame) — the compiler lists them.
+- Gallery button: `ui/Viewer.kt` (`onGalleryButton`, gallery app fallbacks, RealCam viewer of DCIM/RealCam via
+  `media/RealCamMedia.kt`); options `AssistSettings.galleryTap` / `photoOpen` on the 저장 page.
+- 화면 방향 (`ScreenOrient`, design page): `lockedOrientation()` in NaturalFrame.kt turns the UI frame; MainActivity sets
+  `requestedOrientation` to match, so screenshots agree. Photos always follow the sensor.
+- 프로 동영상 in the 전문 set has P/Av/Tv/M (`videoProgram`, `exposureProgram`): use `vm.exposureProgram`, not `vm.mode`,
+  for "is the shutter / aperture free" checks.
+- AE/AF 잠금 버튼 (`AeAfButton` in CameraScreen, `AssistSettings.aeafButton`, `vm.toggleAeAfLock` → lock at `vm.lastAf`).
+  `focusLocked` only changes through the engine callback, so Robolectric cannot see the lock.
+- RealCam viewer decodes with ImageDecoder at screen size (`Picture(full = true)`): Samsung's `loadThumbnail` returns a small
+  cached image that looked broken when shown full screen.
+- NaturalFrame reads `view.display.rotation` during layout: the display listener arrives after the new size, and a turn to 270°
+  used to get a frame laid out upside down (the rotation "끊김"). Check rotation with
+  `cmd window fixed-to-user-rotation enabled` + `cmd window user-rotation lock N` and screenrecord (reset both afterwards).
+- 자동 회전 (ScreenOrient.AUTO): MainActivity no longer leaves the window on fullSensor. It sets a fixed orientation from
+  `vm.deviceOrientation` WINDOW_TURN_DELAY_MS (500 ms) after the app's own reading changes, i.e. after the panels have swung
+  round. A seamless window turn holds the app's drawing ~70 ms ("Rotation IS seamless" in logcat with
+  `cmd protolog_configuration logcat enable WM_SHELL_TRANSITIONS`); during the panel animation that showed as a hitch.
+  Upside down keeps the window in portrait. At start the side the window already took is kept.
+- Panel rotation (`rememberFrameAnim` / `Modifier.rotateLayout(FrameAnim)`, Theme.kt): each box records itself into a
+  GraphicsLayer; on a turn every box's layer is rendered to a bitmap ("ghost"), the new layout starts turned back to where
+  the old one was, and ghost + live layout swing round together while cross-fading (380 ms). History: fade-out / swap /
+  fade-in paused half-way (hitch); a plain rigid turn made panels jump, because the landscape layout puts them elsewhere.
+  Robolectric has no layers → no ghost there. Several boxes may share one FrameAnim (one slot each).
+  The pictures are taken AHEAD of the turn: the orientation listener (SENSOR_DELAY_GAME, switch at 50°) calls
+  `FrameTurn.prepare()` once the phone is 30° over; at the switch a picture < 3 s old is used, else the new layout just
+  fades in. (Taking it at the switch held the start ~a frame or two — the user saw the panels hesitate.)
+- 창도 함께 회전 (`AssistSettings.windowTurn`, "a.winTurn", default on, design page under 자동 회전): off = window stays
+  portrait and only the app turns (pre-1.0.0 behaviour), for comparing the feel.
+- 자동 종료 (`AssistSettings.autoOffMin`, "a.autoOff", default 5, 0 = off): MainActivity `onUserInteraction` + a 10 s check;
+  `vm.busyForAutoOff` (recording, interval, timer, saving, RealConnect viewer) keeps it open and restarts the count.
+- Permission screen: after two refusals the request returns at once; the button then opens the app's settings page.
+- RealConnect (was 원격 뷰파인더): DISP screens in `ui/RealConnect.kt`; gallery thumbnails are `RemoteProto.T_THUMB` frames.
+- RealConnect viewer settings live under "rc." prefs (viewerOnly = open straight into the viewer; MainActivity redirects
+  unless `EXTRA_CAMERA`). Stream quality / fps / live on-off go to the camera as the "stream" command; shots come back as
+  `RemoteProto.T_SHOT` (review "preview" = 2048px, "full" = original bytes). DISP `PANEL` = info only, no live picture.
+- 사진 꾸미기: `camera/PhotoMark.kt` (`PhotoMarker.render`, MarkSettings in "mark." prefs, `vm.updateMark` → `engine.mark`).
+  CameraEngine bakes it into the JPEG at save time (`markJpeg` / `markBitmap`): pixels turned upright and mirrored, then EXIF
+  orientation set to normal (`setUpright`) and finishExif's mirror flip skipped.
+  Canvas text on the phone: Samsung's system font ignores `Typeface.create(f, BOLD)` and has no italic — use
+  `Typeface.create(f, weight, italic)` and `textSkewX` for a slant (Robolectric snapshots do not show this). Checked on device 2026-12-08. RAW untouched; > 26MP is sampled down (1/2, 1/4) first.
+- 초기화 (설정 › 정보 · 초기화): `Prefs.removeShooting/removePresets/clearAll`; "모든 설정" restarts the process.
+- Slow motion was removed in 1.5.0 on request (LensCaps still lists high-speed modes for the info page only).
+- Robolectric text matchers: keepAll inserts U+2060 between Hangul syllables — use `hasPlainText` in UiSnapshotTest.
+- Robolectric has no Play services → 가상 조리개 is UNAVAILABLE there (Av on a fixed lens is then not selectable).
+- 일반/전문 mode set (`AssistSettings.expertModes`) is chosen at the top of 설정, not on the camera screen.
+- Bracketing disables the YUV merge and the vendor extension (`buildSpec`, `extensionFor`).
+
+## Not verified on device / ideas
+- Flash strength (`FLASH_STRENGTH_LEVEL`, API 35): the S24 Ultra reports single/torch max level 1 → shown as unsupported.
+- Samsung real-time bokeh vendor tags (`samsung.android.control.bokehBlurStrength`) exist but are undocumented — possible
+  alternative to the ML Kit virtual aperture.
+- Whether Samsung exposes Camera2 extensions to third-party apps on the S24 Ultra ("AI 최대" falls back to ISP HIGH_QUALITY).
+- SAF folder copy speed on USB/SD; FOLDER mode video thumbnail race (minor).
+- doBurst multiplies the metered exposure by the EV compensation even though preview AE already applied it — check on device
+  whether EV is doubled in merge mode.
+- Download page source: `download/index.html` (claude.ai artifact; ZIP_URL points to an uploaded blob).
