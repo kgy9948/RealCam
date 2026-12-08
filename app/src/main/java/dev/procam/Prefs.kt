@@ -27,7 +27,8 @@ class Prefs(ctx: Context) {
         get() = sp.getString("shade", null)?.let { n -> dev.procam.ui.Shade.entries.firstOrNull { it.name == n } } ?: when {
             sp.getBoolean("uiTheme.system", false) -> dev.procam.ui.Shade.SYSTEM
             dev.procam.ui.Skin.oldDark(sp.getString("uiTheme", null)) -> dev.procam.ui.Shade.DARK
-            else -> dev.procam.ui.Shade.LIGHT
+            sp.getString("uiTheme", null) != null -> dev.procam.ui.Shade.LIGHT   // kept for users of 1.6 and earlier
+            else -> dev.procam.ui.Shade.SYSTEM   // fresh install: follow the system dark/light mode
         }
         set(v) = sp.edit().putString("shade", v.name).apply()
 

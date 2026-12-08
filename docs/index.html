@@ -62,20 +62,20 @@ html.kin-seen #kin{display:none}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* RealCam: light = photo paper on a desk, dark = the darkroom under a safelight. */
+/* Default look: simple dark / simple light (neutral surfaces, brand colour only as accent). */
 :root{
-  --paper:#f1ece2; --paper2:#e8e1d3; --ink:#171512; --ink2:#4a453c; --ink3:#857d70; --rule:#d3cab8;
+  --paper:#f6f6f7; --paper2:#eeeef0; --ink:#16171a; --ink2:#50535b; --ink3:#868991; --rule:#d8d9de;
   --film:#ff5f1f; --film2:#ffb020; --dark:#121110; --dark2:#1c1a17; --dline:#2e2b26; --dtx:#efe9dd; --dtx2:#a39b8c;
-  --navbg:rgba(241,236,226,.86); --card:#faf7f1; --plate:#fff; --hole:var(--paper); --code:rgba(0,0,0,.06); --notebg:rgba(255,95,31,.07);
-  --grain:.05; --glow:transparent; --shadow:rgba(40,30,10,.5);
+  --navbg:rgba(246,246,247,.86); --card:#ffffff; --plate:#fff; --hole:var(--paper); --code:rgba(0,0,0,.06); --notebg:rgba(255,95,31,.07);
+  --grain:0; --glow:transparent; --shadow:rgba(0,0,0,.25);
   --kf-bg:#171512; --kf-tx:#a39b8c; --kf-hi:#ffb020; --kf-hov:rgba(255,255,255,.07); --kf-act:rgba(255,95,31,.2); --kf-line:#2e2b26; --kf-r:4px;
   --serif:'Instrument Serif','Gowun Batang',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
 }
 html[data-theme=dark]{
-  --paper:#15120f; --paper2:#1b1713; --ink:#efe7d8; --ink2:#b8ad9c; --ink3:#7f7567; --rule:#332c25;
+  --paper:#0f1012; --paper2:#141518; --ink:#eceef1; --ink2:#b0b3ba; --ink3:#7a7d85; --rule:#2c2e34;
   --dark:#0b0908; --dark2:#16120f; --dline:#2b241e;
-  --navbg:rgba(21,18,15,.86); --card:#1d1915; --plate:#211c17; --hole:#3b332b; --code:rgba(255,255,255,.07); --notebg:rgba(255,95,31,.1);
-  --grain:.07; --glow:rgba(255,40,20,.13); --shadow:rgba(0,0,0,.8);
+  --navbg:rgba(15,16,18,.86); --card:#1a1b1f; --plate:#1e2024; --hole:#34363c; --code:rgba(255,255,255,.07); --notebg:rgba(255,95,31,.1);
+  --grain:0; --glow:rgba(255,40,20,.13); --shadow:rgba(0,0,0,.8);
   --kf-bg:#0b0908; --kf-line:#241e19;
 }
 *{box-sizing:border-box}
