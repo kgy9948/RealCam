@@ -1607,6 +1607,62 @@ class UiSnapshotTest {
         rule.runOnUiThread { UpdateCheck.latest = null; UpdateCheck.latestApk = null; vm.setSkin(dev.procam.ui.Skin.STANDARD) }
     }
 
+    /** 엑스퍼트 digital zoom as frame lines, SLR on RealCam PRO, no 전문 set on RealCam 심플. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v28FrameZoom() {
+        val fz = dev.procam.camera.FrameZoom
+        val inf = Float.POSITIVE_INFINITY
+        check(!fz.framed(inf, false, 24f, 1f) && fz.framed(inf, false, 24f, 50f / 24f) && fz.framed(inf, false, 24f, 75f / 24f))
+        check(!fz.framed(inf, false, 24f, 100f / 24f) && !fz.framed(0f, false, 24f, 2f) && !fz.framed(inf, true, 24f, 2f))
+        // S24 Ultra: 22.4 mm main, 3× telephoto → 50 is a frame, 75 really zooms (the still then comes from the telephoto)
+        check(fz.framed(3f, false, 22.4f, 50f / 22.4f) && !fz.framed(3f, false, 22.4f, 75f / 22.4f))
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.PRO); vm.setExpertModes(true) }
+        rule.mainClock.advanceTimeBy(1500)
+        check(CaptureMode.SLR in vm.modes) { "PRO has SLR: ${vm.modes}" }
+        snap("v28_pro_modes")
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.GALAXY) }
+        check(CaptureMode.SLR !in vm.modes) { "phone themes have no SLR" }
+        // RealCam 심플: the 전문 set is off there but remembered for the other themes
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.SIMPLE) }
+        check(!vm.expertModes && vm.assist.expertModes && vm.modes == listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO)) { "simple: ${vm.modes}" }
+        check(vm.mode in vm.modes) { "simple mode ${vm.mode}" }
+        rule.runOnUiThread { vm.setExpertModes(false) }
+        check(vm.assist.expertModes) { "the choice cannot change on simple" }
+        rule.mainClock.advanceTimeBy(1500)
+        val byDesc = rule.onAllNodesWithContentDescription(tx("설정")).fetchSemanticsNodes()
+        if (byDesc.isNotEmpty()) rule.onAllNodesWithContentDescription(tx("설정"))[0].performClick() else rule.onNodeWithTag("skinMenu").performClick()
+        rule.mainClock.advanceTimeBy(1000)
+        snap("v28_simple_settings")
+        repeat(4) { if (rule.onAllNodesWithTag("settingsRoot").fetchSemanticsNodes().isNotEmpty()) rule.onAllNodesWithContentDescription(tx("뒤로"))[0].performClick() }
+        // 엑스퍼트: 35 · 50 · 75 are frames on the lens's own view, the preview is not magnified
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.EXPERT) }
+        check(vm.expertModes && CaptureMode.SLR in vm.modes) { "expert set is back on other themes" }
+        rule.runOnUiThread { vm.changeMode(CaptureMode.AUTO) }
+        rule.mainClock.advanceTimeBy(1500)
+        check(rule.onAllNodesWithTag("frameZoom").fetchSemanticsNodes().isEmpty()) { "no frame at 1x" }
+        check(vm.relOfMm(vm.mmOf(1f)) == 1f) { "the lens's own key is exactly 1x" }
+        for (mm in listOf(35, 50, 75)) {
+            rule.runOnUiThread { vm.zoomTo(vm.relOfMm(mm), settle = true) }
+            rule.mainClock.advanceTimeBy(800)
+            check(vm.mmOf(vm.currentRelativeZoom) == mm) { "the $mm key lands on $mm: ${vm.mmOf(vm.currentRelativeZoom)}" }
+            val optical = vm.lenses.any { !it.isFront && it.relZoom > 1.05f && it.relZoom <= vm.relOfMm(mm) / 0.98f }
+            check((vm.frameZoom != null) == !optical) { "frame at ${mm}mm unless a lens covers it (zoom ${vm.manual.zoom}, limit ${vm.frameLimit})" }
+            if (!optical) rule.onNodeWithTag("frameZoom").assertExists()
+            snap("v28_expert_$mm")
+        }
+        rule.runOnUiThread { vm.changeMode(CaptureMode.VIDEO) }
+        rule.mainClock.advanceTimeBy(800)
+        check(vm.frameZoom == null) { "video zooms the picture" }
+        rule.runOnUiThread { vm.changeMode(CaptureMode.AUTO); vm.setSkin(dev.procam.ui.Skin.EXPERT_LITE) }
+        check(vm.frameZoom == null) { "only 엑스퍼트 uses frames" }
+        rule.runOnUiThread { vm.zoomTo(1f, settle = true); vm.setExpertModes(false); vm.setSkin(dev.procam.ui.Skin.STANDARD) }
+    }
+
     /** Round mode dial (FIND · PRISM · METAL): 10 stops in the 전문 set with 스냅샷 must not overlap. */
     @Test
     @Config(qualifiers = "w360dp-h780dp-xxhdpi")

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -94,7 +95,7 @@ internal fun BrightLineZoom(vm: CameraViewModel, onLensPicker: () -> Unit) {
     val curMm = vm.mmOf(vm.currentRelativeZoom)
     Row(Modifier.fillMaxWidth().height(50.dp).testTag("zoomBar"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         listOf(base, 35, 50, 75).filter { it >= base }.distinct().forEach { mm ->
-            val rel = (mm.toFloat() / base).coerceIn(vm.zoomLimits())
+            val rel = vm.relOfMm(mm).coerceIn(vm.zoomLimits())
             val sel = abs(curMm - mm) <= 1
             Column(
                 Modifier.padding(horizontal = 3.dp).clickable { vm.zoomTo(rel, settle = true) }.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -109,6 +110,36 @@ internal fun BrightLineZoom(vm: CameraViewModel, onLensPicker: () -> Unit) {
             modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(2.dp)).border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(2.dp))
                 .clickable(onClick = onLensPicker).semantics { role = Role.Button; contentDescription = tx("렌즈 선택") }.testTag("lensButton")
                 .padding(horizontal = 10.dp, vertical = 6.dp))
+    }
+}
+
+/**
+ * Digital zoom on 엑스퍼트, as on a fixed-lens high-end compact: the picture keeps the lens's own view, a white
+ * bright-line frame marks what the photo holds, the outside is dimmed and the focal length sits in the frame's corner.
+ * [crop] is the shown photo aspect when it differs from the stream (1:1 inside a 4:3 picture).
+ */
+@Composable
+internal fun ExpertZoomFrame(zoom: Float, mm: Int, crop: Float?) {
+    val tm = androidx.compose.ui.text.rememberTextMeasurer()
+    val label = tm.measure("${mm}mm", androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+        shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 4f)))
+    Canvas(Modifier.fillMaxSize().testTag("frameZoom").semantics { contentDescription = tx("화각 프레임 ") + "${mm}mm" }) {
+        var aw = size.width; var ah = size.height
+        if (crop != null) { if (crop > aw / ah) ah = aw / crop else aw = ah * crop }
+        val area = Rect(Offset((size.width - aw) / 2f, (size.height - ah) / 2f), Size(aw, ah))
+        val f = dev.procam.camera.FrameZoom.fraction(zoom)
+        val frame = Rect(area.center - Offset(aw * f / 2f, ah * f / 2f), Size(aw * f, ah * f))
+        drawPath(Path().apply {
+            fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+            addRect(area); addRect(frame)
+        }, Color.Black.copy(alpha = 0.42f))
+        val sw = 1.5.dp.toPx()
+        drawRect(Color.White, frame.topLeft, frame.size, style = Stroke(sw))
+        val pad = 6.dp.toPx()
+        // the label goes inside the top-left corner, or above the frame when the frame is too small for it
+        val inside = frame.width > label.size.width * 2.5f && frame.height > label.size.height * 3f
+        val at = if (inside) frame.topLeft + Offset(pad, pad * 0.6f) else Offset(frame.left, frame.top - label.size.height - pad * 0.5f)
+        drawText(label, topLeft = at)
     }
 }
 

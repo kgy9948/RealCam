@@ -1166,3 +1166,12 @@ RealCam {0} 업데이트	RealCam {0} update
 받은 파일 확인 중 (RealCam · 같은 서명)	Checking the file (RealCam · same signature)
 설치 화면에서 '업데이트'를 누르세요. 끝나면 RealCam을 다시 여세요	Tap "Update" on the install screen, then open RealCam again
 업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RealCam · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다	Install button for updates: Install in the new-version notice downloads the APK in the app, checks it (RealCam · same signature) and opens Android's install screen. The first time you need to turn on "Allow from this source"
+RealCam 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.	Not available with the RealCam Simple theme. Pick another theme to choose it.
+RealCam 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).	The RealCam Simple theme only uses Basic modes (night · photo · video). Expert modes can be picked with other themes (your choice is kept).
+화각 프레임 	Frame line 
+노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크	Exposure HUD top bar · mini histogram · scale zoom · tap mode bar · SLR mode · amber and cyan accents · always dark
+레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 디지털 줌은 넓은 화면 위 28·35·50·75 화각 프레임선 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴	High-end rangefinder · red dot · white info line · digital zoom as 28·35·50·75 frame lines over the full view · ▶●◀ meter · FAV menu
+엑스퍼트 테마의 디지털 줌: 35 · 50mm처럼 렌즈를 잘라 쓰는 줌은 화면을 넓은 화각 그대로 두고 흰 화각 프레임선(바깥은 어둡게, 모서리에 mm)으로 찍힐 범위를 보여 줍니다. 사진은 그 화각으로 찍히고, 망원 렌즈가 맡는 75mm는 그대로 확대됩니다	Expert theme digital zoom: crop zooms such as 35 · 50mm keep the screen at the full view and show a white frame line (outside dimmed, mm in the corner) for what the photo will hold. The photo is taken at that focal length; 75mm, which the telephoto lens covers, still zooms the picture
+RealCam PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)	SLR mode is now available on the RealCam PRO theme too (Expert modes)
+RealCam 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다	Expert modes cannot be picked on the RealCam Simple theme. Switch to another theme and your choice comes back
+화각 키가 정확한 초점 거리로 갑니다 (50을 누르면 51mm가 되던 문제 수정)	Focal length keys land on the exact focal length (fixed 50 going to 51mm)

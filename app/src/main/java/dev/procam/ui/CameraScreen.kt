@@ -258,6 +258,7 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                     SwitchVeil(vm.switching)
                     if (cropDisplay != null) CropMask(cropDisplay)
                     SkinViewfinderDecor(skin)
+                    if (skin == Skin.EXPERT) vm.frameZoom?.let { ExpertZoomFrame(it, vm.mmOf(vm.currentRelativeZoom), cropDisplay) }
                     ViewfinderOverlays(vm, motion, frame, cropDisplay) { if (panel == Panel.QUICK) panel = Panel.NONE; lensPicker = false }
                 }
                 // SLR / 스냅샷: shooting info instead of the picture, until the shutter is held
@@ -293,7 +294,7 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                     ) { SkinQuickPanel(skin, qspec, if (skin == Skin.VERDICT) Modifier.fillMaxSize() else Modifier) }
                     if (!lensPicker && panel == Panel.NONE && vm.editor == null)
                         SkinFloatingHints(vm, vm.tapAdjustVisible && !vm.mode.isPro && vm.nightProgress == null)
-                    ModeHint(vm, panel == Panel.NONE && !lensPicker && !skin.usesModeDial(vm.assist.expertModes)
+                    ModeHint(vm, panel == Panel.NONE && !lensPicker && !skin.usesModeDial(vm.expertModes)
                         && !(vm.tapAdjustVisible && adjustSpec(skin).place == HintPlace.TOP), Modifier.align(Alignment.TopCenter).padding(top = 52.dp))
                     DialCard(vm, dial)
                 }
@@ -1027,7 +1028,7 @@ private fun LensCard(big: String, name: String, mm: String, selected: Boolean, e
 private fun BottomBar(vm: CameraViewModel, rot: Float, bottomInset: Dp, dial: DialState) {
     Column(Modifier.fillMaxWidth().background(ScreenBg).padding(bottom = bottomInset + 10.dp)) {
         Box(Modifier.fillMaxWidth()) {
-            if (vm.assist.expertModes) SkinModeDial(vm, dial) else ModeCarousel(vm)
+            if (vm.expertModes) SkinModeDial(vm, dial) else ModeCarousel(vm)
         }
         ShutterRow(vm, rot)
     }

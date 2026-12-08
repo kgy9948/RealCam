@@ -330,11 +330,10 @@ internal fun Skin3Zoom(skin: Skin, vm: CameraViewModel, onLensPicker: () -> Unit
 @Composable
 private fun SnapCrops(vm: CameraViewModel, onLensPicker: () -> Unit) {
     val p = Themes.p
-    val base = vm.mmOf(1f).coerceAtLeast(1)
     val curMm = vm.mmOf(vm.currentRelativeZoom)
     Row(Modifier.fillMaxWidth().height(52.dp).testTag("zoomBar"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         listOf(28, 35, 50).forEach { mm ->
-            val rel = (mm.toFloat() / base).coerceIn(vm.zoomLimits())
+            val rel = vm.relOfMm(mm).coerceIn(vm.zoomLimits())
             val sel = abs(curMm - mm) <= 1
             Text("${mm}mm", color = if (sel) p.onAccent else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(3.dp)).background(if (sel) p.accent else Color.Black.copy(alpha = 0.55f))

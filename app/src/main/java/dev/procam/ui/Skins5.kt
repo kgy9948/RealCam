@@ -283,7 +283,7 @@ private fun InstantModes(vm: CameraViewModel) {
 internal fun Skin5Bottom(skin: Skin, vm: CameraViewModel, rot: Float, dial: DialState) {
     when (skin) {
         Skin.GLASS -> {
-            if (skin.usesModeDial(vm.assist.expertModes)) SkinModeDial(vm, dial) else GlassModes(vm)
+            if (skin.usesModeDial(vm.expertModes)) SkinModeDial(vm, dial) else GlassModes(vm)
             // the dock: one glass capsule holding gallery · shutter · flip
             Box(Modifier.fillMaxWidth().padding(horizontal = 26.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                 Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(46.dp)).padding(horizontal = 18.dp, vertical = 8.dp),
@@ -295,7 +295,7 @@ internal fun Skin5Bottom(skin: Skin, vm: CameraViewModel, rot: Float, dial: Dial
             }
         }
         else -> {
-            if (skin.usesModeDial(vm.assist.expertModes)) SkinModeDial(vm, dial) else InstantModes(vm)
+            if (skin.usesModeDial(vm.expertModes)) SkinModeDial(vm, dial) else InstantModes(vm)
             Row(Modifier.fillMaxWidth().padding(horizontal = 30.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 GalleryButton(vm, rot, GalleryLook.PRINT, 54.dp)

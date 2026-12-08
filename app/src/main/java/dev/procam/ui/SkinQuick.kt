@@ -122,7 +122,7 @@ fun quickSpec(vm: CameraViewModel, extras: Boolean, onFilter: () -> Unit): Quick
         }
         CaptureMode.VIDEO, CaptureMode.PRO_VIDEO -> {
             val v = vm.video
-            if (vm.mode == CaptureMode.PRO_VIDEO && vm.assist.expertModes) add("vprog", tx("노출 모드"), vm.exposureProgram.glyph) {
+            if (vm.mode == CaptureMode.PRO_VIDEO && vm.expertModes) add("vprog", tx("노출 모드"), vm.exposureProgram.glyph) {
                 dev.procam.VIDEO_PROGRAMS.forEach { pg -> Chip(pg.glyph, vm.exposureProgram == pg, enabled = vm.videoProgramAvailable(pg)) { vm.changeVideoProgram(pg) } }
             }
             if (vm.videoPresets.isNotEmpty()) {

@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -83,6 +84,15 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
+    ReleaseNote(
+        "1.0.3", "2026-12-09",
+        listOf(
+            tx("엑스퍼트 테마의 디지털 줌: 35 · 50mm처럼 렌즈를 잘라 쓰는 줌은 화면을 넓은 화각 그대로 두고 흰 화각 프레임선(바깥은 어둡게, 모서리에 mm)으로 찍힐 범위를 보여 줍니다. 사진은 그 화각으로 찍히고, 망원 렌즈가 맡는 75mm는 그대로 확대됩니다"),
+            tx("RealCam PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)"),
+            tx("RealCam 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다"),
+            tx("화각 키가 정확한 초점 거리로 갑니다 (50을 누르면 51mm가 되던 문제 수정)"),
+        ),
+    ),
     ReleaseNote(
         "1.0.2", "2026-12-08",
         listOf(
@@ -389,11 +399,13 @@ private fun GuidePager(vm: CameraViewModel, bodyMax: androidx.compose.ui.unit.Dp
             Column {
                 Text(keepAll(tx("나중에 설정 맨 위 '촬영 모드 구성'에서 바꿀 수 있어요.")), color = TextDim, fontSize = 13.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(12.dp))
-                StyleCard(tx("일반 모드"), tx("야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밀어서 바꿉니다."), !vm.assist.expertModes) {
+                StyleCard(tx("일반 모드"), tx("야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밀어서 바꿉니다."), !vm.expertModes) {
                     vm.setExpertModes(false)
                 }
                 Spacer(Modifier.height(10.dp))
-                StyleCard(tx("전문 모드"), tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다."), vm.assist.expertModes) {
+                StyleCard(tx("전문 모드"), if (vm.expertModesLocked) tx("RealCam 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.")
+                    else tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다."),
+                    vm.expertModes, enabled = !vm.expertModesLocked) {
                     vm.setExpertModes(true)
                 }
             }
@@ -520,11 +532,11 @@ private fun Bullets(vararg lines: String) {
 }
 
 @Composable
-private fun StyleCard(title: String, desc: String, selected: Boolean, onClick: () -> Unit) {
+private fun StyleCard(title: String, desc: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (selected) Accent.copy(alpha = 0.16f) else Chip)
             .border(if (selected) 1.5.dp else 0.dp, if (selected) Accent else Color.Transparent, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(14.dp),
+            .clickable(enabled = enabled, onClick = onClick).alpha(if (enabled) 1f else 0.45f).padding(14.dp),
     ) {
         Text((if (selected) "✓ " else "") + title, color = if (selected) Accent else Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(3.dp))

@@ -141,6 +141,8 @@ class LensCaps(
 
     /** Relative zoom factor vs the main wide camera, set by [LensCatalog]. */
     var relZoom: Float = 1f
+    /** A logical multi-camera's own lenses (35 mm-equivalent focal lengths), known even when they are not listed as lenses. */
+    var subMm: List<Float> = emptyList()
     val shortName: String
         get() = if (isFront) tx("전면") else "${fmtZoom(relZoom)}x"
     val longName: String
@@ -319,6 +321,11 @@ object LensCatalog {
                     val dup = result.any { it.facing == c.facing && abs(it.equivFocal - c.equivFocal) < 1f }
                     if (!dup) result += c
                 } catch (_: Throwable) {}
+            }
+        }
+        for (logical in result.filter { it.logical && it.parentId == null }) {
+            logical.subMm = logical.physicalIds.mapNotNull { pid ->
+                try { LensCaps(pid, cm.getCameraCharacteristics(pid), parentId = logical.id).equivFocal.takeIf { it > 0f } } catch (_: Throwable) { null }
             }
         }
         if (physical) {

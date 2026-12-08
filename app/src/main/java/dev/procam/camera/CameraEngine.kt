@@ -177,6 +177,14 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         setRepeating()
     }
 
+    /** 엑스퍼트 theme in a photo mode: digital zoom is shown as a frame on the lens's own view ([FrameZoom]). */
+    /** Zoom of the next optical lens while 엑스퍼트 frames are on (0 = off). */
+    @Volatile private var frameLimit = 0f
+    fun setFrameZoom(limit: Float) = handler.post { if (limit != frameLimit) { frameLimit = limit; setRepeating() } }
+    /** Zoom of the live picture: the lens's own view while a [FrameZoom] frame is shown, else the photo's zoom. */
+    private fun viewZoom(z: Float, lens: LensCaps): Float = if (FrameZoom.framed(frameLimit, lens.isFront, lens.equivFocal, z)) 1f else z
+    private fun framedNow(lens: LensCaps): Boolean = FrameZoom.framed(frameLimit, lens.isFront, lens.equivFocal, manual.zoom)
+
     fun updateTweaks(t: Tweaks, shutterSound: Boolean) = handler.post {
         tweaks = t; soundOn = shutterSound
         setRepeating()
@@ -229,7 +237,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         val s = spec ?: return@post
         val lens = s.lens
         val (sx, sy) = viewToSensor(nx, ny, lens)
-        val zoom = if (lens.requestKeys.contains(CaptureRequest.CONTROL_ZOOM_RATIO)) manual.zoom.coerceIn(lens.zoomRange.lower, lens.zoomRange.upper) else 1f
+        val zoom = if (lens.requestKeys.contains(CaptureRequest.CONTROL_ZOOM_RATIO)) viewZoom(manual.zoom, lens).coerceIn(lens.zoomRange.lower, lens.zoomRange.upper) else 1f
         val aa = lens.activeArray
         val effZoom = max(zoom, 1f)
         val cw = aa.width() / effZoom
@@ -603,9 +611,10 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
     }
 
     /** Only the keys the extension declares may be set (zoom, AF/AE regions, EV on API 34+). */
-    private fun applyExt(b: CaptureRequest.Builder, s: SessionSpec) {
+    private fun applyExt(b: CaptureRequest.Builder, s: SessionSpec, still: Boolean) {
         val keys = s.lens.extensions[s.extension]?.requestKeys ?: return
-        if (CaptureRequest.CONTROL_ZOOM_RATIO in keys) put(b, CaptureRequest.CONTROL_ZOOM_RATIO, manual.zoom.coerceIn(s.lens.zoomRange.lower, s.lens.zoomRange.upper))
+        val z = if (still) manual.zoom else viewZoom(manual.zoom, s.lens)
+        if (CaptureRequest.CONTROL_ZOOM_RATIO in keys) put(b, CaptureRequest.CONTROL_ZOOM_RATIO, z.coerceIn(s.lens.zoomRange.lower, s.lens.zoomRange.upper))
         regions?.let { rg ->
             if (CaptureRequest.CONTROL_AF_REGIONS in keys && s.lens.maxAfRegions > 0) put(b, CaptureRequest.CONTROL_AF_REGIONS, rg)
             if (CaptureRequest.CONTROL_AE_REGIONS in keys) put(b, CaptureRequest.CONTROL_AE_REGIONS, rg)
@@ -638,7 +647,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         try {
             val b = dev.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
             b.addTarget(previewSurface!!)
-            applyExt(b, s)
+            applyExt(b, s, still = false)
             es.setRepeatingRequest(b.build(), executor, extPreviewCallback)
         } catch (t: Throwable) {
             cb.onMessage(txf("미리보기 요청 실패: {0}", t.message))
@@ -666,7 +675,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             b.addTarget(reader.surface)
             b.set(CaptureRequest.JPEG_ORIENTATION, shot.orientation)
             b.set(CaptureRequest.JPEG_QUALITY, photo.jpegQuality.toByte())
-            applyExt(b, s)
+            applyExt(b, s, still = true)
             pendingShots.addLast(shot)
             extPending++
             cb.onProcessing(mergesPending.get() + extPending)
@@ -718,12 +727,13 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         val v = s.video
         put(b, CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
 
-        // ---- zoom
+        // ---- zoom (the live picture keeps the lens's own view while a 엑스퍼트 frame marks the crop)
+        val zoom = if (still) m.zoom else viewZoom(m.zoom, lens)
         if (lens.requestKeys.contains(CaptureRequest.CONTROL_ZOOM_RATIO)) {
-            put(b, CaptureRequest.CONTROL_ZOOM_RATIO, if (s.hiRes) 1f else m.zoom.coerceIn(lens.zoomRange.lower, lens.zoomRange.upper))
-        } else if (m.zoom > 1f) {
+            put(b, CaptureRequest.CONTROL_ZOOM_RATIO, if (s.hiRes) 1f else zoom.coerceIn(lens.zoomRange.lower, lens.zoomRange.upper))
+        } else if (zoom > 1f) {
             val aa = lens.activeArray
-            val z = m.zoom.coerceIn(1f, lens.zoomRange.upper)
+            val z = zoom.coerceIn(1f, lens.zoomRange.upper)
             val w = (aa.width() / z).toInt(); val h = (aa.height() / z).toInt()
             put(b, CaptureRequest.SCALER_CROP_REGION, Rect((aa.width() - w) / 2, (aa.height() - h) / 2, (aa.width() + w) / 2, (aa.height() + h) / 2))
         }
@@ -852,7 +862,8 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         applyTweaks(b, lens, v, still)
 
         if (still) {
-            if (lens.zslSupported && !m.manualExposure && m.flash == FlashMode.OFF && !s.hiRes) put(b, CaptureRequest.CONTROL_ENABLE_ZSL, true)
+            // No ZSL under a 엑스퍼트 frame: a zero-shutter-lag frame would come from the preview's (wider) zoom.
+            if (lens.zslSupported && !m.manualExposure && m.flash == FlashMode.OFF && !s.hiRes && !framedNow(lens)) put(b, CaptureRequest.CONTROL_ENABLE_ZSL, true)
             put(b, CaptureRequest.CONTROL_CAPTURE_INTENT, if (m.manualExposure) CameraMetadata.CONTROL_CAPTURE_INTENT_MANUAL else CameraMetadata.CONTROL_CAPTURE_INTENT_STILL_CAPTURE)
             if (s.rawSize != null) put(b, CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CameraMetadata.STATISTICS_LENS_SHADING_MAP_MODE_ON)
         }

@@ -76,7 +76,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
             .background(PanelBg).padding(vertical = 4.dp),
     ) {
         // 프로 동영상 in the 전문 set: exposure program P / Av / Tv / M
-        if (vm.mode == CaptureMode.PRO_VIDEO && vm.assist.expertModes) Row(
+        if (vm.mode == CaptureMode.PRO_VIDEO && vm.expertModes) Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).testTag("videoProgram"),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
         ) {

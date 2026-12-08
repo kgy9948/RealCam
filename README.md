@@ -8,7 +8,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.0.2-orange)
+![Version](https://img.shields.io/badge/version-1.0.3-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -43,12 +43,13 @@
 | | |
 |---|---|
 | 🌐 **한국어 / English** | 설정 › 디자인 › 언어: 휴대폰 설정 따라 · 한국어 · English. 휴대폰이 한국어가 아니면 처음부터 English |
-| 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
+| 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · RealCam PRO, 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
 | 🎨 **테마 26종** | 색만이 아니라 배치 · 버튼 · 줌 · 모드 다이얼 · 빠른 설정 · 셔터음 · 설정 화면 · 시작 애니메이션이 테마마다 통째로 바뀝니다 |
 | 📡 **RealConnect** | 같은 Wi-Fi · 핫스폿의 다른 휴대폰 · 태블릿에서 이 카메라 화면을 보고 셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 · WB · 초점 · 필터 조작 (4자리 코드 또는 QR). DISP로 라이브 / 정보 / 촬영 정보 / 최근 사진 |
 | 🖼️ **사진 꾸미기** | 워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장할 때 JPEG에 넣습니다 (RAW는 그대로) |
 | 🔒 **AE/AF 잠금 버튼** | 뷰파인더 옆 버튼으로 마지막에 누른 곳의 초점 · 노출 고정 / 해제 |
 | 🔄 **회전** | 패널이 이전 모습과 겹쳐지며 한 번에 돌고, 다 돈 뒤 창 전체가 따라 돌아 시스템 스크린샷도 든 방향대로. 자동 · 세로 · 가로 · 테마 따라 |
+| 🔲 **화각 프레임 줌** (1.0.3) | 엑스퍼트 테마의 35 · 50mm 디지털 줌은 화면을 넓은 화각 그대로 두고 흰 프레임선으로 찍힐 범위만 보여 줍니다(바깥은 살짝 어둡게). 사진은 그 화각으로, 망원 렌즈가 맡는 75mm는 그대로 확대 |
 | 🔔 **새 버전 알림** (1.0.1 · 1.0.2) | GitHub에 새 릴리스가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내와 [설치] 버튼(앱 안에서 받아 서명 확인 후 Android 설치 화면). 설정 › 정보에서 끄기 · 바로 확인, 기기 정보는 보내지 않음 |
 | ⏻ **자동 종료** | 3 / 5(기본) / 10분 조작이 없으면 닫기. 녹화 · 인터벌 · 타이머 · 저장 · RealConnect 중에는 닫지 않음 |
 
@@ -56,7 +57,7 @@
 
 | 구분 | 내용 |
 |---|---|
-| 모드 | 일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마의 SLR) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷 |
+| 모드 | 일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마 · RealCam PRO의 SLR, RealCam 심플은 일반 모드만) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷 |
 | 테마 | RealCam UI 3 · 모바일 UI 5 · 카메라 UI 8 · 클래식 UI 7 · 데스크톱 UI 3. 테마마다 다른 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈)과 설정 화면 |
 | 가상 조리개 | f/1.4–f/16, 기기 안 피사체 분리 + 초점 거리 기반 배경 흐림(JPEG) |
 | 녹화 프리셋 | 유튜브 · 릴스/숏츠/틱톡용 기본 프리셋, 추가 · 공유 코드 · 삭제 |
@@ -97,7 +98,7 @@
 또는 PC에서:
 
 ```powershell
-adb install -r RealCam-1.0.2.apk
+adb install -r RealCam-1.0.3.apk
 ```
 
 > [!TIP]
@@ -186,7 +187,8 @@ Settings › Design › Language (follows the phone by default; English from the
 By default it uses only well-defined math (multi-frame align + average, tone curves, colour matrices, film grain) and no scene AI;
 the preview, photos and videos share one GPU shader, so what you see is what is saved.
 
-- **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
+- **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RealCam PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
+- **Frame-line zoom** (1.0.3): on the Expert theme, 35 · 50 mm digital zoom keeps the full view on screen and draws a white frame (outside dimmed) for what the photo will hold; 75 mm, covered by the telephoto, zooms the picture as before.
 - **26 themes** that change the whole camera screen: layout, buttons, zoom, mode dial, quick panel, shutter sound, settings screen and launch animation.
 - **RealConnect**: view and control this camera from another phone or tablet running RealCam on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens.
 - **Photo marks**: watermarks, info straps and frames baked into the JPEG (RAW untouched).
@@ -194,7 +196,7 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RealCam-1.0.2.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RealCam-1.0.3.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---

@@ -61,10 +61,10 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var lens by mutableStateOf<LensCaps?>(null); private set
     var mode by mutableStateOf(prefs.mode.let { m ->
         // RealCam 심플 shows only night · photo · video: start on photo if the saved mode is not one of them
-        val expert = prefs.loadAssist().expertModes
+        val expert = prefs.loadAssist().expertModes && prefs.skin != dev.procam.ui.Skin.SIMPLE
         val fam = prefs.skin.family
-        if (prefs.skin == dev.procam.ui.Skin.SIMPLE && m !in listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.AUTO, CaptureMode.VIDEO) ||
-            m == CaptureMode.SLR && !(expert && fam == dev.procam.ui.SkinFamily.CAMERA) || m == CaptureMode.SNAP && fam != dev.procam.ui.SkinFamily.CLASSIC)
+        if (prefs.skin == dev.procam.ui.Skin.SIMPLE && m !in listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO) ||
+            m == CaptureMode.SLR && !(expert && prefs.skin.hasSlr) || m == CaptureMode.SNAP && fam != dev.procam.ui.SkinFamily.CLASSIC)
             (if (expert) CaptureMode.AUTO else CaptureMode.PHOTO) else m
     }); private set
     var manual by mutableStateOf(ManualSettings()); private set
@@ -378,6 +378,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         engine.mark = mark
+        // 엑스퍼트: digital zoom in photo modes shows a frame on the lens's own view (the engine keeps the preview wide)
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { frameLimit }.collect { engine.setFrameZoom(it) } }
         engine.toneFor = { if (assist.skinSound) dev.procam.ui.Themes.skin.tone else dev.procam.camera.ShutterTone.SYSTEM }
         prefs.applyTheme()
         applySaveTarget()
@@ -553,7 +555,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
      * The current mode offers the virtual aperture: only the 전문 set's Av and M, on a lens with one fixed f-stop.
      * (The 일반 set — 사진 · 프로 — has no virtual aperture control and never applies one.)
      */
-    val usesVirtual: Boolean get() = assist.expertModes && (if (mode == CaptureMode.SLR) exposureProgram else mode) in VA_PRO_MODES && (lens?.apertures?.size ?: 0) <= 1
+    val usesVirtual: Boolean get() = expertModes && (if (mode == CaptureMode.SLR) exposureProgram else mode) in VA_PRO_MODES && (lens?.apertures?.size ?: 0) <= 1
     /** Av always has an f-number; M has its own switch, off until turned on there. */
     val virtualFHere: Float get() = when (if (mode == CaptureMode.SLR) exposureProgram else mode) {
         CaptureMode.APERTURE -> virtualF.takeIf { it > 0f } ?: VirtualAperture.DEFAULT_F
@@ -578,7 +580,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
             if (s == VaState.DOWNLOADING) toast(tx("가상 조리개 모델을 받는 중입니다 (Google Play 서비스, 한 번만)"))
             if (s == VaState.UNAVAILABLE) {
                 toast(tx("이 기기에서는 가상 조리개를 쓸 수 없습니다 (Google Play 서비스 필요)"))
-                if (mode == CaptureMode.APERTURE && !modeAvailable(mode)) changeMode(CaptureMode.mapTo(CaptureMode.PROGRAM, assist.expertModes))
+                if (mode == CaptureMode.APERTURE && !modeAvailable(mode)) changeMode(CaptureMode.mapTo(CaptureMode.PROGRAM, expertModes))
                 dropSlrAv()
             }
             pushBokeh()
@@ -610,7 +612,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         manual = manualFor(m, manual)
         tapShadows = 0f; tapAdjustVisible = false
         engine.updateTweaks(effTweaks, assist.shutterSound)
-        if (!assist.expertModes) showModeHint(m)
+        if (!expertModes) showModeHint(m)
         peeking = false
         holdTutorial = if (m.holdView && !prefs.holdTutorialSeen(m)) m else null
         reconfigure()
@@ -620,7 +622,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
      * The exposure program in force: the mode itself, or for 프로 동영상 in the 전문 set the chosen P / Av / Tv / M
      * (Av needs a lens with more than one f-stop — video has no virtual aperture — and falls back to P otherwise).
      */
-    val exposureProgram: CaptureMode get() = if (mode == CaptureMode.PRO_VIDEO && assist.expertModes) {
+    val exposureProgram: CaptureMode get() = if (mode == CaptureMode.PRO_VIDEO && expertModes) {
         if (videoProgram == CaptureMode.APERTURE && !videoProgramAvailable(videoProgram)) CaptureMode.PROGRAM else videoProgram
     } else if (mode == CaptureMode.SLR) {
         if (slrProgram == CaptureMode.APERTURE && !modeAvailable(CaptureMode.APERTURE)) CaptureMode.PROGRAM else slrProgram
@@ -650,14 +652,13 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- shooting modes (일반 set / 전문 set: 스마트 · 일반 · P · Av · Tv · M)
     /** Modes on the bar / dial, in order. */
     val modes: List<CaptureMode> get() = when {
-        // RealCam 심플: only night · photo · video (the 전문 set's 일반 stands in for 사진)
-        dev.procam.ui.Themes.skin == dev.procam.ui.Skin.SIMPLE ->
-            listOf(CaptureMode.NIGHT, if (assist.expertModes) CaptureMode.AUTO else CaptureMode.PHOTO, CaptureMode.VIDEO)
-        // SLR on camera themes (전문 set), 스냅샷 on classic themes (both sets)
-        assist.expertModes -> CaptureMode.EXPERT_SET.let { s ->
-            when (dev.procam.ui.Themes.skin.family) {
-                dev.procam.ui.SkinFamily.CAMERA -> s.toMutableList().apply { add(indexOf(CaptureMode.MANUAL) + 1, CaptureMode.SLR) }
-                dev.procam.ui.SkinFamily.CLASSIC -> s.toMutableList().apply { add(indexOf(CaptureMode.AUTO) + 1, CaptureMode.SNAP) }
+        // RealCam 심플: only night · photo · video, always the 일반 set (the 전문 set is greyed out there)
+        dev.procam.ui.Themes.skin == dev.procam.ui.Skin.SIMPLE -> listOf(CaptureMode.NIGHT, CaptureMode.PHOTO, CaptureMode.VIDEO)
+        // SLR on camera themes and RealCam PRO (전문 set), 스냅샷 on classic themes (both sets)
+        expertModes -> CaptureMode.EXPERT_SET.let { s ->
+            when {
+                dev.procam.ui.Themes.skin.hasSlr -> s.toMutableList().apply { add(indexOf(CaptureMode.MANUAL) + 1, CaptureMode.SLR) }
+                dev.procam.ui.Themes.skin.family == dev.procam.ui.SkinFamily.CLASSIC -> s.toMutableList().apply { add(indexOf(CaptureMode.AUTO) + 1, CaptureMode.SNAP) }
                 else -> s
             }
         }
@@ -666,9 +667,14 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         else -> CaptureMode.NORMAL_SET
     }
 
+    /** The 전문 set is in use: chosen in settings, and not on RealCam 심플 (which keeps the choice for other themes). */
+    val expertModes: Boolean get() = assist.expertModes && dev.procam.ui.Themes.skin != dev.procam.ui.Skin.SIMPLE
+    /** RealCam 심플 has no 전문 set (the chip is greyed out). */
+    val expertModesLocked: Boolean get() = dev.procam.ui.Themes.skin == dev.procam.ui.Skin.SIMPLE
+
     /** Switch between the 일반 and 전문 mode sets, landing on the closest mode of the new set. */
     fun setExpertModes(on: Boolean) {
-        if (recording || on == assist.expertModes) return
+        if (recording || expertModesLocked || on == assist.expertModes) return
         updateAssist(assist.copy(expertModes = on))
         val target = CaptureMode.mapTo(mode, on).let { if (modeAvailable(it)) it else CaptureMode.mapTo(CaptureMode.PROGRAM, on) }
             .let { if (it in modes) it else modes[1] }
@@ -730,7 +736,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
             )
             CaptureMode.PRO_VIDEO -> {
                 val frame = 1_000_000_000L / video.fps.coerceAtLeast(1)
-                when (if (assist.expertModes) videoProgram else CaptureMode.PRO) {
+                when (if (expertModes) videoProgram else CaptureMode.PRO) {
                     CaptureMode.PROGRAM -> base.copy(shutterAuto = true, aperture = 0f)
                     CaptureMode.APERTURE -> base.copy(shutterAuto = true,
                         aperture = if (!variable) 0f else if (cur.aperture > 0f) cur.aperture else lens?.apertures?.minOrNull() ?: 0f)
@@ -1468,6 +1474,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Relative zoom [rel] as a 35 mm-equivalent focal length (front camera: its own focal length). */
     fun mmOf(rel: Float): Int = (if (lens?.isFront == true) (lens?.equivFocal ?: 24f) * rel / (lens?.relZoom ?: 1f) else mainMm * rel).roundToInt()
+    /** Relative zoom of a 35 mm-equivalent focal length (inverse of [mmOf], without its rounding: the 50 key lands on 50, not 51). */
+    fun relOfMm(mm: Int): Float = if (mm == mmOf(1f)) 1f   // the lens's own key stays exactly 1× (22 on a 22.4 mm main)
+        else mm / (if (lens?.isFront == true) (lens?.equivFocal ?: 24f) / (lens?.relZoom ?: 1f) else mainMm).coerceAtLeast(1f)
 
     /** Field of view [t] through the automatic lens system (leaves a physical / hidden id or the front camera). */
     fun pickFocal(t: Float) {
@@ -1510,6 +1519,26 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     companion object { const val CUSTOM_ID = "custom" }
 
     val currentRelativeZoom: Float get() = (lens?.relZoom ?: 1f) * manual.zoom
+
+    /** 엑스퍼트 theme, photo modes, not recording: digital zoom becomes a bright-line frame ([dev.procam.camera.FrameZoom]). */
+    val frameZoomAllowed: Boolean get() = dev.procam.ui.Themes.skin == dev.procam.ui.Skin.EXPERT && mode.isStill && !recording
+    /**
+     * Frames stop at the next optical lens (in the current lens's zoom; 0 = frames off): the S24 Ultra's 75 key is past the
+     * 3× telephoto, so it really zooms there and the still comes from the telephoto instead of a crop of the wide sensor.
+     */
+    val frameLimit: Float get() {
+        val l = lens ?: return 0f
+        if (!frameZoomAllowed) return 0f
+        // listed back lenses + the logical camera's own lenses (the S24 Ultra's telephoto is only inside camera 0)
+        val optics = lenses.filter { !it.isFront }.map { it.relZoom } + lenses.flatMap { c -> c.subMm.map { it / mainMm } }
+        val next = optics.filter { it > l.relZoom * 1.05f }.minOrNull() ?: return Float.POSITIVE_INFINITY
+        return next / l.relZoom
+    }
+    /** The photo's zoom over the lens's own view while the frame is shown (null = the picture itself is zoomed). */
+    val frameZoom: Float? get() {
+        val l = lens ?: return null
+        return manual.zoom.takeIf { dev.procam.camera.FrameZoom.framed(frameLimit, l.isFront, l.equivFocal, it) }
+    }
 
     // ---------------- gallery thumbnail
     private fun loadThumb(uri: Uri) {

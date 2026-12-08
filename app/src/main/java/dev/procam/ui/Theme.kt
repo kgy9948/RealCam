@@ -75,7 +75,7 @@ enum class SkinFamily(val label: String, val note: String) {
 enum class Skin(val label: String, val family: SkinFamily, val note: String) {
     STANDARD(tx("스탠다드"), SkinFamily.REALCAM, tx("RealCam 고유 구성 · 요약 알약 상단바 · 앰버 포인트")),
     SIMPLE(tx("RealCam 심플"), SkinFamily.REALCAM, tx("꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면")),
-    PRO("RealCam PRO", SkinFamily.REALCAM, tx("노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · 앰버·시안 포인트 · 항상 다크")),
+    PRO("RealCam PRO", SkinFamily.REALCAM, tx("노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크")),
     GALAXY(tx("은하수"), SkinFamily.MOBILE, tx("아이콘 줄 상단바 · 동그란 줌 버튼 · 알약 모드 탭 · 펼치는 목록 메뉴 · 블루 포인트")),
     GALAXY_CLASSIC(tx("은하수 클래식"), SkinFamily.MOBILE, tx("옛 휴대폰 카메라 · 반투명 검은 바 · 사각 아이콘 · 카메라/동영상 스위치 · 유광 셔터")),
     BANANA(tx("바나나"), SkinFamily.MOBILE, tx("최소 상단바 · 셔터 위 컨트롤 줄 · 노란 포인트 · 굵은 링 셔터")),
@@ -83,7 +83,7 @@ enum class Skin(val label: String, val family: SkinFamily, val note: String) {
     MODERN(tx("모던"), SkinFamily.MOBILE, tx("머티리얼 토널 버튼 · 세그먼트 메뉴 · 셔터 아래 모드 칩")),
     MIRAGE(tx("미라지"), SkinFamily.CAMERA, tx("미러리스 정보 화면 · Fn 메뉴 격자 · mm 줌 바 · 주황 하이라이트")),
     VERDICT(tx("버딕트"), SkinFamily.CAMERA, tx("DSLR 라이브뷰 · Q 빠른 제어 · 노출 레벨 눈금 · W/T 줌 버튼 · 빨간 포인트")),
-    EXPERT(tx("엑스퍼트"), SkinFamily.CAMERA, tx("레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 28·35·50·75 화각 프레임 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴")),
+    EXPERT(tx("엑스퍼트"), SkinFamily.CAMERA, tx("레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 디지털 줌은 넓은 화면 위 28·35·50·75 화각 프레임선 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴")),
     EXPERT_LITE(tx("엑스퍼트 라이트"), SkinFamily.CAMERA, tx("하이브리드 미러리스 · Q.MENU 띠와 값 드럼 · 화각 눈금 줌 · 모드 다이얼 · 왼쪽 탭 메뉴 · 레드 포인트")),
     SILHOUETTE(tx("실루엣"), SkinFamily.CLASSIC, tx("똑딱이 필름 카메라 · 컷 수 창 · 렌즈 링 줌 · 슬라이드 모드 스위치 · 설명서 메뉴")),
     FIND(tx("파인드"), SkinFamily.CLASSIC, tx("레인지파인더 · 상판 셔터·ISO·EV 다이얼 · 필름 시뮬레이션 · 원형 모드 다이얼")),
@@ -103,6 +103,9 @@ enum class Skin(val label: String, val family: SkinFamily, val note: String) {
 
     /** 화면 방향 "테마를 따라감": camera-like themes are held sideways (the half-frame camera shoots upright frames). */
     val landscapeDefault: Boolean get() = ((family == SkinFamily.CAMERA || family == SkinFamily.CLASSIC) && this != HALF && this != INSTANT) || this == GLASS
+
+    /** SLR mode (전문 set) on the camera themes and RealCam PRO. */
+    val hasSlr: Boolean get() = family == SkinFamily.CAMERA || this == PRO
 
     /** Camera skins are dark only. */
     val darkOnly: Boolean get() = family == SkinFamily.CAMERA || this == PRO

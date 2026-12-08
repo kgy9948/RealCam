@@ -232,11 +232,12 @@ private fun Home(vm: CameraViewModel, frame: SetFrame, list: Boolean, open: (Pag
     val a = vm.assist
     // 일반/전문 mode set lives at the very top of settings (no switch button on the camera screen)
     Group {
-        Choice(tx("촬영 모드 구성"), if (a.expertModes) tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상 · 프로 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다 (돌리면 설명 카드 → 그대로 두거나 화면 탭).")
+        Choice(tx("촬영 모드 구성"), if (vm.expertModesLocked) tx("RealCam 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).")
+            else if (a.expertModes) tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상 · 프로 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다 (돌리면 설명 카드 → 그대로 두거나 화면 탭).")
             else tx("야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밉니다.") +
             if (vm.recording) tx(" (녹화 중에는 바꿀 수 없습니다)") else "") {
-            Chip(tx("일반 모드"), !a.expertModes, enabled = !vm.recording) { vm.setExpertModes(false) }
-            Chip(tx("전문 모드"), a.expertModes, enabled = !vm.recording) { vm.setExpertModes(true) }
+            Chip(tx("일반 모드"), !vm.expertModes, enabled = !vm.recording) { vm.setExpertModes(false) }
+            Chip(tx("전문 모드"), vm.expertModes, enabled = !vm.recording && !vm.expertModesLocked) { vm.setExpertModes(true) }
         }
     }
     if (list) {

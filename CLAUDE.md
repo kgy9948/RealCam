@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.0.2 (versionCode 13; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.0.3 (versionCode 14; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -43,13 +43,28 @@ report says so — say what was not checked on device when delivering.
   pages in English (`en_*.png`). Long English labels: ModeSlideSwitch shrinks to 10 sp with ≥10 modes, LensCard allows 2 lines.
 
 ## SLR / 스냅샷 (hold-to-view modes)
-- `CaptureMode.SLR` (camera skins, expert set, after MANUAL; `slrProgram` P/Av/Tv/M, pref "slrprog") and `CaptureMode.SNAP`
+- `CaptureMode.SLR` (`Skin.hasSlr`: camera skins + RealCam PRO, expert set, after MANUAL; `slrProgram` P/Av/Tv/M, pref "slrprog") and `CaptureMode.SNAP`
   (classic skins, normal + expert; auto + EV/flash). `mode.holdView` true for both.
 - Screen: `HoldInfoScreen` (ui/RealConnect.kt) draws the DISP info panel over the viewfinder (live picture hidden) and edits through
   `RemoteHost.applyCommand` (`InfoLink`). Shutter (CameraScreen): held = `vm.peeking` (live view), release after ≥250 ms = shoot,
   push > 44 dp along the bar = cancel. Uses pointer event `uptimeMillis` (SystemClock does not move in Robolectric).
 - First use: `HoldTutorial` card (Prefs "tut.<MODE>"). Volume keys / RealConnect shutter still shoot directly.
 - `exposureProgram` returns `slrProgram` in SLR; `dropSlrAv()` leaves Av when the virtual aperture is UNAVAILABLE.
+
+## Mode sets per skin / 엑스퍼트 frame zoom
+- RealCam 심플 never uses the 전문 set: `vm.expertModes` = `assist.expertModes && skin != SIMPLE` (use it, not `assist.expertModes`,
+  for anything the camera screen does); the stored choice stays for other skins. Settings / setup guide grey out 전문 there
+  (`vm.expertModesLocked`), `setExpertModes` refuses it. Simple's modes are always 야간 · 사진 · 동영상.
+- 엑스퍼트 digital zoom (`camera/FrameZoom.kt`): in still modes, not recording, a zoom > 1.01× of the lens up to 77 mm-eq AND below the
+  next optical lens (`vm.frameLimit`: listed back lenses + `LensCaps.subMm`, the logical camera's own lenses, which are loaded even
+  when physical lenses are not listed — the S24 Ultra's telephoto is only inside camera 0) keeps the
+  PREVIEW at the lens's own view (`CameraEngine.viewZoom`, `setFrameZoom` from a snapshotFlow of `vm.frameZoomAllowed`) and
+  `ExpertZoomFrame` (Skins4.kt) draws the white frame + dimmed outside + "50mm". Stills still use the real zoom
+  (`applyCommon(still = true)` / `applyExt(still = true)`), ZSL off while framed (a ZSL frame would carry the preview zoom).
+  Tap-to-focus maps through `viewZoom`. Test: `v28FrameZoom`. Checked on the S24 Ultra 2026-12-09: 35 · 50 are frames (still from
+  the main sensor at the real zoom, strap says 50mm), 75 really zooms (a framed 75 gave a main-sensor crop: the HAL keeps the
+  preview's lens for a single still). `vm.relOfMm` turns the mm keys into zoom without `mmOf` rounding (the 50 key used to land
+  on 51) and keeps the lens's own key at exactly 1×.
 
 ## Gotchas
 - A `var x … private set` property generates `setX`; a public `fun setX(...)` then clashes on the JVM — use another name.

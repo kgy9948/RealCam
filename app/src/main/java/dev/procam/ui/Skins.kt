@@ -624,7 +624,7 @@ private fun ZoomRocker(vm: CameraViewModel, onLensPicker: () -> Unit) {
 @Composable
 fun SkinModes(skin: Skin, vm: CameraViewModel, dial: DialState) {
     when {
-        skin.usesModeDial(vm.assist.expertModes) -> SkinModeDial(vm, dial)
+        skin.usesModeDial(vm.expertModes) -> SkinModeDial(vm, dial)
         skin == Skin.GALAXY -> ModeCarousel(vm, ModeStripStyle.PILL)
         skin == Skin.BANANA -> ModeCarousel(vm, ModeStripStyle.CAPS)
         skin == Skin.MODERN -> ModeSegmented(vm)
