@@ -550,7 +550,7 @@ private fun TopBar(vm: CameraViewModel, rot: Float, panel: Panel, landscape: Boo
         Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoundIcon(Icons.Outlined.Settings, rot, desc = tx("설정"), onClick = onSettings)
+        UpdateDot(inset = 7.dp) { RoundIcon(Icons.Outlined.Settings, rot, desc = tx("설정"), onClick = onSettings) }
         Spacer(Modifier.weight(1f))
         if (lens?.hasFlash == true || vm.screenFlashAvailable) {
             val icon = when (m.flash) {

@@ -60,7 +60,7 @@ internal fun ExpertTop(vm: CameraViewModel, quickOpen: Boolean, onSettings: () -
         TextKey("FAV", onQuick, color = if (quickOpen) Themes.p.chipSelInk else Ink, bg = if (quickOpen) Themes.p.chipSel else Color.Transparent,
             border = Ink.copy(alpha = 0.45f), weight = FontWeight.Medium, size = 11, tag = "skinQuick")
         Spacer(Modifier.width(6.dp))
-        TextKey("MENU", onSettings, border = Ink.copy(alpha = 0.45f), weight = FontWeight.Medium, size = 11, tag = "skinMenu")
+        UpdateDot { TextKey("MENU", onSettings, border = Ink.copy(alpha = 0.45f), weight = FontWeight.Medium, size = 11, tag = "skinMenu") }
     }
 }
 
@@ -81,7 +81,7 @@ internal fun ExpertLiteTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, 
         TextKey("Q.MENU", onQuick, color = if (quickOpen) Color.White else Ink, bg = if (quickOpen) Accent else Color(0xFF2A2A2A),
             size = 11, tag = "skinQuick")
         Spacer(Modifier.width(4.dp))
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 38.dp, onClick = onSettings)
+        UpdateDot(inset = 6.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 38.dp, onClick = onSettings) }
     }
 }
 

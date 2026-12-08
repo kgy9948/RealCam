@@ -1568,6 +1568,35 @@ class UiSnapshotTest {
         rule.runOnUiThread { vm.liveInfo = dev.procam.camera.LiveInfo() }
     }
 
+    /** Update check: red dot on every skin's settings key + banner at the top of 설정 when GitHub has a newer release. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v27UpdateDot() {
+        check(UpdateCheck.newer("1.0.10", "1.0.9") && UpdateCheck.newer("v1.1", "1.0.0") && !UpdateCheck.newer("1.0.0", "1.0.0") && !UpdateCheck.newer("1.0.0", "1.0.1"))
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        rule.runOnUiThread { UpdateCheck.current = "1.0.0"; UpdateCheck.latest = "1.0.0" }
+        check(rule.onAllNodesWithTag("updateDot").fetchSemanticsNodes().isEmpty()) { "no dot when up to date" }
+        rule.runOnUiThread { UpdateCheck.latest = "1.0.1" }
+        for (skin in dev.procam.ui.Skin.values()) {
+            rule.runOnUiThread { vm.setSkin(skin) }
+            rule.mainClock.advanceTimeBy(5000)
+            snap("v27_${skin.name.lowercase()}")
+        }
+        for (skin in listOf(dev.procam.ui.Skin.STANDARD, dev.procam.ui.Skin.GALAXY)) {
+            rule.runOnUiThread { vm.setSkin(skin) }
+            rule.mainClock.advanceTimeBy(1000)
+            val byDesc = rule.onAllNodesWithContentDescription("설정").fetchSemanticsNodes()
+            if (byDesc.isNotEmpty()) rule.onAllNodesWithContentDescription("설정")[0].performClick() else rule.onNodeWithTag("skinMenu").performClick()
+            rule.onNodeWithTag("updateBanner").assertExists()
+            snap("v27_settings_${skin.name.lowercase()}")
+            repeat(4) { if (rule.onAllNodesWithTag("settingsRoot").fetchSemanticsNodes().isNotEmpty()) rule.onAllNodesWithContentDescription("뒤로")[0].performClick() }
+        }
+        rule.runOnUiThread { UpdateCheck.latest = null; vm.setSkin(dev.procam.ui.Skin.STANDARD) }
+    }
+
     /** Round mode dial (FIND · PRISM · METAL): 10 stops in the 전문 set with 스냅샷 must not overlap. */
     @Test
     @Config(qualifiers = "w360dp-h780dp-xxhdpi")

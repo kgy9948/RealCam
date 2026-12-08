@@ -88,7 +88,7 @@ private fun SimpleTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSet
             SkinIcon(flashIcon(vm.manual.flash), rot, tx("플래시"), tint = if (vm.manual.flash != FlashMode.OFF) Accent else Ink) { vm.cycleFlash() }
         Spacer(Modifier.weight(1f))
         SkinIcon(Icons.Filled.MoreHoriz, rot, tx("빠른 설정"), tint = if (quickOpen) Accent else Ink, onClick = onQuick)
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), onClick = onSettings)
+        UpdateDot(inset = 7.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), onClick = onSettings) }
     }
 }
 
@@ -108,7 +108,7 @@ private fun MediumTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSet
         BatteryGlyph(bat, p.dim)
         Spacer(Modifier.width(8.dp))
         SkinIcon(Icons.Filled.GridView, rot, tx("빠른 설정"), tint = if (quickOpen) p.accent else p.ink, size = 36.dp, onClick = onQuick)
-        TextKey("MENU", onSettings, color = p.ink, weight = FontWeight.Light, size = 12, tag = "skinMenu")
+        UpdateDot { TextKey("MENU", onSettings, color = p.ink, weight = FontWeight.Light, size = 12, tag = "skinMenu") }
     }
 }
 
@@ -126,7 +126,7 @@ private fun SnapTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSetti
         Spacer(Modifier.width(8.dp))
         TextKey("ADJ", onQuick, color = if (quickOpen) p.onAccent else p.accent, bg = if (quickOpen) p.accent else Color.Transparent,
             border = p.accent, size = 11, tag = "skinQuick")
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings)
+        UpdateDot(inset = 5.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings) }
     }
 }
 
@@ -177,7 +177,7 @@ private fun YellowTop(vm: CameraViewModel, quickOpen: Boolean, onSettings: () ->
             contentAlignment = Alignment.Center,
         ) { Text("i", color = if (quickOpen) p.onAccent else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif) }
         Spacer(Modifier.width(6.dp))
-        TextKey("MENU", onSettings, color = p.accent, border = p.accent.copy(alpha = 0.6f), size = 11, tag = "skinMenu")
+        UpdateDot { TextKey("MENU", onSettings, color = p.accent, border = p.accent.copy(alpha = 0.6f), size = 11, tag = "skinMenu") }
     }
 }
 
@@ -198,7 +198,7 @@ private fun PanelTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSett
         Spacer(Modifier.width(6.dp))
         TextKey("OK", onQuick, color = if (quickOpen) Color.White else Ink, bg = if (quickOpen) p.accent else Color(0xFF1B2028),
             border = Color(0xFF3A424E), size = 11, tag = "skinQuick")
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings)
+        UpdateDot(inset = 5.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings) }
     }
 }
 
@@ -238,7 +238,7 @@ private fun MetalTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSett
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TextKey("Q", onQuick, color = if (quickOpen) p.onAccent else Color(0xFF1A1A1A), bg = if (quickOpen) p.accent else Color(0xFFE6E6E2),
                 border = Color(0xFF555555), size = 11, tag = "skinQuick")
-            Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFF1A1A1A)).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") },
+            Box(Modifier.updateDot().size(28.dp).clip(CircleShape).background(Color(0xFF1A1A1A)).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") },
                 contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Settings, null, tint = Color(0xFFE6E6E2), modifier = Modifier.size(16.dp).rotate(rot)) }
         }
     }
@@ -307,7 +307,7 @@ private fun HalfTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSetti
         if (vm.lens?.hasFlash == true || vm.screenFlashAvailable) {
             SkinIcon(flashIcon(vm.manual.flash), rot, tx("플래시"), tint = if (vm.manual.flash != FlashMode.OFF) p.accent else Color(0xFFEDEAE3), size = 34.dp) { vm.cycleFlash() }
         }
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), tint = Color(0xFFEDEAE3), size = 34.dp, onClick = onSettings)
+        UpdateDot(inset = 4.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), tint = Color(0xFFEDEAE3), size = 34.dp, onClick = onSettings) }
         @Suppress("UNUSED_VARIABLE") val f = onFilter
     }
 }

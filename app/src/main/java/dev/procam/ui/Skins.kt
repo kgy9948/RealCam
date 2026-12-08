@@ -267,7 +267,7 @@ fun SkinTopBar(skin: Skin, vm: CameraViewModel, rot: Float, quickOpen: Boolean, 
 @Composable
 private fun GalaxyTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSettings: () -> Unit, onQuick: () -> Unit, onFilter: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), onClick = onSettings)
+        UpdateDot(inset = 7.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), onClick = onSettings) }
         if (vm.lens?.hasFlash == true || vm.screenFlashAvailable)
             SkinIcon(flashIcon(vm.manual.flash), rot, tx("플래시"), tint = if (vm.manual.flash != FlashMode.OFF) Accent else Ink) { vm.cycleFlash() }
         if (!vm.mode.isVideo) {
@@ -303,7 +303,7 @@ private fun BananaTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSet
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Filled.KeyboardArrowDown, null, tint = if (quickOpen) Themes.p.chipSelInk else Ink, modifier = Modifier.size(20.dp).rotate(if (quickOpen) 0f else 180f)) }
         Spacer(Modifier.weight(1f))
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, bg = Chip, onClick = onSettings)
+        UpdateDot { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, bg = Chip, onClick = onSettings) }
     }
 }
 
@@ -320,7 +320,7 @@ private fun ModernTop(rot: Float, quickOpen: Boolean, onSettings: () -> Unit, on
             Text(tx("  설정 패널"), color = if (quickOpen) Themes.p.chipSelInk else Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.weight(1f))
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 44.dp, bg = Themes.p.plate, shape = RoundedCornerShape(16.dp), onClick = onSettings)
+        UpdateDot { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 44.dp, bg = Themes.p.plate, shape = RoundedCornerShape(16.dp), onClick = onSettings) }
     }
 }
 
@@ -329,7 +329,7 @@ private fun ModernTop(rot: Float, quickOpen: Boolean, onSettings: () -> Unit, on
 private fun MirageTop(vm: CameraViewModel, quickOpen: Boolean, onSettings: () -> Unit, onQuick: () -> Unit) {
     val bat = rememberBattery()
     Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextKey("MENU", onSettings, border = Ink.copy(alpha = 0.5f), size = 11, tag = "skinMenu")
+        UpdateDot { TextKey("MENU", onSettings, border = Ink.copy(alpha = 0.5f), size = 11, tag = "skinMenu") }
         Spacer(Modifier.width(8.dp))
         ModeGlyph(vm.mode, Color.Black, 13.sp, Modifier.background(Ink).padding(horizontal = 5.dp, vertical = 1.dp), FontWeight.Black)
         Text("  " + photoSummary(vm), color = Ink, fontSize = 12.sp, maxLines = 1)
@@ -356,7 +356,7 @@ private fun VerdictTop(vm: CameraViewModel, onSettings: () -> Unit) {
         Spacer(Modifier.weight(1f))
         BatteryGlyph(bat, Ink)
         Spacer(Modifier.width(10.dp))
-        TextKey("MENU", onSettings, color = Color.White, bg = Accent, size = 11, tag = "skinMenu")
+        UpdateDot { TextKey("MENU", onSettings, color = Color.White, bg = Accent, size = 11, tag = "skinMenu") }
     }
 }
 
@@ -371,7 +371,7 @@ private fun SilhouetteTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, o
         drawLine(Color(0xFFC9A777), Offset(0f, size.height - 1.5f), Offset(size.width, size.height - 1.5f), 3f)
     }) {
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFF1DDB4), Color(0xFF9C7A45))))
+            Box(Modifier.updateDot().size(38.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFF1DDB4), Color(0xFF9C7A45))))
                 .clickable(onClick = onSettings).semantics { contentDescription = tx("설정") }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, null, tint = Color(0xFF3A2717), modifier = Modifier.size(20.dp).rotate(rot))
             }
@@ -443,7 +443,7 @@ private fun FindTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSetti
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextKey("Q", onQuick, color = if (quickOpen) p.chipSelInk else Ink, bg = if (quickOpen) p.chipSel else Color.Transparent,
                     border = Ink.copy(alpha = 0.5f), size = 11, tag = "skinQuick")
-                Box(Modifier.size(28.dp).clip(RoundedCornerShape(4.dp)).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") },
+                Box(Modifier.updateDot().size(28.dp).clip(RoundedCornerShape(4.dp)).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") },
                     contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Settings, null, tint = Ink, modifier = Modifier.size(18.dp).rotate(rot)) }
             }
             TextKey(if (dev.procam.L.en) vm.currentPreset.name.take(9) else tx("필름 ") + vm.currentPreset.name.take(5), onFilter, color = p.lcdInk, bg = p.lcd, size = 10)
@@ -518,7 +518,7 @@ private fun CeramicTop(vm: CameraViewModel, onSettings: () -> Unit, onQuick: () 
         Spacer(Modifier.width(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ChunkyKey("MENU", Modifier.size(width = 56.dp, height = 25.dp), tag = "skinQuick", onClick = onQuick)
-            ChunkyKey("SET", Modifier.size(width = 56.dp, height = 25.dp), tag = "skinMenu", onClick = onSettings)
+            UpdateDot { ChunkyKey("SET", Modifier.size(width = 56.dp, height = 25.dp), tag = "skinMenu", onClick = onSettings) }
         }
     }
 }

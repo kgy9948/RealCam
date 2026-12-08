@@ -86,5 +86,6 @@ class RealCamApp : Application() {
     override fun onCreate() {
         super.onCreate()
         L.init(this)
+        UpdateCheck.init(this)
     }
 }

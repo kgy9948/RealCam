@@ -110,7 +110,7 @@ private fun ProTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSettin
         Spacer(Modifier.width(6.dp))
         TextKey("Q", onQuick, color = if (quickOpen) p.onAccent else p.accent, bg = if (quickOpen) p.accent else Color.Transparent,
             border = p.accent, size = 12, tag = "skinQuick")
-        SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings)
+        UpdateDot(inset = 5.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), size = 36.dp, onClick = onSettings) }
     }
 }
 
@@ -155,7 +155,7 @@ private fun GalaxyClassicTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean
         Modifier.fillMaxWidth().height(54.dp).background(Color.Black.copy(alpha = if (Themes.dark) 0.55f else 0.78f)).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
     ) {
-        sq(Icons.Outlined.Settings, tx("설정"), onClick = onSettings)
+        UpdateDot { sq(Icons.Outlined.Settings, tx("설정"), onClick = onSettings) }
         if (vm.lens?.hasFlash == true || vm.screenFlashAvailable) sq(flashIcon(vm.manual.flash), tx("플래시"), vm.manual.flash != FlashMode.OFF) { vm.cycleFlash() }
         sq(Icons.Filled.Cameraswitch, tx("카메라 전환")) { if (!vm.recording) vm.flipCamera() }
         sq(Icons.Filled.Tune, tx("빠른 설정"), quickOpen, onQuick)
@@ -191,7 +191,7 @@ private fun BananaClassicTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean
             Spacer(Modifier.weight(1f))
             pill(tx("빠른 설정"), quickOpen, "skinQuick", onQuick) { Text(tx("옵션"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
             Spacer(Modifier.weight(1f))
-            pill(tx("설정"), onClick = onSettings) { Icon(Icons.Outlined.Settings, null, tint = Color.White, modifier = Modifier.size(17.dp).rotate(rot)) }
+            UpdateDot { pill(tx("설정"), onClick = onSettings) { Icon(Icons.Outlined.Settings, null, tint = Color.White, modifier = Modifier.size(17.dp).rotate(rot)) } }
             Spacer(Modifier.width(6.dp))
             pill(tx("카메라 전환"), onClick = { if (!vm.recording) vm.flipCamera() }) {
                 Icon(Icons.Filled.Cameraswitch, null, tint = Color.White, modifier = Modifier.size(17.dp).rotate(rot))
@@ -242,7 +242,7 @@ private fun PrismTop(vm: CameraViewModel, quickOpen: Boolean, onSettings: () -> 
         Spacer(Modifier.width(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             PrismKey("INFO", quickOpen, "skinQuick", onQuick)
-            PrismKey("MENU", false, "skinMenu", onSettings)
+            UpdateDot { PrismKey("MENU", false, "skinMenu", onSettings) }
         }
     }
 }
@@ -286,7 +286,7 @@ private fun TileTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSetti
         if (vm.lens?.hasFlash == true || vm.screenFlashAvailable) cap(flashIcon(vm.manual.flash), tx("플래시"), vm.manual.flash != FlashMode.OFF) { vm.cycleFlash() }
         cap(Icons.Outlined.AutoAwesomeMotion, tx("필터"), vm.filterId != "original", onFilter)
         cap(Icons.Filled.Tune, tx("빠른 설정"), quickOpen, onQuick)
-        cap(Icons.Outlined.Settings, tx("설정"), onClick = onSettings)
+        UpdateDot(inset = 10.dp) { cap(Icons.Outlined.Settings, tx("설정"), onClick = onSettings) }
     }
 }
 
@@ -314,7 +314,7 @@ private fun TerminalTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onS
             if (vm.lens?.hasFlash == true || vm.screenFlashAvailable)
                 SkinIcon(flashIcon(vm.manual.flash), rot, tx("플래시"), tint = if (vm.manual.flash != FlashMode.OFF) p.accent else Color.White, size = 34.dp) { vm.cycleFlash() }
             SkinIcon(Icons.Outlined.AutoAwesomeMotion, rot, tx("필터"), tint = if (vm.filterId != "original") p.accent else Color.White, size = 34.dp, onClick = onFilter)
-            SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), tint = Color.White, size = 34.dp, onClick = onSettings)
+            UpdateDot(inset = 4.dp) { SkinIcon(Icons.Outlined.Settings, rot, tx("설정"), tint = Color.White, size = 34.dp, onClick = onSettings) }
         }
     }
 }

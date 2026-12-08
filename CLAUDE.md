@@ -92,6 +92,10 @@ report says so — say what was not checked on device when delivering.
   skin: place BOTTOM* in the column above the zoom bar, RIGHT / TOP / TOP_END float via `SkinFloatingHints`; `SkinSlider` draws 13 looks).
   New skins need a row in both `when`s. `UiSnapshotTest.v26SkinHints` fakes a dark scene through `vm.liveInfo` (internal set).
 - Round mode dial (`ModeRoundDial`, FIND · PRISM · METAL): labels shrink to their arc slot (10 stops = expert set + 스냅샷); `v25RoundDial`.
+- Update check: `UpdateCheck.kt` (GitHub API releases/latest of kgy9948/RealCam, every 6 h from MainActivity.onResume, prefs "upd.*",
+  skipped under Robolectric). `ui/UpdateUi.kt`: `UpdateDot(inset)` wraps every skin's settings key (Box keys use `Modifier.updateDot()`),
+  `UpdateBanner` sits above FrameSwitch on the first settings page; toggle + 지금 확인 on 설정 › 정보. New skins: wrap their settings key. `v27UpdateDot`.
+  The dot only lights when a release tag is newer than versionName, so ship real updates as a new version with `publish.ps1 -Release`.
 - 창도 함께 회전 (`AssistSettings.windowTurn`, "a.winTurn", default on, design page under 자동 회전): off = window stays
   portrait and only the app turns (pre-1.0.0 behaviour), for comparing the feel.
 - 자동 종료 (`AssistSettings.autoOffMin`, "a.autoOff", default 5, 0 = off): MainActivity `onUserInteraction` + a 10 s check;

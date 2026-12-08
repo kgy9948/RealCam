@@ -1,6 +1,7 @@
 package dev.procam.ui
 
 
+import dev.procam.UpdateCheck
 import dev.procam.tx
 import dev.procam.txf
 import dev.procam.media.SaveTarget
@@ -136,7 +137,7 @@ fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onCl
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.widthIn(max = maxW).fillMaxSize().testTag("settingsScroll").trackFling(fling)
                     .verticalScroll(scrolls.getOrPut(p) { ScrollState(0) }, flingBehavior = fling).padding(bottom = 40.dp)) {
-                    if (p == null) FrameSwitch(vm)
+                    if (p == null) { UpdateBanner(); FrameSwitch(vm) }
                     when (p) {
                         null -> Home(vm, frame, list) { page = it }
                         Page.PHOTO -> PhotoPage(vm)
@@ -173,6 +174,7 @@ fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onCl
                     // navigation pane: the first page with its page list, the chosen page beside it
                     Box(Modifier.width(300.dp).fillMaxHeight()) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                            UpdateBanner()
                             FrameSwitch(vm)
                             FramePageList(frame, pages, { pageSummary(vm, it) }, page) { page = it }
                         }
@@ -977,6 +979,25 @@ private fun RemotePage(vm: CameraViewModel) {
 @Composable
 private fun InfoPage(vm: CameraViewModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    Header(tx("업데이트"))
+    Group {
+        Toggle(tx("새 버전 알림"), tx("GitHub의 RealCam 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다."),
+            UpdateCheck.enabled, true) { UpdateCheck.setEnabled(ctx, it) }
+        Divider()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                when {
+                    UpdateCheck.available -> txf("지금 {0} · 새 버전 {1}", UpdateCheck.current, UpdateCheck.latest ?: "")
+                    UpdateCheck.latest != null -> txf("지금 {0} · 최신 버전입니다", UpdateCheck.current)
+                    else -> txf("지금 {0}", UpdateCheck.current)
+                },
+                color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f).testTag("updateStatus"),
+            )
+            Text(tx("지금 확인"), color = Themes.p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(50)).clickable(enabled = UpdateCheck.enabled) { UpdateCheck.check(ctx, force = true) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp))
+        }
+    }
     Header(tx("초기화"))
     Group {
         ResetRow(tx("촬영 설정 초기화"), tx("사진·동영상·트윅·필터·노출 값(ISO·셔터·조리개·가상 조리개)을 처음 상태로. 프리셋과 앱 설정(테마·보조 기능·저장 위치)은 그대로."),

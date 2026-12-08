@@ -138,7 +138,7 @@ private fun GlassTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSett
             Icon(Icons.Filled.GridView, null, tint = if (quickOpen) p.onAccent else Ink, modifier = Modifier.size(19.dp).rotate(rot))
         }
         Spacer(Modifier.width(8.dp))
-        Box(Modifier.size(40.dp).glass(CircleShape).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") }, contentAlignment = Alignment.Center) {
+        Box(Modifier.updateDot().size(40.dp).glass(CircleShape).clickable(onClick = onSettings).semantics { contentDescription = tx("설정") }, contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Settings, null, tint = Ink, modifier = Modifier.size(20.dp).rotate(rot))
         }
     }
@@ -181,7 +181,7 @@ private fun InstantTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onSe
             Spacer(Modifier.weight(1f))
             bodyKey("•••", quickOpen, tx("빠른 설정"), tag = "skinQuick", onClick = onQuick)
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(42.dp).clip(CircleShape).background(p.plate).border(2.dp, p.hairline, CircleShape).clickable(onClick = onSettings)
+            Box(Modifier.updateDot().size(42.dp).clip(CircleShape).background(p.plate).border(2.dp, p.hairline, CircleShape).clickable(onClick = onSettings)
                 .semantics { contentDescription = tx("설정") }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Settings, null, tint = p.ink, modifier = Modifier.size(21.dp).rotate(rot))
             }
