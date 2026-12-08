@@ -99,7 +99,7 @@ report says so — say what was not checked on device when delivering.
   설치 key (`UpdateInstall.kt`, 1.0.2): downloads the release's `.apk` asset (`UpdateCheck.latestApk`, prefs "upd.apk") to cache/update,
   checks package / newer versionCode / signing cert, then a PackageInstaller session; `UpdateInstallReceiver` (not exported) starts the
   system confirm screen. Needs REQUEST_INSTALL_PACKAGES; first time → ACTION_MANAGE_UNKNOWN_APP_SOURCES, `onResume` continues.
-  Every release must carry exactly one APK asset (publish.ps1 does) or the key falls back to the release page.
+  Every release must carry exactly one APK asset (publish.ps1 does) or the key falls back to the release page. Checked on the phone 2026-12-08: a build labelled 1.0.1 found v1.0.2, asked for 이 출처 허용, downloaded and updated itself (installer = dev.procam).
 - 창도 함께 회전 (`AssistSettings.windowTurn`, "a.winTurn", default on, design page under 자동 회전): off = window stays
   portrait and only the app turns (pre-1.0.0 behaviour), for comparing the feel.
 - 자동 종료 (`AssistSettings.autoOffMin`, "a.autoOff", default 5, 0 = off): MainActivity `onUserInteraction` + a 10 s check;
