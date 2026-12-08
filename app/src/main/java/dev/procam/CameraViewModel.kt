@@ -81,7 +81,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var customParams by mutableStateOf(prefs.loadCustom()); private set
     var editor by mutableStateOf<EditorState?>(null); private set
 
-    var liveInfo by mutableStateOf(LiveInfo()); private set
+    var liveInfo by mutableStateOf(LiveInfo()); internal set   // internal: UI tests fake a dark scene
     var histogram by mutableStateOf<Histogram?>(null); private set
     var activeSpec by mutableStateOf<SessionSpec?>(null); internal set
     var recording by mutableStateOf(false); private set

@@ -1542,6 +1542,50 @@ class UiSnapshotTest {
     }
 
     /** SLR (camera themes, 전문 set) and 스냅샷 (classic themes): info screen, hold the shutter to look, release to shoot, slide to cancel. */
+    /** Night hint + tap adjust (밝기 · 그림자) drawn and placed per theme; a dark scene is faked through liveInfo. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v26SkinHints() {
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        for (skin in testSkins()) {
+            val k = skin.name.lowercase()
+            rule.runOnUiThread { vm.setSkin(skin); vm.setExpertModes(false); vm.changeMode(CaptureMode.PHOTO) }
+            rule.mainClock.advanceTimeBy(5000)   // let the mode card fade
+            rule.runOnUiThread { vm.liveInfo = dev.procam.camera.LiveInfo(iso = 3200, exposureNs = 60_000_000L) }
+            check(vm.suggestNight) { "dark scene not faked" }
+            rule.onNodeWithTag("nightHint").assertExists()
+            rule.runOnUiThread { vm.changeTapShadows(0.4f); vm.setTapBrightness(0.7f) }
+            rule.waitForIdle()
+            rule.onNodeWithTag("tapAdjust").assertExists()
+            snap("v26_${k}_1_dark")
+            rule.runOnUiThread { vm.resetTapAdjust(); vm.changeMode(CaptureMode.NIGHT) }
+            rule.mainClock.advanceTimeBy(4500)
+            snap("v26_${k}_2_night")
+        }
+        rule.runOnUiThread { vm.liveInfo = dev.procam.camera.LiveInfo() }
+    }
+
+    /** Round mode dial (FIND · PRISM · METAL): 10 stops in the 전문 set with 스냅샷 must not overlap. */
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    fun v25RoundDial() {
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        for (skin in listOf(dev.procam.ui.Skin.FIND, dev.procam.ui.Skin.PRISM, dev.procam.ui.Skin.METAL)) {
+            for (expert in listOf(false, true)) {
+                rule.runOnUiThread { vm.setSkin(skin); vm.setExpertModes(expert); vm.changeMode(CaptureMode.SNAP) }
+                rule.onAllNodesWithTag("holdTutorialOk").fetchSemanticsNodes().takeIf { it.isNotEmpty() }?.let { rule.onNodeWithTag("holdTutorialOk").performClick() }
+                check(CaptureMode.SNAP in vm.modes) { "SNAP on ${skin.name}: ${vm.modes}" }
+                snap("v25_dial_${skin.name.lowercase()}_${if (expert) "expert" else "normal"}")
+            }
+        }
+    }
+
     @Test
     @Config(qualifiers = "w384dp-h832dp-xxhdpi")
     fun v24HoldView() {

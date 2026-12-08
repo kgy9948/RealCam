@@ -791,13 +791,21 @@ fun ModeRoundDial(vm: CameraViewModel, size: Dp = 96.dp) {
                     c + Offset(((r - 5f) * sin(a)).toFloat(), (-(r - 5f) * cos(a)).toFloat()), 1.2f)
             }
             drawCircle(Color(0xFF2A241E), r * 0.74f, c)
+            val rr = r * 0.57f
+            // Each label gets the arc of its own stop; long ones (AUTO, SNAP, PRO●) shrink to fit it, so 9–10 stops
+            // (expert set + 스냅샷) do not run into each other.
+            val slot = rr * Math.toRadians(step.toDouble()).toFloat() * 0.84f
             modes.forEachIndexed { i, m ->
                 val deg = i * step + angle.value
                 val a = Math.toRadians(deg.toDouble())
-                val rr = r * 0.56f
                 val pos = c + Offset((rr * sin(a)).toFloat(), (-rr * cos(a)).toFloat())
-                val st = TextStyle(color = if (i == sel) Color(0xFFFFB25B) else Color(0xFFEDE2D0).copy(alpha = if (vm.modeAvailable(m)) 0.9f else 0.3f),
-                    fontSize = if (m.glyph.length > 2) 8.sp else 11.sp, fontWeight = FontWeight.Bold)
+                val color = if (i == sel) Color(0xFFFFB25B) else Color(0xFFEDE2D0).copy(alpha = if (vm.modeAvailable(m)) 0.9f else 0.3f)
+                var fs = if (m.glyph.length > 2) 8f else 11f
+                if (m.icon == null) {
+                    val w = measurer.measure(m.glyph, TextStyle(fontSize = fs.sp, fontWeight = FontWeight.Bold)).size.width
+                    if (w > slot) fs = (fs * slot / w).coerceAtLeast(5.5f)
+                }
+                val st = TextStyle(color = color, fontSize = fs.sp, fontWeight = FontWeight.Bold, letterSpacing = if (fs < 7.5f) (-0.2).sp else 0.sp)
                 rotate(deg, pos) { drawModeGlyph(m, pos, st, measurer, photoIcon) }
             }
             drawCircle(Color(0xFF8C877E), r * 0.2f, c)

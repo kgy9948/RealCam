@@ -88,6 +88,10 @@ report says so — say what was not checked on device when delivering.
   The pictures are taken AHEAD of the turn: the orientation listener (SENSOR_DELAY_GAME, switch at 50°) calls
   `FrameTurn.prepare()` once the phone is 30° over; at the switch a picture < 3 s old is used, else the new layout just
   fades in. (Taking it at the switch held the start ~a frame or two — the user saw the panels hesitate.)
+- Night hint + tap adjust (밝기 · 그림자 after a focus tap) are per skin: `ui/SkinHints.kt` (`nightSpec` / `adjustSpec` tables, one row per
+  skin: place BOTTOM* in the column above the zoom bar, RIGHT / TOP / TOP_END float via `SkinFloatingHints`; `SkinSlider` draws 13 looks).
+  New skins need a row in both `when`s. `UiSnapshotTest.v26SkinHints` fakes a dark scene through `vm.liveInfo` (internal set).
+- Round mode dial (`ModeRoundDial`, FIND · PRISM · METAL): labels shrink to their arc slot (10 stops = expert set + 스냅샷); `v25RoundDial`.
 - 창도 함께 회전 (`AssistSettings.windowTurn`, "a.winTurn", default on, design page under 자동 회전): off = window stays
   portrait and only the app turns (pre-1.0.0 behaviour), for comparing the feel.
 - 자동 종료 (`AssistSettings.autoOffMin`, "a.autoOff", default 5, 0 = off): MainActivity `onUserInteraction` + a 10 s check;

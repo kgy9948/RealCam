@@ -1126,3 +1126,10 @@ SLR 모드	SLR mode
 셔터를 꾹 누르는 동안 실시간 화면 · 떼면 촬영 · 누른 채 옆으로 밀면 취소	Hold the shutter to see live · let go to shoot · slide sideways while holding to cancel
 English UI: 설정 › 디자인 › 언어에서 휴대폰 설정 / 한국어 / English (휴대폰이 한국어가 아니면 처음부터 English)	English UI: Settings › Design › Language — phone setting / 한국어 / English (English from the start when the phone isn't set to Korean)
 SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테마): 화면에는 촬영 정보만, 셔터를 꾹 누르는 동안만 실시간 화면, 떼면 촬영 · 누른 채 옆으로 밀면 취소. SLR은 P · Av · Tv · M, 스냅샷은 자동 + EV · 플래시. 줌 · 렌즈 선택 가능, 처음 켜면 조작법 안내	SLR mode (camera themes · expert modes) and Snapshot mode (classic themes): only shooting info on screen, live picture only while the shutter is held, let go to shoot · slide sideways while holding to cancel. SLR: P · Av · Tv · M; Snapshot: auto + EV · flash. Zoom and lens choice work; a how-to appears the first time
+어두움 · 야간 모드 권장	Low light · night mode suggested
+어두운 곳에서는 야간 모드	Low light? Try night mode
+어두워요. 야간 모드로 찍을까요?	It's dark. Shoot in night mode?
+야간 모드로	Use night mode
+밝기 · 그림자	Brightness · Shadows
+테마마다 다른 야간 모드 버튼과 밝기 · 그림자 슬라이더: 모양 · 자리(아래 · 옆 · 위) · 슬라이더 그림(눈금자 · LCD 칸 · LED · 썸휠 · 유리 캡슐 …)이 테마마다 다릅니다	Night mode button and brightness · shadow sliders differ per theme: shape, place (bottom · side · top) and slider drawing (scale, LCD blocks, LEDs, thumbwheel, glass capsule …)
+원형 모드 다이얼(파인드 · 프리즘 · 메탈)에서 모드가 10개일 때 글자가 겹치던 문제 수정	Round mode dial (Find · Prism · Metal): labels no longer overlap with 10 modes

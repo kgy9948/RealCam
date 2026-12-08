@@ -269,9 +269,9 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                             androidx.compose.animation.AnimatedVisibility(
                                 visible = vm.tapAdjustVisible && !vm.mode.isPro && vm.nightProgress == null,
                                 enter = fadeIn(), exit = fadeOut(),
-                            ) { TapAdjust(vm) }
+                            ) { SkinTapAdjust(vm, setOf(HintPlace.BOTTOM)) }
                             vm.qr?.let { QrChip(vm, it) }
-                            NightHint(vm)
+                            SkinNightHint(vm, setOf(HintPlace.BOTTOM, HintPlace.BOTTOM_START, HintPlace.BOTTOM_END))
                         }
                         val bottomQuick = panel == Panel.QUICK && skin.quickAtBottom && !lensPicker
                         if (bottomQuick) SkinQuickPanel(skin, qspec)
@@ -291,7 +291,10 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) { SkinQuickPanel(skin, qspec, if (skin == Skin.VERDICT) Modifier.fillMaxSize() else Modifier) }
-                    ModeHint(vm, panel == Panel.NONE && !lensPicker && !skin.usesModeDial(vm.assist.expertModes), Modifier.align(Alignment.TopCenter).padding(top = 52.dp))
+                    if (!lensPicker && panel == Panel.NONE && vm.editor == null)
+                        SkinFloatingHints(vm, vm.tapAdjustVisible && !vm.mode.isPro && vm.nightProgress == null)
+                    ModeHint(vm, panel == Panel.NONE && !lensPicker && !skin.usesModeDial(vm.assist.expertModes)
+                        && !(vm.tapAdjustVisible && adjustSpec(skin).place == HintPlace.TOP), Modifier.align(Alignment.TopCenter).padding(top = 52.dp))
                     DialCard(vm, dial)
                 }
             }
@@ -1868,82 +1871,7 @@ private fun ScreenFlash() {
     Box(Modifier.fillMaxSize().background(Color(0xFFFFF6E8)).testTag("screenFlash"))
 }
 
-// ------------------------------------------------------------------ tap adjust
-
-/** Pixel-style dual exposure: after a tap, brightness (AE compensation) and shadows sliders. */
-@Composable
-private fun TapAdjust(vm: CameraViewModel) {
-    val evR = vm.tapBrightnessRange()
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(bottom = 6.dp)
-            .clip(RoundedCornerShape(18.dp)).background(GlassBg).padding(horizontal = 12.dp, vertical = 4.dp)
-            .testTag("tapAdjust"),
-    ) {
-        if (evR.endInclusive > evR.start) {
-            TapSlider(Icons.Filled.WbSunny, tx("밝기"), vm.tapBrightnessEv, evR,
-                (if (vm.tapBrightnessEv > 0.04f) "+" else "") + "%.1f".format(vm.tapBrightnessEv)) { vm.setTapBrightness(it) }
-        }
-        TapSlider(Icons.Filled.Contrast, tx("그림자"), vm.tapShadows, -1f..1f,
-            (if (vm.tapShadows > 0.004f) "+" else "") + (vm.tapShadows * 100).toInt()) { vm.changeTapShadows(it) }
-        if (vm.tapShadows != 0f || vm.manual.ev != 0) {
-            Text(tx("초기화"), color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(50)).clickable { vm.resetTapAdjust() }
-                    .padding(horizontal = 8.dp, vertical = 2.dp))
-        }
-    }
-}
-
-@Composable
-private fun TapSlider(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: Float,
-    range: ClosedFloatingPointRange<Float>, valueText: String, onChange: (Float) -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, label, tint = Color.White, modifier = Modifier.size(16.dp))
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range,
-            modifier = Modifier.weight(1f).height(32.dp).padding(horizontal = 8.dp),
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White, activeTrackColor = Color.White.copy(alpha = 0.85f),
-                inactiveTrackColor = Color.White.copy(alpha = 0.25f),
-            ),
-        )
-        Text(valueText, color = Color.White, fontSize = 11.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(30.dp))
-    }
-}
-
 // ------------------------------------------------------------------ night mode
-
-/** Night mode: what the next shot will do. Photo mode in the dark: a chip that switches to night mode. */
-@Composable
-private fun NightHint(vm: CameraViewModel) {
-    if (vm.nightProgress != null || vm.recording) return
-    val text: String
-    val onClick: (() -> Unit)?
-    when {
-        vm.mode == CaptureMode.NIGHT && vm.aiExtensionActive -> { text = tx("삼성 야간 처리 (AI 최대)"); onClick = null }
-        vm.mode == CaptureMode.NIGHT -> {
-            val p = vm.nightPlanPreview()
-            val sec = p?.let { ((it.totalMs + 500) / 1000).coerceAtLeast(1) }
-            text = (if (vm.onTripod) tx("삼각대 감지") else tx("손으로 들고")) + (sec?.let { txf(" · 약 {0}초", it) } ?: "")
-            onClick = null
-        }
-        vm.suggestNight -> { text = tx("어두워요 · 야간 모드"); onClick = { vm.changeMode(CaptureMode.NIGHT) } }
-        else -> return
-    }
-    Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).background(GlassBg)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Filled.NightsStay, null, tint = if (onClick != null) Color(0xFFFFD54F) else Color.White, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-        }
-    }
-}
 
 /** Countdown ring while the night burst is being exposed. */
 @Composable
