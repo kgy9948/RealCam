@@ -1318,3 +1318,4 @@ RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합�
 ■ 인터벌 {0}장	■ Interval {0}
 인터벌 {0}초	Interval {0}s
 RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)	RealConnect viewer settings get [Labs] and [About · Update] tabs: focus peaking, zebra, histogram, grid, mirror view, pinch zoom, vibrate on disconnect, remote interval shooting (all off by default)
+앱 아이콘을 NAMU.LABS 통합 아이콘(Now 시리즈와 같은 디자인)으로 바꿨습니다	The app icon now uses the unified NAMU.LABS design shared with the Now apps

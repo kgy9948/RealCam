@@ -85,6 +85,12 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.0.6", "2026-12-11",
+        listOf(
+            tx("앱 아이콘을 NAMU.LABS 통합 아이콘(Now 시리즈와 같은 디자인)으로 바꿨습니다"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.5", "2026-12-09",
         listOf(
             tx("모드 다이얼을 빠르게 돌려 야간 · 스마트 모드를 지나칠 때 앱이 꺼지던 문제를 고쳤습니다 (제조사 AI 처리 세션)"),
