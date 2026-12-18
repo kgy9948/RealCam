@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.2.0 (versionCode 19; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.3.0 (versionCode 20; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -109,6 +109,15 @@ report says so — say what was not checked on device when delivering.
   every 10 s from `dimCheck`).
 - UI: `SystemLabsSection` / `SysLabToggle` in SettingsScreen (warning box tags `labSysAnim*`, `labSysDnd*`, `sysLabRevert`). Tests:
   `SystemLabsTest` (Robolectric settings store / ShadowNotificationManager), `v29Labs` (warning box, revert). Not tried on a phone or emulator.
+
+## 1.3.0 처음 설정 (first-run setup)
+- `ui/SetupWizard.kt` (`SetupWizard`, shown by `IntroOverlay` for `IntroKind.GUIDE`): 12 steps, tags `setup_<step>` (welcome, look, perm, modes,
+  photo, hold, video, storage, remote, lens, labs, done), summary `setupSummary`. Steps only write when the user picks; 건너뛰기 = `dismissIntro`.
+  `vm.markIntroSeen()` on show (closing half-way does not bring it back). Language step: `vm.rememberSetupPage(page)` (prefs "setup.resume",
+  commit) then process restart; `computeIntro` returns GUIDE while it is set, MainActivity skips the splash, `vm.takeSetupResume()` opens that page.
+- Labs step reuses `SysAnimLabToggle` / `SysDndLabToggle` (SettingsScreen, same warning box + tags as the Labs page). Shared sheet parts in
+  Intro.kt are internal (`Bullets`, `StyleCard`, `ThemeCard`, `SheetButton`). '처음 설정 다시' = `SetupAgainRow` (디자인 › 시작, 정보).
+- No HEIF: RealCam saves JPEG / RAW+JPEG / RAW only. Tests: `v17SetupAndJoystick` (walks every step, labs stay off, summary), `v16Features`, `enScreens`.
 
 ## Themes added with Labs
 - 미라지 클래식 (`MIRAGE_CLASSIC`, camera family, early-mirrorless look: soft keys, W–T power-zoom bar, control wheel) and 아틀리에

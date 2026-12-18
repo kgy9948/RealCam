@@ -1406,3 +1406,68 @@ Settings.Global › window_animation_scale(창 애니메이션 배율) · transi
 실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지	Labs › System tuning (all off by default, warning when turned on, original values backed up): turn off screen transition animations · Do Not Disturb while recording
 실험실 새 기능: 뷰파인더 최대 밝기 · 녹화 중 성능 유지 · 발열 예보	New in Labs: max viewfinder brightness · sustained performance · heat forecast while recording
 실험실 › 모두 되돌리기: RealCam이 바꾼 시스템 값을 한 번에 원래대로	Labs › Revert all: every system value RealCam changed back at once
+60fps는 움직임이 부드럽고, 30fps는 파일이 작고 어두운 곳에 강해요.	60 fps moves more smoothly; 30 fps makes smaller files and copes better with low light.
+RealCam 창만 최대 밝기로(휴대폰 밝기 설정은 그대로). 배터리 · 발열이 늘어요.	Only RealCam's window at full brightness (the phone's brightness setting is untouched). Uses more battery and heat.
+RealCam은 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상은 휴대폰의 DCIM/RealCam(또는 고른 폴더)에만 저장되고 어디로도 보내지 않아요.	RealCam uses these permissions on this device only. Photos and videos are saved only to DCIM/RealCam on the phone (or the folder you pick) and are not sent anywhere.
+{0}개 켜짐	{0} on
+고른 폴더 없음	No folder picked
+권한	Permissions
+기본은 휴대폰의 DCIM/RealCam이라 갤러리에 바로 보여요. USB 메모리 · SD카드 · 폴더를 제공하는 클라우드 앱에 복사하거나 옮길 수도 있어요.	By default photos go to DCIM/RealCam on the phone and show up in the gallery at once. They can also be copied or moved to a USB stick, an SD card or a cloud app that offers folders.
+긴 녹화에서 열 때문에 갑자기 느려지는 일을 줄이고, 성능 제한이 예상되면 알려 줍니다.	Fewer sudden heat slow-downs in long recordings, and a warning when throttling is expected.
+논리 카메라 안의 초광각 · 망원 센서를 따로 열어 렌즈 목록에서 직접 고를 수 있어요. 설정 › 실험실 › 제한 해제에서 바꿀 수 있어요.	The ultra-wide and telephoto sensors inside the logical camera can be opened on their own and picked straight from the lens list. Change it later in Settings › Labs › Unlock.
+다른 휴대폰 · 태블릿의 RealCam을 이 카메라의 모니터와 리모컨으로 쓸 수 있어요 (같은 Wi-Fi · 핫스폿, 4자리 코드나 QR로 연결). 설정 › RealConnect에서 켭니다.	RealCam on another phone or tablet can be this camera's monitor and remote (same Wi-Fi or hotspot, connect with a 4-digit code or QR). Turn it on in Settings › RealConnect.
+동영상 모드의 기본 화질이에요. 코덱 · 비트레이트 · 10-bit HDR · 손떨림 보정 · 녹화 프리셋은 설정 › 동영상에서.	The video mode's default quality. Codec, bitrate, 10-bit HDR, stabilization and recording presets are in Settings › Video.
+동영상 화질	Video quality
+동영상의 소리를 녹음합니다. 실험실의 '소리로 촬영'도 마이크로 듣습니다(녹음 · 저장하지 않음). 허용하지 않아도 사진은 찍을 수 있어요.	Records the sound of videos. The 'Sound shutter' lab also listens with the mic (nothing is recorded or saved). Photos work without it.
+렌즈 · 시작 애니메이션	Lenses · launch animation
+리모컨 · 볼륨 키	Remote · volume keys
+리모컨 셔터 · 원격	Remote shutter · remote control
+마이크	Microphone
+모두 꺼짐	All off
+모두 나중에 설정에서 바꿀 수 있고, 이 안내는 설정 › 처음 설정 다시로 언제든 다시 열 수 있어요	Everything can be changed later in Settings, and this setup opens again any time from Settings › Run setup again
+모두 설정에서 언제든 바꿀 수 있어요. 이 안내는 설정 › 디자인 › 시작 또는 설정 › 정보의 '처음 설정 다시'로 다시 열 수 있어요.	Everything can be changed in Settings at any time. Open this setup again with 'Run setup again' in Settings › Design › Start or Settings › About.
+모두 처음에는 꺼져 있어요. 그대로 두고 넘어가도 됩니다.	All of them start off. You can leave them as they are.
+바꾸면 RealCam이 새 언어로 다시 시작하고 이 단계로 돌아옵니다.	Changing it restarts RealCam in the new language and comes back to this step.
+보정용 DNG 원본과 JPEG를 함께 저장합니다. 파일이 크고, 필터 · 꾸미기는 JPEG에만 들어갑니다.	Saves a DNG original for editing together with a JPEG. Files are large; filters and photo marks go into the JPEG only.
+볼륨 키	Volume keys
+볼륨 키를 보내는 리모컨도 이 설정을 따릅니다. 위 · 아래를 따로 정하려면 설정 › 촬영 보조.	Remotes that send volume keys follow this too. To set up and down separately, go to Settings › Assist.
+블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings. A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RealCam is in front.
+사진 · 동영상에 위치 저장	Save location in photos and videos
+사진 모드에서 박수 · 큰 소리로 셔터를 누릅니다(마이크 사용, 녹음하지 않음).	A clap or loud sound presses the shutter in the photo modes (uses the mic, nothing is recorded).
+사진 형식	Photo format
+사진 형식 · 셔터음	Photo format · shutter sound
+사진과 동영상을 찍습니다. RealCam을 쓰려면 꼭 필요해요.	Takes photos and videos. RealCam needs it.
+사진을 어떤 파일로 저장할지 고릅니다. 화면비 · 화질 · 초고해상도는 설정 › 사진에서.	Choose the file type photos are saved as. Aspect ratio, quality and full-resolution mode are in Settings › Photo.
+설정에서 허용	Allow in Settings
+센서 그대로의 DNG만 저장합니다. 보정 앱에서 현상해야 하고, 필터 · 꾸미기는 들어가지 않습니다.	Saves only the sensor's DNG. It needs developing in an editing app; filters and photo marks are not applied.
+셔터를 누르면 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다.	After the shutter press, waits (up to 3 s) for the phone to be still, then shoots.
+셔터음	Shutter sound
+앱을 켤 때 테마마다 다른 시작 애니메이션이 나와요. 탭하면 건너뜁니다.	Each theme has its own animation when the app starts. Tap to skip it.
+어디서나 열리는 JPEG. 필터 · 사진 꾸미기 · 촬영자 정보(EXIF)가 들어갑니다.	JPEG opens everywhere. Filters, photo marks and photographer info (EXIF) are included.
+언어	Language
+언어 · 테마 · 권한 · 사진 형식 · 동영상 화질 · 저장 위치 · 셔터음 · 리모컨 · 실험실을 차례로 다시 고릅니다. 고르지 않은 것은 그대로입니다.	Go through language, theme, permissions, photo format, video quality, storage location, shutter sound, remote and Labs again. Whatever you do not pick stays as it is.
+위치 (선택)	Location (optional)
+위치 권한 있음	Location permission given
+위치 저장	Save location
+이 테마는 항상 다크입니다.	This theme is always dark.
+인터벌 촬영 중 5초간 손대지 않으면 화면을 어둡게 합니다.	Dims the screen after 5 s without a touch while interval shooting runs.
+준비됐어요	All set
+지금 렌즈는 RAW를 앱에 제공하지 않아 JPEG만 고를 수 있어요.	The current lens does not give apps RAW, so only JPEG can be picked.
+지금 테마: {0} · {1}. 끄면 휴대폰 기본 셔터음.	Current theme: {0} · {1}. Off = the phone's own shutter sound.
+직접 지정	Custom
+처음 설정	First-run setup
+처음 설정 다시	Run setup again
+처음 설정 열기	Open setup
+카메라가 열리면 고를 수 있어요.	Available once the camera is open.
+켜면 사진 · 동영상에 촬영 위치(GPS)를 기록합니다. 기본은 꺼짐이에요. 사진을 공유하면 위치도 함께 전달될 수 있어요.	When on, photos and videos record where they were taken (GPS). Off by default. Sharing a photo may share the location too.
+켜면 위치 권한을 묻습니다	Asks for location permission when turned on
+테마 · 밝기	Theme · brightness
+폴더를 고르기 전에는 휴대폰에만 저장됩니다.	Until a folder is picked, everything is saved on the phone only.
+필름 카메라 체험 · 모드 강제 사용 · 제한 해제 같은 나머지 실험과 '모두 되돌리기'는 설정 › 실험실에 있어요.	The other experiments (film camera, forced modes, unlock) and 'Revert all' are in Settings › Labs.
+필요한 것만 차례로 골라 주세요. 어느 단계든 건너뛸 수 있고, 고르지 않은 것은 기본값 그대로예요	Pick only what you need, step by step. Any step can be skipped, and whatever you do not pick keeps its default
+항상 다크	Always dark
+허용	Allow
+허용됨	Allowed
+휴대폰의 시스템 설정을 잠시 바꾸는 실험입니다. 켜면 먼저 경고가 열리고, 무엇을 바꾸는지 · 되돌리는 법 · 필요한 권한을 확인한 뒤에 켜집니다.	Experiments that change phone system settings for a while. Turning one on first opens a warning; it turns on only after you have seen what changes, how to undo it and the permission needed.
+처음 설정을 새로 만들었습니다: 언어 · 테마 · 밝기 → 권한(카메라 · 마이크 · 위치, 쓰는 이유와 함께) → 촬영 모드 → 사진 형식 · 셔터음 → 셔터 꾹 누르기 → 동영상 화질 → 저장 위치 → 리모컨 셔터 → 렌즈 → 실험실(시스템 튜닝은 원래 경고 그대로) → 요약	New first-run setup: language · theme · brightness → permissions (camera · mic · location, with what each is for) → shooting modes → photo format · shutter sound → shutter hold → video quality → storage location → remote shutter → lenses → Labs (system tuning keeps its warnings) → summary
+어느 단계든 건너뛸 수 있고, 고르지 않은 것은 그대로입니다. 설정 › 디자인 › 시작이나 설정 › 정보의 '처음 설정 다시'로 언제든 다시 열 수 있습니다	Any step can be skipped and nothing you do not pick changes. Open it again any time with 'Run setup again' in Settings › Design › Start or Settings › About

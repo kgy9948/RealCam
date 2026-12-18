@@ -586,7 +586,7 @@ class UiSnapshotTest {
             if (rule.onAllNodesWithText("시작하기").fetchSemanticsNodes().isNotEmpty()) break
             rule.onNodeWithText("다음").performClick()
             page++
-            check(page < 10) { "guide never ends" }
+            check(page < 16) { "guide never ends" }
         }
         rule.runOnUiThread { vm.showIntro(IntroKind.WHATS_NEW) }
         snap("v16_16_whats_new")
@@ -908,14 +908,18 @@ class UiSnapshotTest {
                     snap("v17_setup_${tag}_${page}b")
                     rule.onNodeWithTag("setupSkin_STANDARD").performClick()
                 }
-                if (tag == "port" && page == 5) {
+                if (tag == "port" && rule.onAllNodes(hasPlainText("휴대폰이 알려 주는 카메라만")).fetchSemanticsNodes().isNotEmpty()) {
                     rule.onAllNodes(hasPlainText("휴대폰이 알려 주는 카메라만"))[0].performClick()
                     check(!vm.assist.usePhysicalLenses) { "setup turns physical lenses off" }
                 }
+                // nothing picked = nothing changed: the labs stay off and the summary is there on the last step
+                if (rule.onAllNodesWithTag("setup_labs").fetchSemanticsNodes().isNotEmpty())
+                    check(vm.lab == dev.procam.camera.LabSettings()) { "setup leaves the labs off: ${vm.lab}" }
                 rule.onNodeWithText("다음").performClick()
                 page++
-                check(page < 12) { "setup never ends" }
+                check(page < 16) { "setup never ends" }
             }
+            rule.onNodeWithTag("setupSummary").assertExists()
             rule.onNodeWithText("시작하기").performClick()
             check(vm.intro == null) { "setup closes" }
             rule.waitForIdle()
@@ -1844,7 +1848,7 @@ class UiSnapshotTest {
         rule.runOnUiThread { orientation.value = 0 }
         // ---- setup guide + what's new
         rule.runOnUiThread { vm.showIntro(IntroKind.GUIDE); showIntro.value = true }
-        for (i in 0 until 6) {
+        for (i in 0 until 12) {
             snap("en_guide_$i")
             val next = rule.onAllNodesWithText("Next").fetchSemanticsNodes()
             if (next.isEmpty()) break

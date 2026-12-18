@@ -875,11 +875,19 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var intro by mutableStateOf(computeIntro()); private set
     fun showIntro(kind: IntroKind) { intro = kind }
     fun dismissIntro() { intro = null; prefs.seenVersion = appVersionCode() }
+    /** The first-run setup counts as seen as soon as it is shown (closing the app half-way does not bring it back). */
+    fun markIntroSeen() { if (prefs.seenVersion < appVersionCode()) prefs.seenVersion = appVersionCode() }
+    /** Setup page to open at once after its language step restarted RealCam (read once). */
+    private var setupResumeAt: Int = prefs.setupResume.also { if (it >= 0) prefs.setupResume = -1 }
+    fun takeSetupResume(): Int { val p = setupResumeAt; setupResumeAt = -1; return p.coerceAtLeast(0) }
+    /** Language picked in the setup: remember the page, then RealCam starts over in the new language there. */
+    fun rememberSetupPage(page: Int) { prefs.setupResume = page }
 
     private fun computeIntro(): IntroKind? {
         val code = appVersionCode()
         val seen = prefs.seenVersion
         return when {
+            prefs.setupResume >= 0 -> IntroKind.GUIDE
             seen >= code -> null
             seen == -1 && !prefs.hasOldData -> IntroKind.GUIDE
             else -> IntroKind.WHATS_NEW

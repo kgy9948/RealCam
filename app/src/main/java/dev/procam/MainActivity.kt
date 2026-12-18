@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
         prefs.applyTheme()
         dev.procam.ui.Themes.systemDark = isNightMode()
         // Logo sting only on a real start (not after rotation / process restore), and only if not turned off.
-        val playSplash = savedInstanceState == null && prefs.launchAnimation
+        val playSplash = savedInstanceState == null && prefs.launchAnimation && prefs.setupResume < 0   // not when the setup restarted for its language
         // A fresh install (nothing seen, no old settings) gets the long intro; later starts the short aperture opening.
         val firstRun = prefs.seenVersion == -1 && !prefs.hasOldData
         setContent {

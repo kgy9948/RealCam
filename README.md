@@ -110,6 +110,7 @@ adb install -r RealCam-1.0.5.apk
 
 | 하고 싶은 것 | 방법 |
 |---|---|
+| 처음 설정 다시 | 설정 → 디자인 → 시작 (또는 설정 → 정보) → **처음 설정 다시** (언어 · 테마 · 권한 · 사진 형식 · 동영상 화질 · 저장 위치 · 셔터음 · 리모컨 · 실험실) |
 | 언어 바꾸기 | 설정 → 디자인 → 언어 (바꾸면 앱이 다시 시작) |
 | 테마 바꾸기 | 설정 → 디자인 (목록 / 격자 보기) |
 | 모드 세트 바꾸기 | 설정 맨 위 **촬영 모드 구성** → 일반 모드 / 전문 모드 |
@@ -189,6 +190,7 @@ Settings › Design › Language (follows the phone by default; English from the
 By default it uses only well-defined math (multi-frame align + average, tone curves, colour matrices, film grain) and no scene AI;
 the preview, photos and videos share one GPU shader, so what you see is what is saved.
 
+- **First-run setup** (1.3.0): language, theme, permissions (with what each is for), shooting modes, photo format, shutter sound, video quality, storage location, remote shutter, lenses and Labs (system tuning keeps its warnings), then a summary. Every step can be skipped; reopen it from Settings › Design › Start or Settings › About › Run setup again.
 - **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RealCam PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
 - **Labs** (1.0.4, Settings › after Design, everything off by default): force Snapshot / SLR on themes without them (classic themes can't use SLR, camera themes can't use Snapshot); a film-camera experience on the classic themes (12 / 24 / 36-shot rolls, rewind the mode dial like a crank or swipe to change film, wind after every shot, wait for developing); 5 Labs filters; frame-line zoom and the lens unlock options.
 - **New themes** (1.0.4): Mirage Classic (early-mirrorless screen, soft keys, power-zoom bar, control wheel) and Atelier (Claude Edition: ivory paper and terracotta, pencil shutter sound).

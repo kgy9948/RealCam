@@ -1,5 +1,33 @@
 # RealCam 변경 사항
 
+## 1.3.0 (2026-12-18) — 처음 설정 새로 구성
+* **처음 설정**(새로 설치했을 때 한 번)을 지금 기능과 1.1 · 1.2에 넣은 기능까지 담아 12단계로 새로 만들었습니다. 어느 단계든 [건너뛰기]로 닫을 수 있고, [이전] · [다음]으로 오가며, 마지막 [시작하기]. 아무것도 고르지 않으면 지금 기본값 그대로이고, 한 번 열린 뒤에는 중간에 닫아도 다시 뜨지 않습니다(업데이트 뒤에는 업데이트 내역만).
+  1. 환영 · 언어(휴대폰 설정 / 한국어 / English — 바꾸면 새 언어로 다시 시작해 이 단계로 돌아옴)
+  2. 테마 · 밝기(스탠다드 · 심플 · PRO, 라이트 / 다크 / 시스템 따라)
+  3. 권한: 카메라 · 마이크 · 위치를 무엇에 쓰는지 설명과 함께, 허용 상태와 [허용] 버튼(두 번 거절하면 [설정에서 허용]). 위치 저장 스위치(기본 꺼짐)
+  4. 촬영 모드 구성(일반 / 전문) 5. 사진 형식(JPEG · RAW+JPEG · RAW(DNG), 렌즈가 RAW를 주지 않으면 흐리게) · 셔터음 · 테마별 셔터음 · 들어보기
+  6. 셔터 꾹 누르기 7. 동영상 화질(해상도 · 비율 · 프레임) 8. 저장 위치(휴대폰 / 휴대폰 + 폴더 / 선택한 폴더만, 폴더 선택, 남은 공간)
+  9. 리모컨 셔터(블루투스 리모컨 · 이어폰 버튼, 볼륨 키 묶음) · RealConnect 안내 10. 렌즈(물리 렌즈 직접 사용) · 시작 애니메이션
+  11. 실험실: 맨 위 경고, 🧪 실험 5가지(흔들림이 멈추면 촬영 · 소리로 촬영 · 인터벌 중 화면 어둡게 · 뷰파인더 최대 밝기 · 녹화 중 성능 유지, 모두 꺼짐), 시스템 튜닝 2가지는 설정 › 실험실과 똑같은 경고 상자(바꾸는 값 · 생길 수 있는 문제 · 되돌리는 법 · 필요한 권한)를 거쳐야 켜짐
+  12. 요약(고른 값 한눈에, '설정에서 언제든 바꿀 수 있음')
+* **설정 › 디자인 › 시작**과 **설정 › 정보**에 **처음 설정 다시**(옛 '사용법 다시 보기'를 대신). 업데이트 내역 창의 버튼도 [처음 설정 열기].
+* HEIF 저장은 RealCam에 없는 형식이라 넣지 않았습니다(사진 형식은 지금 있는 JPEG · RAW+JPEG · RAW).
+
+---
+
+## 1.3.0 (2026-12-18) — First-run setup rebuilt
+* The **first-run setup** (once, on a fresh install) is rebuilt as 12 steps covering today's features and those added in 1.1 and 1.2. Any step can be closed with [Skip], [Back] · [Next] move between steps, and the last one is [Get started]. Picking nothing keeps today's defaults; once shown it does not come back even if closed half-way (after an update only the release notes show).
+  1. Welcome · language (follow phone / 한국어 / English — changing it restarts in the new language and returns to this step)
+  2. Theme · brightness (Standard · Simple · PRO, light / dark / follow system)
+  3. Permissions: camera, mic and location with what each is for, whether it is given and an [Allow] key ([Allow in Settings] after two refusals). Save-location switch (off by default)
+  4. Shooting modes (normal / expert) 5. Photo format (JPEG · RAW+JPEG · RAW (DNG), greyed out when the lens gives no RAW) · shutter sound · theme shutter sound · preview
+  6. Shutter hold 7. Video quality (resolution · aspect · frame rate) 8. Storage location (phone / phone + folder / picked folder only, folder picker, free space)
+  9. Remote shutter (Bluetooth remotes · earphone buttons, volume key sets) · RealConnect note 10. Lenses (physical lenses) · launch animation
+  11. Labs: the warning on top, 5 🧪 experiments (shoot when steady · sound shutter · dim during interval · max viewfinder brightness · sustained performance, all off), and the 2 system tuning labs only turn on through the same warning box as Settings › Labs (values changed · possible problems · how to undo · permission needed)
+  12. Summary (your choices at a glance, 'change anything in Settings at any time')
+* **Run setup again** in **Settings › Design › Start** and **Settings › About** (replaces 'Show guide again'). The release-notes sheet's button is now [Open setup].
+* HEIF saving is not a RealCam format, so it was not added (the photo formats are the existing JPEG · RAW+JPEG · RAW).
+
 ## 1.2.0 (2026-12-18) — 실험실 2차: 시스템 튜닝 · 최대 밝기 · 성능 유지 · 모두 되돌리기
 * **실험실 › 시스템 튜닝**(새 묶음, 모두 기본 꺼짐): 휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켜면 먼저 경고 상자가 열려 무엇을(키 · 값 이름) 바꾸는지, 생길 수 있는 문제, 되돌리는 법, 필요한 권한을 보여 주고 [이해했고 켭니다]를 눌러야 켜집니다. 바꾸기 전 값을 따로 저장해 두었다가 끄면 그대로 써 넣습니다.
   - 🧪 화면 전환 애니메이션 끄기: RealCam이 화면에 있는 동안만 `Settings.Global` window_animation_scale · transition_animation_scale을 0으로(갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열림). 나가면 원래 값으로. Android가 앱 화면에서 줄 수 없는 WRITE_SECURE_SETTINGS 권한이 필요해 PC에서 한 번 `adb shell pm grant dev.procam android.permission.WRITE_SECURE_SETTINGS`(명령 복사 버튼 있음).

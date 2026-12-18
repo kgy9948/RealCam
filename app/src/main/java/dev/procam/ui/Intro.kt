@@ -85,6 +85,13 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.3.0", "2026-12-18",
+        listOf(
+            tx("처음 설정을 새로 만들었습니다: 언어 · 테마 · 밝기 → 권한(카메라 · 마이크 · 위치, 쓰는 이유와 함께) → 촬영 모드 → 사진 형식 · 셔터음 → 셔터 꾹 누르기 → 동영상 화질 → 저장 위치 → 리모컨 셔터 → 렌즈 → 실험실(시스템 튜닝은 원래 경고 그대로) → 요약"),
+            tx("어느 단계든 건너뛸 수 있고, 고르지 않은 것은 그대로입니다. 설정 › 디자인 › 시작이나 설정 › 정보의 '처음 설정 다시'로 언제든 다시 열 수 있습니다"),
+        ),
+    ),
+    ReleaseNote(
         "1.2.0", "2026-12-18",
         listOf(
             tx("실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지"),
@@ -384,7 +391,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.aperture(c: Offset,
 
 // ------------------------------------------------------------------ first-run guide & update notes
 
-/** One-time sheet over the camera: the how-to guide (fresh install) or the update notes (after an update). */
+/** One-time sheet over the camera: the first-run setup (fresh install, SetupWizard.kt) or the update notes (after an update). */
 @Composable
 fun IntroOverlay(vm: CameraViewModel) {
     val kind = vm.intro ?: return
@@ -402,137 +409,9 @@ fun IntroOverlay(vm: CameraViewModel) {
                 val bodyMax = (maxHeight - if (land) 150.dp else 230.dp).coerceIn(160.dp, 470.dp)
                 val sheetW = if (land) 640.dp else 420.dp
                 when (kind) {
-                    IntroKind.GUIDE -> GuidePager(vm, bodyMax, sheetW)
+                    IntroKind.GUIDE -> SetupWizard(vm, bodyMax, sheetW)
                     IntroKind.WHATS_NEW -> WhatsNew(vm, bodyMax, sheetW)
                 }
-            }
-        }
-    }
-}
-
-private data class GuidePage(val title: String, val body: @Composable () -> Unit)
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun GuidePager(vm: CameraViewModel, bodyMax: androidx.compose.ui.unit.Dp, sheetW: androidx.compose.ui.unit.Dp) {
-    val pages = listOf(
-        GuidePage(tx("RealCam에 오신 걸 환영해요")) {
-            Bullets(
-                tx("처음 몇 가지만 골라 주세요. 모두 나중에 설정에서 바꿀 수 있어요"),
-                tx("화면을 탭하면 초점·밝기, 길게 누르면 AE/AF 잠금"),
-                tx("두 번 탭하면 전면 ↔ 후면, 두 손가락으로 벌리면 확대"),
-                tx("볼륨 버튼도 셔터로 쓸 수 있어요"),
-            )
-        },
-        GuidePage(tx("테마")) {
-            Column {
-                Text(keepAll(txf("촬영 화면의 구성과 설정 화면이 테마마다 달라요. 설정 › 디자인에서 카메라 · 클래식 · 데스크톱 계열까지 {0}가지 중에서 언제든 바꿀 수 있어요.", Skin.entries.size)),
-                    color = TextDim, fontSize = 13.sp, lineHeight = 18.sp)
-                Spacer(Modifier.height(12.dp))
-                listOf(
-                    Triple(Skin.STANDARD, tx("일반 · 스탠다드"), tx("RealCam 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에")),
-                    Triple(Skin.SIMPLE, tx("라이트 · RealCam 심플"), tx("야간 · 사진 · 동영상만 · 큰 셔터 · 가장 단순하고 가벼운 화면")),
-                    Triple(Skin.PRO, tx("프로 · RealCam PRO"), tx("노출 HUD · 미니 히스토그램 · 눈금 줌 · 항상 다크")),
-                ).forEachIndexed { i, (skin, title, desc) ->
-                    if (i > 0) Spacer(Modifier.height(8.dp))
-                    ThemeCard(skin, title, desc, Themes.skin == skin) { vm.setSkin(skin) }
-                }
-            }
-        },
-        GuidePage(tx("촬영 모드 구성")) {
-            Column {
-                Text(keepAll(tx("나중에 설정 맨 위 '촬영 모드 구성'에서 바꿀 수 있어요.")), color = TextDim, fontSize = 13.sp, lineHeight = 18.sp)
-                Spacer(Modifier.height(12.dp))
-                StyleCard(tx("일반 모드"), tx("야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밀어서 바꿉니다."), !vm.expertModes) {
-                    vm.setExpertModes(false)
-                }
-                Spacer(Modifier.height(10.dp))
-                StyleCard(tx("전문 모드"), if (vm.expertModesLocked) tx("RealCam 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.")
-                    else tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다."),
-                    vm.expertModes, enabled = !vm.expertModesLocked) {
-                    vm.setExpertModes(true)
-                }
-            }
-        },
-        GuidePage(tx("셔터 꾹 누르기")) {
-            Column {
-                Text(keepAll(tx("셔터를 길게 눌렀을 때 할 일이에요. 설정 › 촬영 보조에서 바꿀 수 있어요.")), color = TextDim, fontSize = 13.sp, lineHeight = 18.sp)
-                Spacer(Modifier.height(12.dp))
-                listOf(ShutterHold.NONE, ShutterHold.QUICKTAKE, ShutterHold.BURST, ShutterHold.JOYSTICK, ShutterHold.HALF_PRESS).forEachIndexed { i, h ->
-                    if (i > 0) Spacer(Modifier.height(8.dp))
-                    StyleCard(if (h == ShutterHold.NONE) tx("끔 (기본)") else h.label, h.desc, vm.assist.shutterHold == h) {
-                        vm.updateAssist(vm.assist.copy(shutterHold = h))
-                    }
-                }
-            }
-        },
-        GuidePage(tx("물리 렌즈 직접 사용")) {
-            Column {
-                Text(keepAll(tx("논리 카메라 안의 초광각 · 망원 센서를 따로 열어 렌즈 목록에서 직접 고를 수 있어요. 설정 › 렌즈 · 제한 해제에서 바꿀 수 있어요.")),
-                    color = TextDim, fontSize = 13.sp, lineHeight = 18.sp)
-                Spacer(Modifier.height(12.dp))
-                StyleCard(tx("켬"), tx("렌즈 목록에 센서가 하나씩 따로 나옵니다. 렌즈마다 수동 설정 범위가 넓어질 수 있지만, 렌즈를 바꿀 때 잠깐 끊깁니다."), vm.assist.usePhysicalLenses) {
-                    vm.updateAssist(vm.assist.copy(usePhysicalLenses = true))
-                }
-                Spacer(Modifier.height(10.dp))
-                StyleCard(tx("끔"), tx("휴대폰이 알려 주는 카메라만 씁니다. 줌 버튼으로 렌즈가 매끄럽게 바뀝니다."), !vm.assist.usePhysicalLenses) {
-                    vm.updateAssist(vm.assist.copy(usePhysicalLenses = false))
-                }
-            }
-        },
-        GuidePage(tx("빠른 설정 · 필터")) {
-            Bullets(
-                tx("빠른 설정(테마에 따라 요약 알약 · Fn · Q · FAV · 설명서 · MENU 버튼)에서 비율·형식·타이머, 동영상은 녹화 프리셋·해상도·비율·프레임"),
-                tx("볼륨 키는 기본으로 줌입니다. 촬영·모드 변경 등으로 바꾸려면 설정 › 촬영 보조"),
-                tx("필터 · 필름 룩은 직접 만들어 저장하고 코드로 공유할 수 있어요"),
-                tx("톱니바퀴(또는 MENU)는 전체 설정: 테마, 저장 위치, 트윅, 렌즈 제한 해제, RealConnect"),
-            )
-        },
-        GuidePage(tx("시작 애니메이션 · RealConnect")) {
-            Column {
-                Text(keepAll(tx("앱을 켤 때 테마마다 다른 시작 애니메이션이 나와요. 다른 폰·태블릿을 모니터와 리모컨으로 쓰려면 설정 › RealConnect.")),
-                    color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Chip).padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(tx("시작 애니메이션"), color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Switch(
-                        vm.launchAnimation, { vm.updateLaunchAnimation(it) },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = OnAccent, uncheckedTrackColor = Chip),
-                    )
-                }
-            }
-        },
-    )
-    val state = rememberPagerState { pages.size }
-    val scope = rememberCoroutineScope()
-    Column(
-        Modifier.padding(16.dp).widthIn(max = sheetW).fillMaxWidth().clip(RoundedCornerShape(CardRadius)).background(SheetBg)
-            .border(1.dp, Hairline, RoundedCornerShape(CardRadius)).padding(vertical = 16.dp),
-    ) {
-        HorizontalPager(state, Modifier.fillMaxWidth().height(bodyMax), verticalAlignment = Alignment.Top) { i ->
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-                Text("${i + 1} / ${pages.size}", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
-                Text(pages[i].title, color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(14.dp))
-                pages[i].body()
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
-            repeat(pages.size) { i ->
-                Box(Modifier.padding(3.dp).size(if (i == state.currentPage) 18.dp else 6.dp, 6.dp).clip(CircleShape)
-                    .background(if (i == state.currentPage) Accent else Ink.copy(alpha = 0.2f)))
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(tx("건너뛰기"), primary = false) { vm.dismissIntro() }
-            Spacer(Modifier.weight(1f))
-            val last = state.currentPage == pages.size - 1
-            TextButton(if (last) tx("시작하기") else tx("다음"), primary = true) {
-                if (last) vm.dismissIntro() else scope.launch { state.animateScrollToPage(state.currentPage + 1) }
             }
         }
     }
@@ -555,15 +434,15 @@ private fun WhatsNew(vm: CameraViewModel, bodyMax: androidx.compose.ui.unit.Dp, 
             Bullets(*note.items.toTypedArray())
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(tx("사용법 보기"), primary = false) { vm.showIntro(IntroKind.GUIDE) }
+            SheetButton(tx("처음 설정 열기"), primary = false) { vm.showIntro(IntroKind.GUIDE) }
             Spacer(Modifier.weight(1f))
-            TextButton(tx("확인"), primary = true) { vm.dismissIntro() }
+            SheetButton(tx("확인"), primary = true) { vm.dismissIntro() }
         }
     }
 }
 
 @Composable
-private fun Bullets(vararg lines: String) {
+internal fun Bullets(vararg lines: String) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         lines.forEach { l ->
             Row {
@@ -576,7 +455,7 @@ private fun Bullets(vararg lines: String) {
 }
 
 @Composable
-private fun StyleCard(title: String, desc: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun StyleCard(title: String, desc: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (selected) Accent.copy(alpha = 0.16f) else Chip)
             .border(if (selected) 1.5.dp else 0.dp, if (selected) Accent else Color.Transparent, RoundedCornerShape(14.dp))
@@ -590,7 +469,7 @@ private fun StyleCard(title: String, desc: String, selected: Boolean, enabled: B
 
 /** A theme to pick on the setup sheet: its miniature, name and what it is like. */
 @Composable
-private fun ThemeCard(skin: Skin, title: String, desc: String, selected: Boolean, onClick: () -> Unit) {
+internal fun ThemeCard(skin: Skin, title: String, desc: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (selected) Accent.copy(alpha = 0.16f) else Chip)
             .border(if (selected) 1.5.dp else 0.dp, if (selected) Accent else Color.Transparent, RoundedCornerShape(14.dp))
@@ -606,7 +485,7 @@ private fun ThemeCard(skin: Skin, title: String, desc: String, selected: Boolean
 }
 
 @Composable
-private fun TextButton(text: String, primary: Boolean, onClick: () -> Unit) {
+internal fun SheetButton(text: String, primary: Boolean, onClick: () -> Unit) {
     Text(
         text, color = if (primary) Themes.p.chipSelInk else Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(if (primary) Themes.p.chipSel else Color.Transparent)

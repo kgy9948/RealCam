@@ -135,6 +135,11 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("seen.version", -1)
         set(v) = sp.edit().putInt("seen.version", v).apply()
 
+    /** First-run setup page to reopen at after the language step restarted the app (-1 = none). Written with commit(). */
+    var setupResume: Int
+        get() = sp.getInt("setup.resume", -1)
+        set(v) { sp.edit().putInt("setup.resume", v).commit() }
+
     /** Any setting saved before: the app was used before this version (an update, not a fresh install). */
     val hasOldData: Boolean get() = sp.contains("mode") || sp.contains("p.format") || sp.contains("v.w") || sp.contains("uiTheme")
 

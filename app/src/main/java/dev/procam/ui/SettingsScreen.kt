@@ -939,46 +939,9 @@ private fun SystemLabsSection(vm: CameraViewModel) {
     SmallNote(tx("휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RealCam을 지우기 전에는 아래 '모두 되돌리기'를 누르세요."),
         Modifier.padding(bottom = 6.dp, start = 6.dp, end = 6.dp))
     Group {
-        val clip = androidx.compose.ui.platform.LocalClipboardManager.current
-        SysLabToggle(
-            "🧪 " + tx("화면 전환 애니메이션 끄기"),
-            tx("RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요."),
-            l.sysAnim, "labSysAnim",
-            changes = { SystemLabs.animNow(ctx).let { v ->
-                txf("Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.",
-                    v[0] ?: tx("없음"), v[1] ?: tx("없음"))
-            } },
-            risks = tx("RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다."),
-            undo = tx("이 스위치 끄기 · 실험실 › 모두 되돌리기 · 설정 › 개발자 옵션 › 창 애니메이션 배율 / 전환 애니메이션 배율을 1x로 · 또는 PC에서 adb shell settings put global window_animation_scale 1 (transition_animation_scale도 같이)."),
-            ready = { SystemLabs.canWriteSecure(ctx) },
-            need = {
-                Text(keepAll(tx("이 기능은 보안 설정 쓰기 권한(WRITE_SECURE_SETTINGS)이 필요하고, Android는 이 권한을 앱 화면에서 줄 수 없습니다. USB 디버깅을 켠 휴대폰을 PC에 연결해 아래 명령을 한 번 실행한 뒤 다시 켜 주세요. 권한을 거두려면 grant 대신 revoke.")),
-                    color = Ink, fontSize = 12.sp, lineHeight = 16.sp)
-                Text(SystemLabs.ADB_GRANT, color = Ink, fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    modifier = Modifier.padding(vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Chip).padding(8.dp))
-                Chip(tx("명령 복사"), false) {
-                    clip.setText(androidx.compose.ui.text.AnnotatedString(SystemLabs.ADB_GRANT))
-                    vm.toast(tx("명령을 복사했습니다"))
-                }
-            },
-        ) { vm.updateLab(vm.lab.copy(sysAnim = it)) }
+        SysAnimLabToggle(vm)
         Divider()
-        SysLabToggle(
-            "🧪 " + tx("녹화 중 방해 금지"),
-            tx("녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요."),
-            l.sysDnd, "labSysDnd",
-            changes = { tx("알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.") },
-            risks = tx("녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다."),
-            undo = tx("녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다."),
-            ready = { SystemLabs.hasDndAccess(ctx) },
-            need = {
-                Text(keepAll(tx("방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.")),
-                    color = Ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
-                Chip(tx("권한 화면 열기"), false) {
-                    try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Throwable) {}
-                }
-            },
-        ) { vm.updateLab(vm.lab.copy(sysDnd = it)) }
+        SysDndLabToggle(vm)
         Divider()
         // 모두 되돌리기: what RealCam is holding right now (re-read shortly after every change) + the restore key
         val status by androidx.compose.runtime.produceState("", l, vm.recording, vm.sysLabTick) {
@@ -999,6 +962,59 @@ private fun SystemLabsSection(vm: CameraViewModel) {
                     .testTag("sysLabRevert").padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
+}
+
+/** 🧪 화면 전환 애니메이션 끄기 with its warning box (also used by the first-run setup). */
+@Composable
+internal fun SysAnimLabToggle(vm: CameraViewModel) {
+    val l = vm.lab
+    val ctx = LocalContext.current
+    val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+    SysLabToggle(
+        "🧪 " + tx("화면 전환 애니메이션 끄기"),
+        tx("RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요."),
+        l.sysAnim, "labSysAnim",
+        changes = { SystemLabs.animNow(ctx).let { v ->
+            txf("Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.",
+                v[0] ?: tx("없음"), v[1] ?: tx("없음"))
+        } },
+        risks = tx("RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다."),
+        undo = tx("이 스위치 끄기 · 실험실 › 모두 되돌리기 · 설정 › 개발자 옵션 › 창 애니메이션 배율 / 전환 애니메이션 배율을 1x로 · 또는 PC에서 adb shell settings put global window_animation_scale 1 (transition_animation_scale도 같이)."),
+        ready = { SystemLabs.canWriteSecure(ctx) },
+        need = {
+            Text(keepAll(tx("이 기능은 보안 설정 쓰기 권한(WRITE_SECURE_SETTINGS)이 필요하고, Android는 이 권한을 앱 화면에서 줄 수 없습니다. USB 디버깅을 켠 휴대폰을 PC에 연결해 아래 명령을 한 번 실행한 뒤 다시 켜 주세요. 권한을 거두려면 grant 대신 revoke.")),
+                color = Ink, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(SystemLabs.ADB_GRANT, color = Ink, fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                modifier = Modifier.padding(vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Chip).padding(8.dp))
+            Chip(tx("명령 복사"), false) {
+                clip.setText(androidx.compose.ui.text.AnnotatedString(SystemLabs.ADB_GRANT))
+                vm.toast(tx("명령을 복사했습니다"))
+            }
+        },
+    ) { vm.updateLab(vm.lab.copy(sysAnim = it)) }
+}
+
+/** 🧪 녹화 중 방해 금지 with its warning box (also used by the first-run setup). */
+@Composable
+internal fun SysDndLabToggle(vm: CameraViewModel) {
+    val l = vm.lab
+    val ctx = LocalContext.current
+    SysLabToggle(
+        "🧪 " + tx("녹화 중 방해 금지"),
+        tx("녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요."),
+        l.sysDnd, "labSysDnd",
+        changes = { tx("알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.") },
+        risks = tx("녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다."),
+        undo = tx("녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다."),
+        ready = { SystemLabs.hasDndAccess(ctx) },
+        need = {
+            Text(keepAll(tx("방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.")),
+                color = Ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
+            Chip(tx("권한 화면 열기"), false) {
+                try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Throwable) {}
+            }
+        },
+    ) { vm.updateLab(vm.lab.copy(sysDnd = it)) }
 }
 
 /**
@@ -1149,7 +1165,7 @@ private fun DesignPage(vm: CameraViewModel) {
     Group {
         Toggle(tx("시작 애니메이션"), tx("앱을 켤 때 조리개가 열리며 카메라가 나타납니다(1초 이내, 처음 설치했을 때만 약 3초 인트로). 탭하면 건너뜁니다."), vm.launchAnimation, true) { vm.updateLaunchAnimation(it) }
         Divider()
-        Row(Modifier.fillMaxWidth().clickable { vm.showIntro(dev.procam.IntroKind.GUIDE) }.padding(16.dp)) { Text(tx("사용법 다시 보기"), color = Ink, fontSize = 15.sp) }
+        SetupAgainRow(vm)
         Divider()
         Row(Modifier.fillMaxWidth().clickable { vm.showIntro(dev.procam.IntroKind.WHATS_NEW) }.padding(16.dp)) { Text(txf("업데이트 내역 ({0})", dev.procam.ui.RELEASE_NOTES.first().version), color = Ink, fontSize = 15.sp) }
     }
@@ -1273,6 +1289,8 @@ private fun InfoPage(vm: CameraViewModel) {
                     .padding(horizontal = 12.dp, vertical = 6.dp))
         }
     }
+    Header(tx("처음 설정"))
+    Group { SetupAgainRow(vm) }
     Header(tx("초기화"))
     Group {
         ResetRow(tx("촬영 설정 초기화"), tx("사진·동영상·트윅·필터·노출 값(ISO·셔터·조리개·가상 조리개)을 처음 상태로. 프리셋과 앱 설정(테마·보조 기능·저장 위치)은 그대로."),
@@ -1411,6 +1429,16 @@ private fun StoragePage(vm: CameraViewModel) {
     }
     SmallNote(tx("자동 백업: RealCam은 DCIM/RealCam에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요."),
         Modifier.padding(top = 8.dp))
+}
+
+/** 설정 › '처음 설정 다시': opens the first-run setup again (nothing changes until something is picked). */
+@Composable
+private fun SetupAgainRow(vm: CameraViewModel) {
+    Column(Modifier.fillMaxWidth().clickable { vm.showIntro(dev.procam.IntroKind.GUIDE) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("setupAgain")) {
+        Text(tx("처음 설정 다시"), color = Ink, fontSize = 15.sp)
+        Text(keepAll(tx("언어 · 테마 · 권한 · 사진 형식 · 동영상 화질 · 저장 위치 · 셔터음 · 리모컨 · 실험실을 차례로 다시 고릅니다. 고르지 않은 것은 그대로입니다.")),
+            color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+    }
 }
 
 @Composable
