@@ -262,12 +262,16 @@ class Prefs(ctx: Context) {
         filmWind = sp.getBoolean("lab.wind", false), develop = sp.getBoolean("lab.develop", false), labPresets = sp.getBoolean("lab.presets", false),
         steadyShot = sp.getBoolean("lab.steadyShot", false), soundShutter = sp.getBoolean("lab.soundShutter", false),
         intervalDim = sp.getBoolean("lab.intervalDim", false),
+        maxBright = sp.getBoolean("lab.maxBright", false), perfHold = sp.getBoolean("lab.perfHold", false),
+        sysAnim = sp.getBoolean("lab.sysAnim", false), sysDnd = sp.getBoolean("lab.sysDnd", false),
     )
     fun saveLab(l: LabSettings) = sp.edit()
         .putBoolean("lab.frameZoom", l.frameZoom).putBoolean("lab.snap", l.forceSnap).putBoolean("lab.slr", l.forceSlr)
         .putBoolean("lab.roll", l.filmRoll).putInt("lab.rollSize", l.rollSize).putBoolean("lab.wind", l.filmWind)
         .putBoolean("lab.develop", l.develop).putBoolean("lab.presets", l.labPresets)
-        .putBoolean("lab.steadyShot", l.steadyShot).putBoolean("lab.soundShutter", l.soundShutter).putBoolean("lab.intervalDim", l.intervalDim).apply()
+        .putBoolean("lab.steadyShot", l.steadyShot).putBoolean("lab.soundShutter", l.soundShutter).putBoolean("lab.intervalDim", l.intervalDim)
+        .putBoolean("lab.maxBright", l.maxBright).putBoolean("lab.perfHold", l.perfHold)
+        .putBoolean("lab.sysAnim", l.sysAnim).putBoolean("lab.sysDnd", l.sysDnd).apply()
     /** Film state of the classic themes: shots on the roll in the camera, and whether the next frame is wound on. */
     var filmShots: Int
         get() = sp.getInt("film.shots", 0)

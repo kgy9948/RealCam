@@ -1609,6 +1609,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     /** Everything back to a fresh install; the app restarts so every screen reads the defaults. */
     fun resetAll(restart: () -> Unit) {
         if (recording) return
+        SystemLabs.restoreAll(getApplication())   // 실험실 시스템 값: put the phone's own values back before the switches are forgotten
         prefs.clearAll()
         restart()
     }
@@ -1727,6 +1728,16 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         syncSoundTrigger()
         if (!recording && mode !in modes) changeMode(modes[1])
         if (!l.labPresets && currentPreset.category == FilterCategory.LAB) selectFilter(FilterPresets.ORIGINAL.id)
+    }
+
+    /** Bumped when the system labs were put back, so the Labs page re-reads the saved / current values. */
+    var sysLabTick by mutableIntStateOf(0); private set
+    /** 실험실 › 모두 되돌리기: the four system-side labs off and every value RealCam saved written back. */
+    fun revertSystemLabs() {
+        updateLab(lab.copy(maxBright = false, perfHold = false, sysAnim = false, sysDnd = false))
+        val ok = SystemLabs.restoreAll(getApplication())
+        sysLabTick++
+        toast(if (ok) tx("시스템 값을 모두 원래대로 되돌렸습니다") else tx("일부 값을 되돌리지 못했습니다. 실험실의 안내대로 직접 되돌려 주세요"), 4000)
     }
 
     // ---------------- 실험실 film (classic themes): roll count, winding, developing

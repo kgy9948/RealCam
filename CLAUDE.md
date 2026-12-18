@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.1.0 (versionCode 18; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.2.0 (versionCode 19; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -96,6 +96,19 @@ report says so — say what was not checked on device when delivering.
   every 500 ms + stopped when recording starts, 3 s cool-down so the shutter sound cannot retrigger), interval dimming in MainActivity
   (`dimCheck`, `vm.dimForInterval`, any touch restores). Labs page: warning box on top, 🧪 before every toggle title (outside `tx`).
 - Tests: `StorageSoundMathTest`. Not checked on a phone: remote keys, thermal callbacks, sound trigger thresholds, steady wait feel.
+
+## 1.2.0 실험실 2차 (system tuning)
+- `SystemLabs.kt`: `lab.sysAnim` (Settings.Global window / transition animation scale -> "0" while MainActivity is started; animator scale left
+  alone because RealCam's own panel rotation uses it; needs `adb shell pm grant dev.procam android.permission.WRITE_SECURE_SETTINGS`) and
+  `lab.sysDnd` (interruption filter ALL -> PRIORITY while recording, only when it was ALL; needs notification policy access). Backups in the
+  separate prefs file "syslab" (survive Prefs.clearAll); a normal restore writes back only if the value is still RealCam's, `restoreAll`
+  (실험실 › 모두 되돌리기 = `vm.revertSystemLabs`, also `vm.resetAll`) always does. MainActivity `syncLabs()` runs on onStart / onStop and on a
+  snapshotFlow of (lab, recording, thermal >= SEVERE).
+- Window-only labs: `lab.maxBright` (BRIGHTNESS_OVERRIDE_FULL while started and not SEVERE; cooperates with the interval dimming via
+  `dimBefore`), `lab.perfHold` (`setSustainedPerformanceMode` while recording when supported + `getThermalHeadroom(30)` >= 0.95 toast, checked
+  every 10 s from `dimCheck`).
+- UI: `SystemLabsSection` / `SysLabToggle` in SettingsScreen (warning box tags `labSysAnim*`, `labSysDnd*`, `sysLabRevert`). Tests:
+  `SystemLabsTest` (Robolectric settings store / ShadowNotificationManager), `v29Labs` (warning box, revert). Not tried on a phone or emulator.
 
 ## Themes added with Labs
 - 미라지 클래식 (`MIRAGE_CLASSIC`, camera family, early-mirrorless look: soft keys, W–T power-zoom bar, control wheel) and 아틀리에

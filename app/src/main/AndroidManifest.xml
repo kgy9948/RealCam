@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.hardware.camera.any" android:required="true" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -17,6 +18,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 새 버전 알림 › 설치: hands the downloaded release APK to the system installer (Android asks the user every time) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 실험실 › 녹화 중 방해 금지 (off by default): the user grants 방해 금지 access in the system settings first -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- 실험실 › 화면 전환 애니메이션 끄기 (off by default): only works after `adb shell pm grant dev.procam android.permission.WRITE_SECURE_SETTINGS` -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
     <!-- the gallery button opens the phone's gallery app -->
     <queries>

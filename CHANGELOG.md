@@ -1,5 +1,27 @@
 # RealCam 변경 사항
 
+## 1.2.0 (2026-12-18) — 실험실 2차: 시스템 튜닝 · 최대 밝기 · 성능 유지 · 모두 되돌리기
+* **실험실 › 시스템 튜닝**(새 묶음, 모두 기본 꺼짐): 휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켜면 먼저 경고 상자가 열려 무엇을(키 · 값 이름) 바꾸는지, 생길 수 있는 문제, 되돌리는 법, 필요한 권한을 보여 주고 [이해했고 켭니다]를 눌러야 켜집니다. 바꾸기 전 값을 따로 저장해 두었다가 끄면 그대로 써 넣습니다.
+  - 🧪 화면 전환 애니메이션 끄기: RealCam이 화면에 있는 동안만 `Settings.Global` window_animation_scale · transition_animation_scale을 0으로(갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열림). 나가면 원래 값으로. Android가 앱 화면에서 줄 수 없는 WRITE_SECURE_SETTINGS 권한이 필요해 PC에서 한 번 `adb shell pm grant dev.procam android.permission.WRITE_SECURE_SETTINGS`(명령 복사 버튼 있음).
+  - 🧪 녹화 중 방해 금지: 녹화하는 동안만 방해 금지를 '모두 허용' → '중요 알림만'으로(알림음 · 진동이 영상에 섞이지 않게). 휴대폰의 방해 금지 예외는 그대로, 이미 방해 금지 중이면 건드리지 않음. 녹화를 멈추면 되돌립니다. 방해 금지 접근 권한이 필요합니다(권한 화면 열기 버튼).
+  - 그 사이 사용자가 직접 값을 바꿨다면 그 값을 존중해 덮어쓰지 않습니다. RealCam이 강제 종료돼 값이 남았더라도 다음에 RealCam을 열거나 닫을 때 되돌립니다.
+* **실험실 › 모두 되돌리기**: 시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, 저장해 둔 원래 값을 무조건 다시 써 넣습니다. 지금 RealCam이 바꿔 둔 값도 보여 줍니다. 설정 › 정보 › 모든 설정 초기화도 먼저 되돌립니다. RealCam을 지우기 전에 누르세요.
+* 새 실험(기본 꺼짐, 시스템 값은 바꾸지 않음):
+  - 🧪 뷰파인더 최대 밝기: RealCam 창만 최대 밝기(휴대폰 밝기 설정은 그대로). 휴대폰이 뜨거워지면(심각) 원래 밝기로 내려갑니다.
+  - 🧪 녹화 중 성능 유지 · 발열 예보: 녹화하는 동안 Android의 지속 성능 모드를 요청하고(지원하는 기기), 10초마다 발열 예보를 읽어 30초 안에 성능 제한이 예상되면 알려 줍니다.
+
+---
+
+## 1.2.0 (2026-12-18) — Labs round 2: system tuning · max brightness · sustained performance · revert all
+* **Labs › System tuning** (new group, all off by default): experiments that change phone system settings for a while to help shooting. Turning one on first opens a warning box with what changes (key and value names), possible problems, how to undo and the permission needed; it only turns on after [I understand, turn on]. The previous values are saved separately and written back when it is turned off.
+  - 🧪 Turn off screen transition animations: `Settings.Global` window_animation_scale · transition_animation_scale are 0 only while RealCam is on screen (gallery, share sheet, permission dialogs and keyboard open at once); your values come back when you leave. Needs WRITE_SECURE_SETTINGS, which Android cannot grant from an app screen: run `adb shell pm grant dev.procam android.permission.WRITE_SECURE_SETTINGS` once from a PC (copy button included).
+  - 🧪 Do Not Disturb while recording: Do Not Disturb goes from 'allow all' to 'priority only' just while recording (no notification sounds or vibration in the video). Your exceptions still apply; nothing is touched if Do Not Disturb is already on. Restored when the recording stops. Needs Do Not Disturb access (open-permission-screen button).
+  - A value you changed yourself in the meantime is respected and not overwritten. If RealCam was force-closed and left a value changed, it is put back the next time RealCam opens or closes.
+* **Labs › Revert all**: turns the system tuning, brightness and performance experiments off and always writes the saved original values back; shows what RealCam has changed right now. Settings › About › Reset all settings reverts first, too. Press it before uninstalling RealCam.
+* New experiments (off by default, no system values changed):
+  - 🧪 Max viewfinder brightness: only RealCam's window at full brightness (the phone's brightness setting is untouched); drops back when the phone gets hot (severe).
+  - 🧪 Sustained performance · heat forecast while recording: asks Android for sustained performance mode while recording (where supported), reads the thermal forecast every 10 s and warns when throttling is expected within 30 s.
+
 ## 1.1.0 (2026-12-18) — 화면비 가이드 · 리모컨 셔터 · 남은 공간 · 발열 경고 · 촬영자 정보 · 실험실 3종
 * **화면비 가이드**(설정 › 촬영 보조 › 화면): 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 틀을 찍힐 화면 위에 그리고 바깥을 어둡게 합니다. 휴대폰을 눕히면 틀도 돕니다. 파일은 자르지 않습니다.
 * **블루투스 리모컨 · 이어폰 버튼**(설정 › 촬영 보조 › 조작, 기본 켜짐): 블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다.

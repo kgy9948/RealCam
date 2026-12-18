@@ -1364,3 +1364,45 @@ RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커
 발열 경고: 휴대폰이 뜨거우면 알려 주고, 위험 단계에서는 녹화를 멈추고 저장합니다	Heat warning: tells you when the phone is hot and stops and saves a recording at the critical level
 촬영자 · 저작권 정보를 JPEG의 EXIF에 넣을 수 있습니다(설정 › 사진)	Artist and copyright can be written into the EXIF of JPEGs (Settings › Photo)
 실험실 새 기능 (모두 기본 꺼짐): 흔들림이 멈추면 촬영 · 소리로 촬영 · 인터벌 중 화면 어둡게	New in Labs (all off by default): shoot when steady · sound shutter · dim screen during interval
+30초 안에 발열로 성능이 제한될 수 있습니다. 녹화가 끊기기 전에 잠시 식혀 주세요	The phone may slow down from heat within 30 seconds. Let it cool for a moment before the recording stutters
+RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다.	If RealCam is force-closed the values can stay at 0 (put back the next time RealCam opens or closes). Meanwhile other apps also switch windows without animation. Always turn this off before uninstalling RealCam: once removed, the app cannot put them back.
+RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요.	While RealCam is on screen, system window and transition animations are off, so the gallery, share sheet, permission dialogs and keyboard open at once. Your values come back when you leave. ⚠ Changes system settings · needs an adb grant from a PC.
+RealCam이 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다.	While RealCam is on screen, only its window runs at full brightness, so framing and focus stay visible in sunlight. The phone's brightness setting is not changed and returns when you leave. Uses more battery and heat; when the phone gets hot (severe), it drops back to normal brightness by itself.
+Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.	Sets Settings.Global › window_animation_scale (window animation scale) · transition_animation_scale (transition animation scale) to 0 only while RealCam is on screen. Now: {0} · {1}. The previous values are saved and written back exactly when you leave RealCam or turn this off.
+권한 화면 열기	Open permission screen
+녹화 중 방해 금지	Do Not Disturb while recording
+녹화 중 성능 유지 · 발열 예보	Sustained performance · heat forecast while recording
+녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다.	You may miss notifications and calls that arrive during a recording (except your exceptions). If RealCam is force-closed while recording, Do Not Disturb can stay on (put back the next time RealCam opens or closes). If you change Do Not Disturb yourself during a recording, your choice is kept and not reverted.
+녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다.	Automatically when the recording stops · turn this switch off · Labs › Revert all · turn Do Not Disturb off in the quick settings panel. Take the permission back by turning RealCam off under Settings › Notifications › Do Not Disturb access.
+녹화하는 동안 Android에 '지속 성능 모드'를 요청해 CPU · GPU를 최고 속도 대신 오래 버틸 수 있는 속도로 고정합니다. 긴 녹화에서 열 때문에 갑자기 느려지며 프레임이 끊기는 일이 줄어듭니다. 10초마다 발열 예보를 보고 30초 안에 성능 제한이 예상되면 알려 줍니다. 녹화가 끝나거나 앱을 나가면 저절로 풀리고, 바뀌어 남는 설정은 없습니다.	While recording, asks Android for 'sustained performance mode', holding the CPU and GPU at a speed they can keep up instead of peak speed, so long recordings are less likely to slow down suddenly from heat and drop frames. Every 10 s it reads the thermal forecast and warns when throttling is expected within 30 s. Released by itself when the recording ends or you leave; no setting stays changed.
+녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요.	Turns on Do Not Disturb (priority only) just while recording, so notification sounds, vibration and pop-ups stay out of the video and its sound. Back to normal when the recording ends. ⚠ Changes system settings · needs Do Not Disturb access.
+되돌리기	Revert
+되돌리는 법	How to undo
+명령 복사	Copy command
+명령을 복사했습니다	Command copied
+모두 되돌리기	Revert all
+바꾸는 값	What changes
+방해 금지 (원래: 모두 허용, 녹화가 끝나면 되돌림)	Do Not Disturb (was: allow all, restored when the recording ends)
+방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.	To change Do Not Disturb, RealCam needs Do Not Disturb access. Open the system screen with the button below, allow RealCam and come back.
+뷰파인더 최대 밝기	Max viewfinder brightness
+생길 수 있는 문제	Possible problems
+시스템 값을 모두 원래대로 되돌렸습니다	All system values are back to what they were
+시스템 설정을 바꾸는 실험입니다	This experiment changes system settings
+시스템 튜닝	System tuning
+시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RealCam이 저장해 둔 원래 값을 그대로 써 넣습니다.	Turns the system tuning, brightness and performance experiments off and writes back the original values RealCam saved.
+알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.	Switches the notification policy (NotificationManager) Do Not Disturb filter from 'allow all' (INTERRUPTION_FILTER_ALL) to 'priority only' (INTERRUPTION_FILTER_PRIORITY) only while recording. Your Do Not Disturb exceptions (starred contacts, alarms…) still apply. If Do Not Disturb is already on, nothing is touched. The previous state is saved and put back when the recording stops.
+애니메이션 배율 (원래 값 {0} · {1} 보관 중)	animation scales (originals {0} · {1} saved)
+이 기능은 보안 설정 쓰기 권한(WRITE_SECURE_SETTINGS)이 필요하고, Android는 이 권한을 앱 화면에서 줄 수 없습니다. USB 디버깅을 켠 휴대폰을 PC에 연결해 아래 명령을 한 번 실행한 뒤 다시 켜 주세요. 권한을 거두려면 grant 대신 revoke.	This needs the permission to write secure settings (WRITE_SECURE_SETTINGS), which Android cannot grant from an app screen. Connect the phone with USB debugging on to a PC, run the command below once, then turn this on again. To take it back, use revoke instead of grant.
+이 스위치 끄기 · 실험실 › 모두 되돌리기 · 설정 › 개발자 옵션 › 창 애니메이션 배율 / 전환 애니메이션 배율을 1x로 · 또는 PC에서 adb shell settings put global window_animation_scale 1 (transition_animation_scale도 같이).	Turn this switch off · Labs › Revert all · Settings › Developer options › Window / Transition animation scale back to 1x · or from a PC: adb shell settings put global window_animation_scale 1 (and transition_animation_scale).
+이 휴대폰: 지속 성능 모드 지원	This phone supports sustained performance mode
+이 휴대폰은 지속 성능 모드를 지원하지 않아 발열 예보만 동작합니다	This phone does not support sustained performance mode; only the heat forecast works
+이해했고 켭니다	I understand, turn on
+일부 값을 되돌리지 못했습니다. 실험실의 안내대로 직접 되돌려 주세요	Some values could not be put back. Undo them by hand as described in Labs
+지금 RealCam이 바꿔 둔 시스템 값: {0}	System values RealCam has changed now: {0}
+지금 RealCam이 바꿔 둔 시스템 값: 없음	System values RealCam has changed now: none
+필요한 권한	Permission needed
+화면 전환 애니메이션 끄기	Turn off screen transition animations
+휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RealCam을 지우기 전에는 아래 '모두 되돌리기'를 누르세요.	Experiments that change phone system settings for a while to help shooting. Turning one on shows what it changes; the previous values are saved and written back exactly when it is turned off. Press 'Revert all' below before uninstalling RealCam.
+실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지	Labs › System tuning (all off by default, warning when turned on, original values backed up): turn off screen transition animations · Do Not Disturb while recording
+실험실 새 기능: 뷰파인더 최대 밝기 · 녹화 중 성능 유지 · 발열 예보	New in Labs: max viewfinder brightness · sustained performance · heat forecast while recording
+실험실 › 모두 되돌리기: RealCam이 바꾼 시스템 값을 한 번에 원래대로	Labs › Revert all: every system value RealCam changed back at once

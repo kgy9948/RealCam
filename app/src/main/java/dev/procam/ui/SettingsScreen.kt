@@ -2,6 +2,7 @@ package dev.procam.ui
 
 
 import dev.procam.UpdateCheck
+import dev.procam.SystemLabs
 import dev.procam.tx
 import dev.procam.txf
 import dev.procam.media.SaveTarget
@@ -834,7 +835,20 @@ private fun LabsPage(vm: CameraViewModel) {
         Toggle("🧪 " + tx("인터벌 중 화면 어둡게"),
             tx("인터벌 촬영이 도는 동안 5초간 손대지 않으면 화면 밝기를 최저로 내려 배터리와 발열을 줄입니다. 화면을 누르면 다시 밝아집니다. 사진에는 영향이 없습니다."),
             l.intervalDim, true) { vm.updateLab(l.copy(intervalDim = it)) }
+        Divider()
+        Toggle("🧪 " + tx("뷰파인더 최대 밝기"),
+            tx("RealCam이 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다."),
+            l.maxBright, true) { vm.updateLab(l.copy(maxBright = it)) }
+        Divider()
+        val ctx = LocalContext.current
+        val sustained = remember { ctx.getSystemService(android.os.PowerManager::class.java)?.isSustainedPerformanceModeSupported == true }
+        Toggle("🧪 " + tx("녹화 중 성능 유지 · 발열 예보"),
+            tx("녹화하는 동안 Android에 '지속 성능 모드'를 요청해 CPU · GPU를 최고 속도 대신 오래 버틸 수 있는 속도로 고정합니다. 긴 녹화에서 열 때문에 갑자기 느려지며 프레임이 끊기는 일이 줄어듭니다. 10초마다 발열 예보를 보고 30초 안에 성능 제한이 예상되면 알려 줍니다. 녹화가 끝나거나 앱을 나가면 저절로 풀리고, 바뀌어 남는 설정은 없습니다.") + "\n" +
+                if (sustained) tx("이 휴대폰: 지속 성능 모드 지원") else tx("이 휴대폰은 지속 성능 모드를 지원하지 않아 발열 예보만 동작합니다"),
+            l.perfHold, true) { vm.updateLab(l.copy(perfHold = it)) }
     }
+
+    SystemLabsSection(vm)
 
     Header(tx("촬영 모드"))
     Group {
@@ -914,6 +928,128 @@ private fun LabsPage(vm: CameraViewModel) {
             tx("삼성 페이·보안 폴더·보증에 영향을 줍니다. 위 옵션은 루팅 없이 열 수 있는 모든 경로입니다."),
         Modifier.padding(top = 10.dp, start = 6.dp, end = 6.dp),
     )
+}
+
+/** 실험실 2차 › 시스템 튜닝: labs that change Android settings for a while (SystemLabs), each behind a warning box. */
+@Composable
+private fun SystemLabsSection(vm: CameraViewModel) {
+    val l = vm.lab
+    val ctx = LocalContext.current
+    Header(tx("시스템 튜닝"))
+    SmallNote(tx("휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RealCam을 지우기 전에는 아래 '모두 되돌리기'를 누르세요."),
+        Modifier.padding(bottom = 6.dp, start = 6.dp, end = 6.dp))
+    Group {
+        val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+        SysLabToggle(
+            "🧪 " + tx("화면 전환 애니메이션 끄기"),
+            tx("RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요."),
+            l.sysAnim, "labSysAnim",
+            changes = { SystemLabs.animNow(ctx).let { v ->
+                txf("Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.",
+                    v[0] ?: tx("없음"), v[1] ?: tx("없음"))
+            } },
+            risks = tx("RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다."),
+            undo = tx("이 스위치 끄기 · 실험실 › 모두 되돌리기 · 설정 › 개발자 옵션 › 창 애니메이션 배율 / 전환 애니메이션 배율을 1x로 · 또는 PC에서 adb shell settings put global window_animation_scale 1 (transition_animation_scale도 같이)."),
+            ready = { SystemLabs.canWriteSecure(ctx) },
+            need = {
+                Text(keepAll(tx("이 기능은 보안 설정 쓰기 권한(WRITE_SECURE_SETTINGS)이 필요하고, Android는 이 권한을 앱 화면에서 줄 수 없습니다. USB 디버깅을 켠 휴대폰을 PC에 연결해 아래 명령을 한 번 실행한 뒤 다시 켜 주세요. 권한을 거두려면 grant 대신 revoke.")),
+                    color = Ink, fontSize = 12.sp, lineHeight = 16.sp)
+                Text(SystemLabs.ADB_GRANT, color = Ink, fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    modifier = Modifier.padding(vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Chip).padding(8.dp))
+                Chip(tx("명령 복사"), false) {
+                    clip.setText(androidx.compose.ui.text.AnnotatedString(SystemLabs.ADB_GRANT))
+                    vm.toast(tx("명령을 복사했습니다"))
+                }
+            },
+        ) { vm.updateLab(vm.lab.copy(sysAnim = it)) }
+        Divider()
+        SysLabToggle(
+            "🧪 " + tx("녹화 중 방해 금지"),
+            tx("녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요."),
+            l.sysDnd, "labSysDnd",
+            changes = { tx("알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.") },
+            risks = tx("녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다."),
+            undo = tx("녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다."),
+            ready = { SystemLabs.hasDndAccess(ctx) },
+            need = {
+                Text(keepAll(tx("방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.")),
+                    color = Ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Chip(tx("권한 화면 열기"), false) {
+                    try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Throwable) {}
+                }
+            },
+        ) { vm.updateLab(vm.lab.copy(sysDnd = it)) }
+        Divider()
+        // 모두 되돌리기: what RealCam is holding right now (re-read shortly after every change) + the restore key
+        val status by androidx.compose.runtime.produceState("", l, vm.recording, vm.sysLabTick) {
+            kotlinx.coroutines.delay(300)
+            val parts = mutableListOf<String>()
+            SystemLabs.animSaved(ctx)?.let { v -> parts += txf("애니메이션 배율 (원래 값 {0} · {1} 보관 중)", v[0] ?: tx("없음"), v[1] ?: tx("없음")) }
+            SystemLabs.dndSaved(ctx)?.let { parts += tx("방해 금지 (원래: 모두 허용, 녹화가 끝나면 되돌림)") }
+            value = if (parts.isEmpty()) tx("지금 RealCam이 바꿔 둔 시스템 값: 없음") else txf("지금 RealCam이 바꿔 둔 시스템 값: {0}", parts.joinToString(" · "))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                Text(tx("모두 되돌리기"), color = Ink, fontSize = 15.sp)
+                Text(keepAll(tx("시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RealCam이 저장해 둔 원래 값을 그대로 써 넣습니다.") + " " + status),
+                    color = TextDim, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.testTag("sysLabStatus"))
+            }
+            Text(tx("되돌리기"), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Accent).clickable { vm.revertSystemLabs() }
+                    .testTag("sysLabRevert").padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+    }
+}
+
+/**
+ * A lab switch that changes system settings: turning it on first opens a warning box in place (what changes, what can go
+ * wrong, how to undo, the permission it needs) and only [onChange]`(true)` after '이해했고 켭니다'. Turning it off is immediate.
+ */
+@Composable
+private fun SysLabToggle(
+    title: String, sub: String, checked: Boolean, tag: String,
+    changes: () -> String, risks: String, undo: String,
+    ready: () -> Boolean, need: @Composable () -> Unit,
+    onChange: (Boolean) -> Unit,
+) {
+    var asking by remember { mutableStateOf(false) }
+    // permissions are given in other screens: look again whenever RealCam comes back
+    var resumes by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumes++ }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    Box(Modifier.testTag(tag)) {
+        Toggle(title, sub, checked, true) { on -> if (on) asking = !asking else { asking = false; onChange(false) } }
+    }
+    if (asking && !checked) {
+        val ok = remember(resumes, asking) { ready() }
+        val warn = Color(0xFFFFB300)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(10.dp))
+                .background(Color(0x26FFB300)).border(1.dp, Color(0x99FFB300), RoundedCornerShape(10.dp)).padding(12.dp).testTag(tag + "Warn"),
+        ) {
+            Text("⚠ " + tx("시스템 설정을 바꾸는 실험입니다"), color = warn, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            listOf(tx("바꾸는 값") to changes(), tx("생길 수 있는 문제") to risks, tx("되돌리는 법") to undo).forEach { (h, b) ->
+                Text(h, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                Text(keepAll(b), color = Ink.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp)
+            }
+            if (!ok) Column(Modifier.padding(top = 10.dp)) {
+                Text(tx("필요한 권한"), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                need()
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Text(tx("취소"), color = Ink, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { asking = false }
+                    .testTag(tag + "Cancel").padding(horizontal = 14.dp, vertical = 8.dp))
+                Text(tx("이해했고 켭니다"), color = if (ok) OnAccent else TextDim, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (ok) Accent else Chip)
+                        .clickable(enabled = ok) { if (ready()) { asking = false; onChange(true) } }
+                        .testTag(tag + "Ok").padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+        }
+    }
 }
 
 @Composable

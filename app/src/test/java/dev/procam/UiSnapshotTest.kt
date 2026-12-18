@@ -1939,6 +1939,16 @@ class UiSnapshotTest {
         snap("v29_labs_2_mid")
         rule.onNodeWithTag("settingsScroll", useUnmergedTree = true).performTouchInput { swipeUp(); swipeUp(); swipeUp(); swipeUp() }
         snap("v29_labs_3_end")
+        // 시스템 튜닝: turning one on opens the warning box first; without WRITE_SECURE_SETTINGS it cannot be confirmed
+        rule.onNodeWithTag("labSysAnim").performScrollTo().performClick()
+        rule.onNodeWithTag("labSysAnimWarn").performScrollTo()
+        snap("v29_labs_4_syswarn")
+        rule.onNodeWithTag("labSysAnimOk").performClick()
+        check(!vm.lab.sysAnim) { "sysAnim needs the adb grant first" }
+        rule.onNodeWithTag("labSysAnimCancel").performClick()
+        check(rule.onAllNodesWithTag("labSysAnimWarn").fetchSemanticsNodes().isEmpty()) { "warning closes on 취소" }
+        rule.onNodeWithTag("sysLabRevert").performScrollTo().performClick()
+        check(vm.lab == dev.procam.camera.LabSettings()) { "모두 되돌리기 leaves every lab off: ${vm.lab}" }
         rule.runOnUiThread { settings.value = false }
         // ---- the two new themes, both shades, settings frame home + quick panel
         for (skin in listOf(dev.procam.ui.Skin.MIRAGE_CLASSIC, dev.procam.ui.Skin.ATELIER)) {

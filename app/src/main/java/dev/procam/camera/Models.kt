@@ -348,6 +348,14 @@ data class LabSettings(
     val soundShutter: Boolean = false,
     /** 🧪 인터벌 중 화면 어둡게: the screen dims while interval shooting runs and nobody touches it. */
     val intervalDim: Boolean = false,
+    /** 🧪 뷰파인더 최대 밝기: this window at full brightness while RealCam is on screen (the phone's brightness setting is untouched). */
+    val maxBright: Boolean = false,
+    /** 🧪 녹화 중 성능 유지 · 발열 예보: sustained performance mode on the window while recording + thermal headroom warning. */
+    val perfHold: Boolean = false,
+    /** 🧪 시스템: window / transition animation scales 0 while RealCam is on screen (SystemLabs, WRITE_SECURE_SETTINGS). */
+    val sysAnim: Boolean = false,
+    /** 🧪 시스템: 방해 금지 (priority only) while recording (SystemLabs, notification policy access). */
+    val sysDnd: Boolean = false,
 )
 
 enum class GalleryTap(val label: String, val desc: String) {

@@ -129,6 +129,12 @@ class MainActivity : ComponentActivity() {
                         val model: CameraViewModel = viewModel()
                         vm = model
                         LaunchedEffect(model) { pendingImport?.let { model.importCode(it) }; pendingImport = null }
+                        // 실험실 2차: system / window labs follow the switches, the recording and the heat
+                        LaunchedEffect(model) {
+                            androidx.compose.runtime.snapshotFlow {
+                                Triple(model.lab, model.recording, model.thermal >= android.os.PowerManager.THERMAL_STATUS_SEVERE)
+                            }.collect { syncLabs() }
+                        }
                         LifecycleBinding(model)
                         // 화면 방향: lock the window too, so system screenshots match what is on screen
                         val lock = model.orientLock
@@ -230,6 +236,7 @@ class MainActivity : ComponentActivity() {
         override fun run() {
             val want = vm?.dimForInterval == true && android.os.SystemClock.uptimeMillis() - lastInput > 5_000
             if (want != dimmed) setDim(want)
+            checkHeadroom()
             idleHandler.postDelayed(this, 1_000)
         }
     }
@@ -238,6 +245,63 @@ class MainActivity : ComponentActivity() {
         if (on) { dimBefore = lp.screenBrightness; lp.screenBrightness = 0.01f } else lp.screenBrightness = dimBefore
         window.attributes = lp
         dimmed = on
+    }
+
+    // ---------------- 실험실 2차 (SystemLabs + window-only labs)
+    /** RealCam's window is on screen (onStart → onStop). System values are only changed while this is true. */
+    private var foreground = false
+    private var brightOn = false
+    private var perfOn = false
+    private var headroomTicks = 0
+    private var lastHeadroomToast = 0L
+    private val power by lazy { getSystemService(android.os.PowerManager::class.java) }
+
+    /** Lines the system and the window up with the lab switches; safe to call any time. */
+    private fun syncLabs() {
+        val m = vm
+        val lab = m?.lab ?: Prefs(this).loadLab()
+        val rec = m?.recording == true
+        SystemLabs.sync(this, lab.sysAnim, lab.sysDnd, foreground, rec)
+        // 🧪 뷰파인더 최대 밝기: this window only; gives way when the phone is hot
+        val bright = lab.maxBright && foreground && (m?.thermal ?: 0) < android.os.PowerManager.THERMAL_STATUS_SEVERE
+        if (bright != brightOn) setBright(bright)
+        // 🧪 녹화 중 성능 유지: sustained performance mode while recording (devices that support it)
+        val perf = lab.perfHold && foreground && rec && power?.isSustainedPerformanceModeSupported == true
+        if (perf != perfOn) { perfOn = perf; try { window.setSustainedPerformanceMode(perf) } catch (_: Throwable) {} }
+    }
+
+    private fun setBright(on: Boolean) {
+        brightOn = on
+        val v = if (on) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        if (dimmed) { dimBefore = v; return }   // the interval dimming puts this back when it ends
+        val lp = window.attributes
+        lp.screenBrightness = v
+        window.attributes = lp
+    }
+
+    /** 🧪 발열 예보: every 10 s while recording, warn when the system expects throttling within 30 s. */
+    private fun checkHeadroom() {
+        val m = vm ?: return
+        if (!m.lab.perfHold || !m.recording) { headroomTicks = 0; return }
+        if (++headroomTicks % 10 != 0) return
+        val h = try { power?.getThermalHeadroom(30) ?: Float.NaN } catch (_: Throwable) { Float.NaN }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!h.isNaN() && h >= 0.95f && now - lastHeadroomToast > 120_000) {
+            lastHeadroomToast = now
+            m.toast(tx("30초 안에 발열로 성능이 제한될 수 있습니다. 녹화가 끊기기 전에 잠시 식혀 주세요"), 5000)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+        syncLabs()
+    }
+
+    override fun onStop() {
+        foreground = false
+        syncLabs()   // every system value back the moment RealCam leaves the screen
+        super.onStop()
     }
 
     private fun checkIdle(now: Long) {

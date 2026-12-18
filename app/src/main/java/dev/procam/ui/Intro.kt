@@ -85,6 +85,14 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.2.0", "2026-12-18",
+        listOf(
+            tx("실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지"),
+            tx("실험실 새 기능: 뷰파인더 최대 밝기 · 녹화 중 성능 유지 · 발열 예보"),
+            tx("실험실 › 모두 되돌리기: RealCam이 바꾼 시스템 값을 한 번에 원래대로"),
+        ),
+    ),
+    ReleaseNote(
         "1.1.0", "2026-12-18",
         listOf(
             tx("화면비 가이드(촬영 보조): 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 틀을 화면에 그립니다"),
