@@ -199,6 +199,9 @@ data class PhotoSettings(
     val location: Boolean = false,
     /** Look for QR codes in the viewfinder (photo mode). */
     val qrScan: Boolean = true,
+    /** EXIF Artist / Copyright written into every JPEG (blank = not written). */
+    val artist: String = "",
+    val copyright: String = "",
 )
 
 data class VideoSettings(
@@ -300,7 +303,24 @@ data class AssistSettings(
     val galleryTap: GalleryTap = GalleryTap.APP,
     /** How a photo is opened from RealCam: another app, or RealCam's own viewer drawn in the theme's style. */
     val photoOpen: PhotoOpen = PhotoOpen.VIEWER,
+    /** 화면비 가이드: crop lines (2.39:1, 4:5, 9:16 …) over the viewfinder; the file is not cropped. */
+    val frameGuide: FrameGuide = FrameGuide.NONE,
+    /** Bluetooth remotes / earphone buttons (play-pause, headset hook) press the shutter; the focus key half-presses. */
+    val remoteKeys: Boolean = true,
+    /** 발열 경고: warn when the phone runs hot, and end a recording cleanly before the system has to. */
+    val heatWarn: Boolean = true,
 )
+
+/** 화면비 가이드 (framing lines). [ratio] = width / height of the picture as the phone is held. */
+enum class FrameGuide(val label: String, val ratio: Float) {
+    NONE(tx("없음"), 0f),
+    CINEMA("2.39:1", 2.39f),
+    FLAT("1.85:1", 1.85f),
+    WIDE("16:9", 16f / 9f),
+    SQUARE("1:1", 1f),
+    PORTRAIT("4:5", 0.8f),
+    STORY("9:16", 9f / 16f),
+}
 
 /**
  * 실험실 (settings › 실험실): experiments and limit-lifting options, every one off by default.
@@ -322,6 +342,12 @@ data class LabSettings(
     val develop: Boolean = false,
     /** Extra film-lab filter presets (실험실 category). */
     val labPresets: Boolean = false,
+    /** 🧪 흔들림이 멈추면 촬영: the shutter waits (up to 3 s) until the gyroscope says the phone is steady. */
+    val steadyShot: Boolean = false,
+    /** 🧪 소리로 촬영: a loud sound (clap, "cheese!") presses the shutter in the photo modes; listens with the mic. */
+    val soundShutter: Boolean = false,
+    /** 🧪 인터벌 중 화면 어둡게: the screen dims while interval shooting runs and nobody touches it. */
+    val intervalDim: Boolean = false,
 )
 
 enum class GalleryTap(val label: String, val desc: String) {

@@ -197,6 +197,9 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
     @Volatile var virtualF: Float = 0f
     /** 사진 꾸미기 (워터마크 · 스트랩 · 프레임), baked into JPEGs at save time. */
     @Volatile var mark: MarkSettings = MarkSettings()
+    /** EXIF Artist / Copyright for JPEGs (설정 › 사진 › 촬영자 정보); blank = left out. */
+    @Volatile var exifArtist: String = ""
+    @Volatile var exifCopyright: String = ""
     @Volatile var masker: SubjectMasker? = null
     @Volatile private var lastFocusD: Float = 0f
     /** External microphone for the next recording (null = built-in). */
@@ -1478,7 +1481,9 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
      * add the GPS position. Works on whatever orientation the file already carries (some HALs rotate the pixels).
      */
     private fun finishExif(uri: Uri, mirror: Boolean, loc: android.location.Location?) {
-        if (!mirror && loc == null) return
+        val artist = exifArtist.trim()
+        val copyright = exifCopyright.trim()
+        if (!mirror && loc == null && artist.isEmpty() && copyright.isEmpty()) return
         try {
             ctx.contentResolver.openFileDescriptor(uri, "rw")?.use { pfd ->
                 val e = ExifInterface(pfd.fileDescriptor)
@@ -1487,6 +1492,8 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
                     e.setAttribute(ExifInterface.TAG_ORIENTATION, ExifMath.mirrored(o).toString())
                 }
                 if (loc != null) e.setGpsInfo(loc)
+                if (artist.isNotEmpty()) e.setAttribute(ExifInterface.TAG_ARTIST, artist)
+                if (copyright.isNotEmpty()) e.setAttribute(ExifInterface.TAG_COPYRIGHT, copyright)
                 e.saveAttributes()
             }
         } catch (_: Throwable) {}

@@ -1319,3 +1319,48 @@ RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합�
 인터벌 {0}초	Interval {0}s
 RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)	RealConnect viewer settings get [Labs] and [About · Update] tabs: focus peaking, zebra, histogram, grid, mirror view, pinch zoom, vibrate on disconnect, remote interval shooting (all off by default)
 앱 아이콘을 NAMU.LABS 통합 아이콘(Now 시리즈와 같은 디자인)으로 바꿨습니다	The app icon now uses the unified NAMU.LABS design shared with the Now apps
+{0}시간 {1}분	{0} h {1} min
+남은 {0}	{0} left
+남은 공간	Free space
+마이크 권한이 없어 소리로 촬영을 쓸 수 없습니다	No microphone permission, so Sound shutter cannot be used
+마이크를 열 수 없어 소리로 촬영을 쓸 수 없습니다	The microphone could not be opened, so Sound shutter cannot be used
+발열 경고	Heat warning
+블루투스 리모컨 · 이어폰 버튼	Bluetooth remotes · earphone buttons
+블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings (remotes that send volume keys follow the volume key setting above). A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RealCam is in front.
+사진 모드에서 박수 · 큰 소리가 나면 셔터를 누릅니다(3초에 한 번). 듣는 동안 마이크를 쓰므로 상단에 마이크 표시가 켜지고 배터리를 조금 더 씁니다. 소리는 녹음 · 저장하지 않습니다. 시끄러운 곳에서는 잘못 찍힐 수 있습니다.	In the photo modes a clap or loud sound presses the shutter (at most once every 3 s). It listens with the microphone, so the mic indicator lights up and it uses a little more battery. Nothing is recorded or saved. In noisy places it may fire by mistake.
+새 실험	New experiments
+셔터를 누르면 자이로 센서로 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다. 손떨림 사진이 줄어듭니다. 기다리는 동안 셔터를 다시 누르면 취소. 볼륨 키 · 리모컨 촬영에도 적용되고, 타이머 · 인터벌 · 동영상은 제외.	After the shutter is pressed, waits (up to 3 s) until the gyroscope says the phone is still, then shoots: fewer shaky photos. Press the shutter again while waiting to cancel. Also applies to volume key and remote shots; not to the timer, interval or video.
+소리로 촬영	Sound shutter
+소리를 듣고 찍었습니다	Heard a sound – photo taken
+실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features may be unstable, and may change or disappear without notice. Turn them off if something goes wrong.
+알 수 없음	Unknown
+어림값입니다(사진 크기는 장면마다 다릅니다). 1GB보다 적으면 카메라를 열 때 알려 주고, 녹화 중 300MB 아래로 내려가면 녹화를 멈추고 저장합니다. 녹화 중 남은 시간이 30분보다 적으면 녹화 표시 옆에 보입니다.	Estimates (photo sizes vary with the scene). Below 1 GB the camera warns when it opens; a recording is stopped and saved when space drops below 300 MB. While recording, the time left shows next to the recording badge once it is under 30 minutes.
+예: © 2026 홍길동	e.g. © 2026 Jane Doe
+예: 홍길동	e.g. Jane Doe
+인터벌 어둡게	Interval dimming
+인터벌 중 화면 어둡게	Dim screen during interval
+인터벌 촬영이 도는 동안 5초간 손대지 않으면 화면 밝기를 최저로 내려 배터리와 발열을 줄입니다. 화면을 누르면 다시 밝아집니다. 사진에는 영향이 없습니다.	While interval shooting runs, the screen drops to minimum brightness after 5 s without a touch, saving battery and heat. Touch the screen to brighten it again. Photos are not affected.
+저작권	Copyright
+저장 공간이 {0}밖에 남지 않았습니다	Only {0} of storage left
+저장 공간이 부족해 녹화를 멈추고 저장했습니다	Storage is nearly full – recording stopped and saved
+적어 두면 JPEG 사진의 EXIF(Artist · Copyright)에 들어가 사진 앱 · 라이트룸 등에서 보입니다. 비워 두면 넣지 않습니다. 촬영 설정 초기화에도 지워지지 않습니다.	Written into the EXIF (Artist · Copyright) of JPEG photos, shown by photo apps, Lightroom and others. Left blank = not written. Kept when the shooting settings are reset.
+지금 설정으로 사진 약 {0}장 · 동영상 약 {1}	With the current settings: about {0} photos · about {1} of video
+찍힐 화면 위에 영화(2.39:1 · 1.85:1) · 인스타그램(4:5 · 1:1) · 쇼츠(9:16) 비율의 틀을 그리고 바깥을 어둡게 합니다. 휴대폰을 눕히면 틀도 함께 돕니다. 파일은 자르지 않습니다.	Draws a cinema (2.39:1 · 1.85:1), Instagram (4:5 · 1:1) or Shorts (9:16) frame over the picture and dims the rest. The frame turns when the phone is turned. The file is not cropped.
+촬영자	Artist
+촬영자 정보 (EXIF)	Photographer info (EXIF)
+화면비 가이드	Frame guide
+휴대폰 저장 공간 {0} 남음	{0} free on the phone
+휴대폰이 너무 뜨거워 녹화를 멈추고 저장했습니다. 잠시 식혀 주세요	The phone is too hot – recording stopped and saved. Let it cool down for a while
+휴대폰이 뜨거워지면 알려 주고, 시스템이 앱을 강제로 줄이기 직전(위험 단계)에는 녹화를 멈추고 파일을 안전하게 저장합니다	Warns when the phone gets hot, and just before the system would have to throttle apps (critical level) stops the recording and saves the file safely
+휴대폰이 뜨겁습니다. 녹화·연속 촬영을 줄이고 잠시 식혀 주세요	The phone is hot. Record and burst less and let it cool down for a while
+흔들림 대기	Steady wait
+흔들림 대기를 취소했습니다	Steady wait cancelled
+흔들림이 멈추면 찍습니다 · 셔터를 다시 누르면 취소	Shoots once the phone is still · press the shutter again to cancel
+흔들림이 멈추면 촬영	Shoot when steady
+흔들림이 멈추지 않아 그대로 찍었습니다	The phone did not hold still – photo taken anyway
+화면비 가이드(촬영 보조): 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 틀을 화면에 그립니다	Frame guide (Assist): draws a 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 frame on the screen
+블루투스 셔터 리모컨 · 이어폰 버튼으로 촬영 · 녹화, 반셔터 키로 초점 잠금	Shoot and record with Bluetooth shutter remotes and earphone buttons; a half-press key locks focus
+남은 저장 공간(설정 › 저장): 사진 몇 장 · 동영상 몇 분 남았는지, 공간이 모자라면 녹화를 안전하게 멈춥니다	Free space (Settings › Storage): how many photos and minutes of video still fit; a recording stops safely when space runs out
+발열 경고: 휴대폰이 뜨거우면 알려 주고, 위험 단계에서는 녹화를 멈추고 저장합니다	Heat warning: tells you when the phone is hot and stops and saves a recording at the critical level
+촬영자 · 저작권 정보를 JPEG의 EXIF에 넣을 수 있습니다(설정 › 사진)	Artist and copyright can be written into the EXIF of JPEGs (Settings › Photo)
+실험실 새 기능 (모두 기본 꺼짐): 흔들림이 멈추면 촬영 · 소리로 촬영 · 인터벌 중 화면 어둡게	New in Labs (all off by default): shoot when steady · sound shutter · dim screen during interval

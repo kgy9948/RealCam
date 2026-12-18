@@ -85,6 +85,17 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.1.0", "2026-12-18",
+        listOf(
+            tx("화면비 가이드(촬영 보조): 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 틀을 화면에 그립니다"),
+            tx("블루투스 셔터 리모컨 · 이어폰 버튼으로 촬영 · 녹화, 반셔터 키로 초점 잠금"),
+            tx("남은 저장 공간(설정 › 저장): 사진 몇 장 · 동영상 몇 분 남았는지, 공간이 모자라면 녹화를 안전하게 멈춥니다"),
+            tx("발열 경고: 휴대폰이 뜨거우면 알려 주고, 위험 단계에서는 녹화를 멈추고 저장합니다"),
+            tx("촬영자 · 저작권 정보를 JPEG의 EXIF에 넣을 수 있습니다(설정 › 사진)"),
+            tx("실험실 새 기능 (모두 기본 꺼짐): 흔들림이 멈추면 촬영 · 소리로 촬영 · 인터벌 중 화면 어둡게"),
+        ),
+    ),
+    ReleaseNote(
         "1.0.6", "2026-12-11",
         listOf(
             tx("앱 아이콘을 NAMU.LABS 통합 아이콘(Now 시리즈와 같은 디자인)으로 바꿨습니다"),

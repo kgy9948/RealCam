@@ -140,6 +140,29 @@ fun GridOverlay(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * 화면비 가이드: a [ratio] (width / height of the picture as the phone is held) frame centred in the picture, the rest
+ * dimmed. The box is the natural (portrait) frame, so a phone held sideways turns the ratio round. The file is not cropped.
+ */
+@Composable
+fun FrameGuideOverlay(ratio: Float, landscape: Boolean, modifier: Modifier = Modifier) {
+    if (ratio <= 0f) return
+    Canvas(modifier.fillMaxSize()) {
+        val r = if (landscape) 1f / ratio else ratio
+        var w = size.width
+        var h = w / r
+        if (h > size.height) { h = size.height; w = h * r }
+        val left = (size.width - w) / 2f
+        val top = (size.height - h) / 2f
+        val dim = Color.Black.copy(alpha = 0.45f)
+        drawRect(dim, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, top))
+        drawRect(dim, Offset(0f, top + h), androidx.compose.ui.geometry.Size(size.width, size.height - top - h))
+        drawRect(dim, Offset(0f, top), androidx.compose.ui.geometry.Size(left, h))
+        drawRect(dim, Offset(left + w, top), androidx.compose.ui.geometry.Size(size.width - left - w, h))
+        drawRect(Color.White.copy(alpha = 0.85f), Offset(left, top), androidx.compose.ui.geometry.Size(w, h), style = Stroke(1.5.dp.toPx()))
+    }
+}
+
 @Composable
 fun LevelOverlay(motion: Motion, modifier: Modifier = Modifier, pitchLevel: Boolean = true) {
     if (abs(motion.pitch) > 60f) {

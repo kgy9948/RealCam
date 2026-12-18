@@ -1,5 +1,29 @@
 # RealCam 변경 사항
 
+## 1.1.0 (2026-12-18) — 화면비 가이드 · 리모컨 셔터 · 남은 공간 · 발열 경고 · 촬영자 정보 · 실험실 3종
+* **화면비 가이드**(설정 › 촬영 보조 › 화면): 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 틀을 찍힐 화면 위에 그리고 바깥을 어둡게 합니다. 휴대폰을 눕히면 틀도 돕니다. 파일은 자르지 않습니다.
+* **블루투스 리모컨 · 이어폰 버튼**(설정 › 촬영 보조 › 조작, 기본 켜짐): 블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다.
+* **남은 저장 공간**(설정 › 저장): 남은 용량과 지금 설정으로 찍을 수 있는 사진 장수 · 동영상 길이(어림값). 1GB보다 적으면 카메라를 열 때 알려 주고, 녹화 중 300MB 아래로 내려가면 녹화를 멈추고 저장합니다. 녹화 중 남은 시간이 30분보다 적으면 녹화 표시 옆에 보입니다.
+* **발열 경고**(설정 › 촬영 보조 › 화면, 기본 켜짐): 휴대폰이 뜨거워지면 알려 주고, 위험 단계에서는 녹화를 멈추고 파일을 안전하게 저장합니다.
+* **촬영자 정보 (EXIF)**(설정 › 사진): 촬영자 · 저작권을 적어 두면 JPEG의 EXIF Artist · Copyright에 들어갑니다. 촬영 설정 초기화에도 남습니다.
+* **실험실**: 맨 위에 경고 문구를 두고, 실험 항목 이름 앞에 🧪를 붙였습니다. 새 실험(모두 기본 꺼짐):
+  - 🧪 흔들림이 멈추면 촬영: 셔터를 누르면 자이로 센서로 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다.
+  - 🧪 소리로 촬영: 사진 모드에서 박수 · 큰 소리로 셔터를 누릅니다(3초에 한 번, 소리는 저장하지 않음).
+  - 🧪 인터벌 중 화면 어둡게: 인터벌 촬영 중 5초간 손대지 않으면 화면 밝기를 최저로 내립니다.
+
+---
+
+## 1.1.0 (2026-12-18) — Frame guide · remote shutter · free space · heat warning · photographer info · 3 new labs
+* **Frame guide** (Settings › Assist › Screen): draws a 2.39:1 · 1.85:1 · 16:9 · 1:1 · 4:5 · 9:16 frame over the picture and dims the rest; it turns with the phone. The file is not cropped.
+* **Bluetooth remotes · earphone buttons** (Settings › Assist › Controls, on by default): Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings. A half-press (focus) key locks focus and exposure.
+* **Free space** (Settings › Storage): space left and about how many photos / how much video fit with the current settings. Below 1 GB the camera warns when it opens; a recording is stopped and saved below 300 MB; under 30 minutes left, the time shows next to the recording badge.
+* **Heat warning** (Settings › Assist › Screen, on by default): tells you when the phone gets hot, and at the critical level stops the recording and saves the file safely.
+* **Photographer info (EXIF)** (Settings › Photo): artist and copyright are written into the EXIF Artist · Copyright of JPEGs. Kept when the shooting settings are reset.
+* **Labs**: a warning at the top and 🧪 in front of every experiment. New experiments (all off by default):
+  - 🧪 Shoot when steady: after the shutter press, waits (up to 3 s) for the gyroscope to say the phone is still.
+  - 🧪 Sound shutter: a clap or loud sound presses the shutter in the photo modes (once every 3 s; nothing is recorded).
+  - 🧪 Dim screen during interval: the screen drops to minimum brightness after 5 s without a touch while interval shooting runs.
+
 ## 1.0.6 (2026-12-11) — 통합 아이콘
 * 앱 아이콘을 NAMU.LABS 통합 아이콘(Now 시리즈와 같은 디자인)으로 바꿨습니다. 홈 화면 · 앱 목록 · 테마 아이콘(Android 13+ 단색) 모두.
 

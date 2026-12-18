@@ -216,12 +216,14 @@ internal fun pageSummary(vm: CameraViewModel, page: Page): String {
                 if (t.toneMap != ToneMapTweak.DEFAULT) t.toneMap.label else null).joinToString(" · ")
         }
         Page.ASSIST -> listOfNotNull(if (a.grid) tx("격자") else null, if (a.level) (if (a.levelPitch) tx("수평·수직계") else tx("수평계")) else null, if (a.histogram) tx("히스토그램") else null,
-            if (a.peaking) tx("피킹") else null, if (a.zebra) tx("제브라") else null, if (!a.shutterSound) tx("무음") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
+            if (a.peaking) tx("피킹") else null, if (a.zebra) tx("제브라") else null,
+            if (a.frameGuide != dev.procam.camera.FrameGuide.NONE) a.frameGuide.label else null, if (!a.shutterSound) tx("무음") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
         Page.LENS -> txf("{0}개 렌즈", vm.lenses.size) + (vm.lens?.let { " · " + it.shortName } ?: "")
         Page.LABS -> vm.lab.let { l ->
             listOfNotNull(if (l.forceSnap) tx("스냅샷") else null, if (l.forceSlr) "SLR" else null, if (l.frameZoom) tx("프레임 줌") else null,
                 if (l.filmRoll) txf("필름 {0}장", l.rollSize) else null, if (l.filmWind) tx("와인딩") else null, if (l.develop) tx("현상") else null,
-                if (l.labPresets) tx("실험실 필터") else null, if (a.probeHiddenLenses) tx("숨김 ID") else null,
+                if (l.labPresets) tx("실험실 필터") else null, if (l.steadyShot) tx("흔들림 대기") else null,
+                if (l.soundShutter) tx("소리로 촬영") else null, if (l.intervalDim) tx("인터벌 어둡게") else null, if (a.probeHiddenLenses) tx("숨김 ID") else null,
                 if (a.forceUnlistedModes) tx("강제 모드") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
         }
         Page.INFO -> vm.lens?.longName ?: ""
@@ -327,6 +329,14 @@ private fun PhotoPage(vm: CameraViewModel) {
         Divider()
         Toggle(tx("전면 화면 플래시"), tx("전면 카메라에서 플래시를 켜면 화면을 하얗게 밝혀 얼굴을 비춥니다"), p.screenFlash, true) { vm.updatePhoto(p.copy(screenFlash = it)) }
     }
+    Header(tx("촬영자 정보 (EXIF)"))
+    Group {
+        MarkText(tx("촬영자"), tx("예: 홍길동"), p.artist, "exifArtist") { vm.updateOwner(it, vm.photo.copyright) }
+        MarkText(tx("저작권"), tx("예: © 2026 홍길동"), p.copyright, "exifCopyright") { vm.updateOwner(vm.photo.artist, it) }
+        Spacer(Modifier.height(6.dp))
+    }
+    SmallNote(tx("적어 두면 JPEG 사진의 EXIF(Artist · Copyright)에 들어가 사진 앱 · 라이트룸 등에서 보입니다. 비워 두면 넣지 않습니다. 촬영 설정 초기화에도 지워지지 않습니다."),
+        Modifier.padding(top = 6.dp, start = 6.dp, end = 6.dp))
     Text(
         keepAll(tx("사진 모드에서 셔터를 길게 누르면 바로 동영상이 촬영되고(QuickTake), 누른 채 오른쪽 자물쇠로 밀면 손을 떼도 계속 촬영됩니다. 화면을 탭하면 밝기·그림자 슬라이더가 나타납니다.")),
         color = TextDim, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
@@ -552,6 +562,10 @@ private fun AssistPage(vm: CameraViewModel) {
         Divider()
         Toggle(tx("히스토그램"), tx("RGB + 휘도 · 클리핑 경고"), a.histogram, true) { vm.updateAssist(a.copy(histogram = it)) }
         Divider()
+        Choice(tx("화면비 가이드"), tx("찍힐 화면 위에 영화(2.39:1 · 1.85:1) · 인스타그램(4:5 · 1:1) · 쇼츠(9:16) 비율의 틀을 그리고 바깥을 어둡게 합니다. 휴대폰을 눕히면 틀도 함께 돕니다. 파일은 자르지 않습니다.")) {
+            dev.procam.camera.FrameGuide.entries.forEach { g -> Chip(g.label, a.frameGuide == g) { vm.updateAssist(a.copy(frameGuide = g)) } }
+        }
+        Divider()
         Toggle(tx("AE/AF 잠금 버튼"), tx("화면 왼쪽 버튼으로 마지막에 탭한 곳(처음엔 가운데)에 초점·노출을 고정합니다. 화면을 길게 눌러도 잠깁니다"), a.aeafButton, true) { vm.updateAssist(a.copy(aeafButton = it)) }
         Divider()
         Choice(tx("자동 종료"), tx("아무 조작이 없으면 RealCam을 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다")) {
@@ -559,6 +573,9 @@ private fun AssistPage(vm: CameraViewModel) {
                 Chip(if (m == 0) tx("꺼짐") else txf("{0}분", m) + if (m == 5) tx(" (기본)") else "", a.autoOffMin == m) { vm.updateAssist(a.copy(autoOffMin = m)) }
             }
         }
+        Divider()
+        Toggle(tx("발열 경고"), tx("휴대폰이 뜨거워지면 알려 주고, 시스템이 앱을 강제로 줄이기 직전(위험 단계)에는 녹화를 멈추고 파일을 안전하게 저장합니다"),
+            a.heatWarn, true) { vm.updateAssist(a.copy(heatWarn = it)) }
     }
     Header(tx("노출 · 초점"))
     Group {
@@ -584,6 +601,9 @@ private fun AssistPage(vm: CameraViewModel) {
         Choice(tx("볼륨 아래 (−)")) {
             KeyAction.entries.forEach { k -> Chip(k.label, a.volDown == k) { vm.updateAssist(a.copy(volDown = k)) } }
         }
+        Divider()
+        Toggle(tx("블루투스 리모컨 · 이어폰 버튼"), tx("블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다."),
+            a.remoteKeys, true) { vm.updateAssist(a.copy(remoteKeys = it)) }
         Divider()
         Choice(tx("셔터 꾹 누르기"), a.shutterHold.desc + tx(". 사진 모드들에서 동작합니다 (동영상 · 야간 제외).")) {
             ShutterHold.entries.forEach { h -> Chip(h.label, a.shutterHold == h) { vm.updateAssist(a.copy(shutterHold = h)) } }
@@ -777,6 +797,14 @@ private fun LabsPage(vm: CameraViewModel) {
     val l = vm.lab
     val a = vm.assist
     val sk = Themes.skin
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).clip(RoundedCornerShape(10.dp))
+            .background(Color(0x33FFB300)).border(1.dp, Color(0x99FFB300), RoundedCornerShape(10.dp)).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("⚠", color = Color(0xFFFFB300), fontSize = 18.sp, modifier = Modifier.padding(end = 10.dp))
+        Text(keepAll(tx("실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.")), color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
+    }
     SmallNote(tx("실험 중인 기믹과 제한을 푸는 옵션입니다. 모든 항목은 처음에 꺼져 있고, 켜도 사진 파일에는 영향이 없습니다(필터 프리셋 제외)."),
         Modifier.padding(top = 4.dp, start = 6.dp, end = 6.dp))
 
@@ -793,13 +821,28 @@ private fun LabsPage(vm: CameraViewModel) {
         }
     }
 
+    Header(tx("새 실험"))
+    Group {
+        Toggle("🧪 " + tx("흔들림이 멈추면 촬영"),
+            tx("셔터를 누르면 자이로 센서로 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다. 손떨림 사진이 줄어듭니다. 기다리는 동안 셔터를 다시 누르면 취소. 볼륨 키 · 리모컨 촬영에도 적용되고, 타이머 · 인터벌 · 동영상은 제외."),
+            l.steadyShot, true) { vm.updateLab(l.copy(steadyShot = it)) }
+        Divider()
+        Toggle("🧪 " + tx("소리로 촬영"),
+            tx("사진 모드에서 박수 · 큰 소리가 나면 셔터를 누릅니다(3초에 한 번). 듣는 동안 마이크를 쓰므로 상단에 마이크 표시가 켜지고 배터리를 조금 더 씁니다. 소리는 녹음 · 저장하지 않습니다. 시끄러운 곳에서는 잘못 찍힐 수 있습니다."),
+            l.soundShutter, true) { vm.updateLab(l.copy(soundShutter = it)) }
+        Divider()
+        Toggle("🧪 " + tx("인터벌 중 화면 어둡게"),
+            tx("인터벌 촬영이 도는 동안 5초간 손대지 않으면 화면 밝기를 최저로 내려 배터리와 발열을 줄입니다. 화면을 누르면 다시 밝아집니다. 사진에는 영향이 없습니다."),
+            l.intervalDim, true) { vm.updateLab(l.copy(intervalDim = it)) }
+    }
+
     Header(tx("촬영 모드"))
     Group {
-        Toggle(tx("스냅샷 모드 강제 사용"),
+        Toggle("🧪 " + tx("스냅샷 모드 강제 사용"),
             tx("스냅샷이 없는 테마에도 스냅샷 모드(촬영 정보만 보이다가 셔터를 누르고 있는 동안만 화면이 보이는 자동 노출 모드)를 넣습니다. 일반·전문 세트 모두. 카메라 테마 계열은 스냅샷을 쓸 수 없습니다."),
             l.forceSnap, true) { vm.updateLab(l.copy(forceSnap = it)) }
         Divider()
-        Toggle(tx("SLR 모드 강제 사용"),
+        Toggle("🧪 " + tx("SLR 모드 강제 사용"),
             tx("SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RealCam 심플은 전문 세트가 없어 쓸 수 없습니다."),
             l.forceSlr, true) { vm.updateLab(l.copy(forceSlr = it)) }
     }
@@ -811,14 +854,14 @@ private fun LabsPage(vm: CameraViewModel) {
 
     Header(tx("엑스퍼트 테마"))
     Group {
-        Toggle(tx("화각 프레임 줌"),
+        Toggle("🧪 " + tx("화각 프레임 줌"),
             tx("엑스퍼트 테마에서 디지털 줌을 하면 화면은 넓게 둔 채 28 · 35 · 50 · 75mm 화각 프레임선만 그립니다(사진은 그 화각으로 저장). 다음 광학 렌즈 앞까지만, 동영상은 제외. 끄면 화면이 그대로 확대됩니다."),
             l.frameZoom, true) { vm.updateLab(l.copy(frameZoom = it)) }
     }
 
     Header(tx("필름 카메라 (클래식 테마)"))
     Group {
-        Toggle(tx("필름 컷 수 제한"),
+        Toggle("🧪 " + tx("필름 컷 수 제한"),
             tx("한 롤에 찍을 수 있는 장수를 정합니다. 다 찍으면 '필름을 갈아주세요'가 나오고 셔터가 잠깁니다. 모드 다이얼이 있는 테마(파인드 · 프리즘 · 메탈)는 다이얼을 크랭크처럼 돌려 되감고, 나머지(실루엣 · 하프 · 세라믹 · 인스턴트)는 밀어서 새 필름을 넣습니다. 카운터가 0으로 돌아갑니다."),
             l.filmRoll, true) { vm.updateLab(l.copy(filmRoll = it)) }
         if (l.filmRoll) {
@@ -834,11 +877,11 @@ private fun LabsPage(vm: CameraViewModel) {
             }
         }
         Divider()
-        Toggle(tx("필름 감기 (와인딩)"),
+        Toggle("🧪 " + tx("필름 감기 (와인딩)"),
             tx("한 장 찍을 때마다 필름을 감아야 다음 사진을 찍을 수 있습니다. 파인드 · 프리즘 · 메탈은 레버, 실루엣 · 하프는 썸휠, 세라믹은 ADV 스위치, 인스턴트는 나온 사진을 뽑습니다. 롤을 다 찍었을 때는 감기 대신 필름 교체만 나옵니다(둘이 겹치지 않음). 감는 동안 연속 촬영은 쓸 수 없습니다."),
             l.filmWind, true) { vm.updateLab(l.copy(filmWind = it)) }
         Divider()
-        Toggle(tx("현상 기다리기"),
+        Toggle("🧪 " + tx("현상 기다리기"),
             tx("롤을 다 찍을 때까지 갤러리 버튼에 방금 찍은 사진이 보이지 않습니다(필름 컷 수 제한이 켜져 있어야 함). 사진은 그대로 저장됩니다."),
             l.develop, l.filmRoll) { vm.updateLab(l.copy(develop = it)) }
     }
@@ -847,21 +890,21 @@ private fun LabsPage(vm: CameraViewModel) {
 
     Header(tx("필터"))
     Group {
-        Toggle(tx("실험실 필터 프리셋"), tx("필터 목록에 '실험실' 묶음을 더합니다: 만료 필름 · 크로스 프로세스 · 2스톱 증감 · 적외선 흉내 · 셀레늄 토닝."),
+        Toggle("🧪 " + tx("실험실 필터 프리셋"), tx("필터 목록에 '실험실' 묶음을 더합니다: 만료 필름 · 크로스 프로세스 · 2스톱 증감 · 적외선 흉내 · 셀레늄 토닝."),
             l.labPresets, true) { vm.updateLab(l.copy(labPresets = it)) }
     }
 
     Header(tx("제한 해제"))
     Group {
-        Toggle(tx("숨겨진 카메라 ID 탐색"), tx("OS 목록에 없는 카메라 ID 0–63을 직접 조회해, 지원 목록에 없는 렌즈도 강제로 표시합니다"), a.probeHiddenLenses, true) {
+        Toggle("🧪 " + tx("숨겨진 카메라 ID 탐색"), tx("OS 목록에 없는 카메라 ID 0–63을 직접 조회해, 지원 목록에 없는 렌즈도 강제로 표시합니다"), a.probeHiddenLenses, true) {
             vm.updateAssist(a.copy(probeHiddenLenses = it))
         }
         Divider()
-        Toggle(tx("미공개 해상도·프레임 강제 시도"), tx("8K30 · 4K60/120 · FHD240 등 기기가 광고하는 최대치보다 높은 설정을 요청합니다 (⚠ 표시, 기기가 거부할 수 있음)"), a.forceUnlistedModes, true) {
+        Toggle("🧪 " + tx("미공개 해상도·프레임 강제 시도"), tx("8K30 · 4K60/120 · FHD240 등 기기가 광고하는 최대치보다 높은 설정을 요청합니다 (⚠ 표시, 기기가 거부할 수 있음)"), a.forceUnlistedModes, true) {
             vm.updateAssist(a.copy(forceUnlistedModes = it))
         }
         Divider()
-        Toggle(tx("물리 렌즈 직접 사용"), tx("논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (렌즈 페이지 목록에서 선택). 1.0.3까지의 기본 동작(렌즈 목록 · 줌 키)이라 이 항목만 처음부터 켜져 있습니다."), a.usePhysicalLenses, true) {
+        Toggle("🧪 " + tx("물리 렌즈 직접 사용"), tx("논리 카메라 안에 숨겨진 초광각·망원 센서를 직접 스트리밍 (렌즈 페이지 목록에서 선택). 1.0.3까지의 기본 동작(렌즈 목록 · 줌 키)이라 이 항목만 처음부터 켜져 있습니다."), a.usePhysicalLenses, true) {
             vm.updateAssist(a.copy(usePhysicalLenses = it))
         }
     }
@@ -1160,6 +1203,21 @@ private fun StoragePage(vm: CameraViewModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { vm.chooseSaveFolder(it) }
     val a = vm.assist
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.refreshStorage() }
+    Header(tx("남은 공간"))
+    Group {
+        val free = vm.freeBytes
+        val low = free in 0 until dev.procam.media.StorageInfo.LOW_BYTES
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(txf("휴대폰 저장 공간 {0} 남음", dev.procam.media.StorageInfo.sizeText(free)), color = if (low) Color(0xFFE57373) else Ink, fontSize = 15.sp)
+            if (free >= 0) Text(
+                keepAll(txf("지금 설정으로 사진 약 {0}장 · 동영상 약 {1}", "%,d".format(vm.photosLeft), dev.procam.media.StorageInfo.durationText(vm.videoSecondsLeft))),
+                color = TextDim, fontSize = 12.sp, lineHeight = 16.sp,
+            )
+        }
+    }
+    SmallNote(tx("어림값입니다(사진 크기는 장면마다 다릅니다). 1GB보다 적으면 카메라를 열 때 알려 주고, 녹화 중 300MB 아래로 내려가면 녹화를 멈추고 저장합니다. 녹화 중 남은 시간이 30분보다 적으면 녹화 표시 옆에 보입니다."),
+        Modifier.padding(top = 6.dp))
     Header(tx("갤러리 버튼"))
     Group {
         Choice(tx("누르면"), a.galleryTap.desc) {

@@ -200,6 +200,8 @@ class Prefs(ctx: Context) {
         screenFlash = sp.getBoolean("p.screenFlash", true),
         location = sp.getBoolean("p.location", false),
         qrScan = sp.getBoolean("p.qr", true),
+        artist = sp.getString("own.artist", "") ?: "",
+        copyright = sp.getString("own.copyright", "") ?: "",
     )
 
     fun savePhoto(p: PhotoSettings) = sp.edit()
@@ -207,7 +209,8 @@ class Prefs(ctx: Context) {
         .putInt("p.quality", p.jpegQuality).putBoolean("p.hires", p.hiRes)
         .putString("p.proc", p.processing.name).putInt("p.timer", p.timerSec)
         .putBoolean("p.nightBright", p.nightBright).putBoolean("p.mirror", p.frontMirror)
-        .putBoolean("p.screenFlash", p.screenFlash).putBoolean("p.location", p.location).putBoolean("p.qr", p.qrScan).apply()
+        .putBoolean("p.screenFlash", p.screenFlash).putBoolean("p.location", p.location).putBoolean("p.qr", p.qrScan)
+        .putString("own.artist", p.artist).putString("own.copyright", p.copyright).apply()
 
     /** 사진 꾸미기 (kept apart from the "p." shooting keys so the texts survive 촬영 설정 초기화). */
     fun loadMark() = dev.procam.camera.MarkSettings(
@@ -257,11 +260,14 @@ class Prefs(ctx: Context) {
         frameZoom = sp.getBoolean("lab.frameZoom", false), forceSnap = sp.getBoolean("lab.snap", false), forceSlr = sp.getBoolean("lab.slr", false),
         filmRoll = sp.getBoolean("lab.roll", false), rollSize = sp.getInt("lab.rollSize", 24).let { if (it in listOf(12, 24, 36)) it else 24 },
         filmWind = sp.getBoolean("lab.wind", false), develop = sp.getBoolean("lab.develop", false), labPresets = sp.getBoolean("lab.presets", false),
+        steadyShot = sp.getBoolean("lab.steadyShot", false), soundShutter = sp.getBoolean("lab.soundShutter", false),
+        intervalDim = sp.getBoolean("lab.intervalDim", false),
     )
     fun saveLab(l: LabSettings) = sp.edit()
         .putBoolean("lab.frameZoom", l.frameZoom).putBoolean("lab.snap", l.forceSnap).putBoolean("lab.slr", l.forceSlr)
         .putBoolean("lab.roll", l.filmRoll).putInt("lab.rollSize", l.rollSize).putBoolean("lab.wind", l.filmWind)
-        .putBoolean("lab.develop", l.develop).putBoolean("lab.presets", l.labPresets).apply()
+        .putBoolean("lab.develop", l.develop).putBoolean("lab.presets", l.labPresets)
+        .putBoolean("lab.steadyShot", l.steadyShot).putBoolean("lab.soundShutter", l.soundShutter).putBoolean("lab.intervalDim", l.intervalDim).apply()
     /** Film state of the classic themes: shots on the roll in the camera, and whether the next frame is wound on. */
     var filmShots: Int
         get() = sp.getInt("film.shots", 0)
@@ -285,6 +291,8 @@ class Prefs(ctx: Context) {
         usePhysicalLenses = sp.getBoolean("a.physical", true), forceUnlistedModes = sp.getBoolean("a.force", false),
         shutterSound = sp.getBoolean("a.sound", true), aeafButton = sp.getBoolean("a.aeafBtn", true), autoOffMin = sp.getInt("a.autoOff", 5), windowTurn = sp.getBoolean("a.winTurn", true), skinSound = sp.getBoolean("a.skinSound", true), expertModes = sp.getBoolean("a.expert", false),
         galleryTap = enum("a.galTap", GalleryTap.APP), photoOpen = enum("a.photoOpen", PhotoOpen.VIEWER),
+        frameGuide = enum("a.guide", dev.procam.camera.FrameGuide.NONE), remoteKeys = sp.getBoolean("a.remoteKeys", true),
+        heatWarn = sp.getBoolean("a.heat", true),
     )
 
     fun saveAssist(a: AssistSettings) = sp.edit()
@@ -294,7 +302,8 @@ class Prefs(ctx: Context) {
         .putString("a.hold", a.shutterHold.name).putString("a.joyV", a.joyVertical.name).putString("a.joyH", a.joyHorizontal.name).putString("a.swL2", a.swipeLeft.name).putString("a.swR2", a.swipeRight.name).putString("a.swU2", a.swipeUp.name).putBoolean("a.hidden3", a.probeHiddenLenses)
         .putBoolean("a.physical", a.usePhysicalLenses).putBoolean("a.force", a.forceUnlistedModes)
         .putBoolean("a.sound", a.shutterSound).putBoolean("a.aeafBtn", a.aeafButton).putInt("a.autoOff", a.autoOffMin).putBoolean("a.winTurn", a.windowTurn).putBoolean("a.skinSound", a.skinSound).putBoolean("a.expert", a.expertModes)
-        .putString("a.galTap", a.galleryTap.name).putString("a.photoOpen", a.photoOpen.name).apply()
+        .putString("a.galTap", a.galleryTap.name).putString("a.photoOpen", a.photoOpen.name)
+        .putString("a.guide", a.frameGuide.name).putBoolean("a.remoteKeys", a.remoteKeys).putBoolean("a.heat", a.heatWarn).apply()
 }
 
 /** Exposure programs 프로 동영상 offers in the 전문 set. */

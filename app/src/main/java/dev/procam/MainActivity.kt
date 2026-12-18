@@ -220,6 +220,24 @@ class MainActivity : ComponentActivity() {
     override fun onUserInteraction() {
         super.onUserInteraction()
         lastInput = android.os.SystemClock.uptimeMillis()
+        if (dimmed) setDim(false)
+    }
+
+    // ---------------- 🧪 인터벌 중 화면 어둡게 (lab.intervalDim): 5 s after the last touch while interval shooting runs
+    private var dimmed = false
+    private var dimBefore = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+    private val dimCheck = object : Runnable {
+        override fun run() {
+            val want = vm?.dimForInterval == true && android.os.SystemClock.uptimeMillis() - lastInput > 5_000
+            if (want != dimmed) setDim(want)
+            idleHandler.postDelayed(this, 1_000)
+        }
+    }
+    private fun setDim(on: Boolean) {
+        val lp = window.attributes
+        if (on) { dimBefore = lp.screenBrightness; lp.screenBrightness = 0.01f } else lp.screenBrightness = dimBefore
+        window.attributes = lp
+        dimmed = on
     }
 
     private fun checkIdle(now: Long) {
@@ -241,10 +259,14 @@ class MainActivity : ComponentActivity() {
         lastInput = android.os.SystemClock.uptimeMillis()
         idleHandler.removeCallbacks(idleCheck)
         idleHandler.postDelayed(idleCheck, 10_000)
+        idleHandler.removeCallbacks(dimCheck)
+        idleHandler.postDelayed(dimCheck, 1_000)
     }
 
     override fun onPause() {
         idleHandler.removeCallbacks(idleCheck)
+        idleHandler.removeCallbacks(dimCheck)
+        if (dimmed) setDim(false)
         super.onPause()
     }
 
@@ -255,6 +277,7 @@ class MainActivity : ComponentActivity() {
                 KeyEvent.KEYCODE_CAMERA -> { if (event.repeatCount == 0) model.onShutterPressed(); return true }
                 KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN ->
                     if (model.onVolumeKey(keyCode == KeyEvent.KEYCODE_VOLUME_UP, event.repeatCount)) return true
+                else -> if (model.onRemoteKey(keyCode, true, event.repeatCount)) return true
             }
         }
         return super.onKeyDown(keyCode, event)
@@ -264,6 +287,7 @@ class MainActivity : ComponentActivity() {
         val model = vm
         if (model != null && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
             model.onVolumeKeyUp(keyCode == KeyEvent.KEYCODE_VOLUME_UP)) return true
+        if (model != null && model.onRemoteKey(keyCode, false, 0)) return true
         return super.onKeyUp(keyCode, event)
     }
 }

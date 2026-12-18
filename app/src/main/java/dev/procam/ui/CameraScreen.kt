@@ -443,6 +443,12 @@ private fun ViewfinderOverlays(vm: CameraViewModel, motion: Motion, frame: Int, 
         if (vm.assist.grid) {
             if (crop != null) Box(Modifier.align(Alignment.Center).aspectRatio(crop)) { GridOverlay() } else GridOverlay()
         }
+        val guide = vm.assist.frameGuide
+        if (guide != dev.procam.camera.FrameGuide.NONE) {
+            val side = vm.deviceOrientation == 90 || vm.deviceOrientation == 270
+            if (crop != null) Box(Modifier.align(Alignment.Center).aspectRatio(crop)) { FrameGuideOverlay(guide.ratio, side) }
+            else FrameGuideOverlay(guide.ratio, side)
+        }
         if (vm.assist.level) LevelOverlay(motion, pitchLevel = vm.assist.levelPitch)
         focusPos?.let { FocusRing(it.x, it.y, vm.focusLocked, focusKey) }
         if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = flash.value)))
@@ -540,6 +546,12 @@ private fun RecordingBadge(vm: CameraViewModel) {
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.Filled.Mic, tx("외부 마이크"), tint = Color.White, modifier = Modifier.size(14.dp))
             }
+        }
+        // 남은 저장 공간: shown once less than 30 minutes of video fit
+        val left = vm.videoSecondsLeft
+        if (vm.freeBytes >= 0 && left < 30 * 60) {
+            Spacer(Modifier.width(8.dp))
+            Text(txf("남은 {0}", dev.procam.media.StorageInfo.durationText(left)), color = Color(0xFFFFEB3B), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

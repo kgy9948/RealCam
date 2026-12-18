@@ -258,6 +258,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         override fun onRecordingChanged(recording: Boolean, uri: Uri?) {
             main.post {
                 this@CameraViewModel.recording = recording
+                if (recording) soundTrigger.stop()
+                refreshStorage()
                 if (recording) { recordStart = System.currentTimeMillis(); pausedMs = 0L; pausedAt = 0L }
                 recordPaused = false
                 if (!recording) quickLocked = false
@@ -316,12 +318,15 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     /** Gyroscope says the phone rests on something (tripod / table): night frames may be much longer. */
     var onTripod by mutableStateOf(false); private set
     private var gyroAvg = 1f
+    /** Quicker-moving gyro average for 🧪 흔들림이 멈추면 촬영 (rad/s). */
+    private var gyroFast = 1f
     private var stillSince = 0L
     private val sensors = app.getSystemService(android.hardware.SensorManager::class.java)
     private val gyroListener = object : android.hardware.SensorEventListener {
         override fun onSensorChanged(e: android.hardware.SensorEvent) {
             val w = kotlin.math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2])
             gyroAvg = gyroAvg * 0.9f + w * 0.1f
+            gyroFast = gyroFast * 0.6f + w * 0.4f
             val now = android.os.SystemClock.elapsedRealtime()
             if (!NightMath.isTripod(gyroAvg)) stillSince = now
             val t = now - stillSince > 1000
@@ -402,6 +407,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         engine.mark = mark
+        engine.exifArtist = photo.artist; engine.exifCopyright = photo.copyright
         // 엑스퍼트: digital zoom in photo modes shows a frame on the lens's own view (the engine keeps the preview wide)
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { frameLimit }.collect { engine.setFrameZoom(it) } }
         engine.toneFor = { if (assist.skinSound) dev.procam.ui.Themes.skin.tone else dev.procam.camera.ShutterTone.SYSTEM }
@@ -423,9 +429,14 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         pushFilter()
         pushOverlays()
         viewModelScope.launch {
+            var tick = 0
             while (true) {
                 delay(100)
+                tick++
                 if (recording) audioLevel = engine.audioLevel
+                // 남은 저장 공간: every 5 s while recording (stop cleanly before the storage is full), else every 30 s
+                if (tick % (if (recording) 50 else 300) == 0) checkStorage()
+                if (tick % 5 == 0) syncSoundTrigger()
             }
         }
         micWatcher.start()
@@ -456,10 +467,18 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         configuredSpec = null
         reconfigure()
         syncRemote()
+        refreshStorage()
+        if (freeBytes in 0 until dev.procam.media.StorageInfo.LOW_BYTES)
+            toast(txf("저장 공간이 {0}밖에 남지 않았습니다", dev.procam.media.StorageInfo.sizeText(freeBytes)), 4000)
+        try { power?.addThermalStatusListener(thermalListener) } catch (_: Throwable) {}
+        syncSoundTrigger()
     }
 
     fun onPause() {
         resumed = false
+        try { power?.removeThermalStatusListener(thermalListener) } catch (_: Throwable) {}
+        soundTrigger.stop()
+        steadyJob?.cancel(); steadyJob = null; waitingSteady = false
         syncRemote()
         locationTracker.stop()
         timerJob?.cancel(); countdown = 0
@@ -471,6 +490,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        soundTrigger.stop()
         remote.release()
         maskerInst?.close()
         qrScanner.release()
@@ -1359,6 +1379,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (countdown > 0) { timerJob?.cancel(); countdown = 0; return }
+        if (steadyJob != null) { steadyJob?.cancel(); steadyJob = null; waitingSteady = false; toast(tx("흔들림 대기를 취소했습니다")); return }
         if (intervalJob != null) { stopInterval(); toast(txf("인터벌 촬영 중지 · {0}장", intervalDone)); return }
         if (filmBlocked) { filmNudge(); return }
         if (tweaks.intervalSec > 0) { startInterval(); return }
@@ -1370,9 +1391,135 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
                 shoot()
             }
         } else {
-            shoot()
+            steadyThen { shoot() }
         }
     }
+
+    // ---------------- 🧪 흔들림이 멈추면 촬영 (lab.steadyShot)
+    private var steadyJob: Job? = null
+    /** The shutter was pressed and waits for the phone to hold still. */
+    var waitingSteady by mutableStateOf(false); private set
+
+    /** Runs [action] at once, or (lab on, gyroscope present) once the phone has been still for 250 ms — at most 3 s later. */
+    private fun steadyThen(action: () -> Unit) {
+        if (!lab.steadyShot || sensors?.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) == null || gyroFast < STEADY_RAD_S) { action(); return }
+        steadyJob = viewModelScope.launch {
+            waitingSteady = true
+            toast(tx("흔들림이 멈추면 찍습니다 · 셔터를 다시 누르면 취소"), 1600)
+            val start = android.os.SystemClock.elapsedRealtime()
+            var calmSince = 0L
+            while (true) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (gyroFast < STEADY_RAD_S) { if (calmSince == 0L) calmSince = now; if (now - calmSince >= 250) break } else calmSince = 0L
+                if (now - start > 3000) { toast(tx("흔들림이 멈추지 않아 그대로 찍었습니다")); break }
+                delay(20)
+            }
+            waitingSteady = false; steadyJob = null
+            action()
+        }
+    }
+
+    // ---------------- 🧪 소리로 촬영 (lab.soundShutter)
+    private val soundTrigger = dev.procam.media.SoundTrigger { main.post { onLoudSound() } }
+    private var lastSoundShot = 0L
+    private var soundFailNoted = false
+
+    /** Listen only while the option is on, the camera is in front, in a photo mode and not recording. */
+    private fun syncSoundTrigger() {
+        val want = lab.soundShutter && resumed && !recording && !mode.isVideo
+        if (!want) { if (soundTrigger.active) soundTrigger.stop(); return }
+        if (soundTrigger.active) return
+        if (soundTrigger.failed) {
+            if (!soundFailNoted) { soundFailNoted = true; toast(tx("마이크를 열 수 없어 소리로 촬영을 쓸 수 없습니다")) }
+            return
+        }
+        if (!soundTrigger.start(getApplication()) && !soundFailNoted) { soundFailNoted = true; toast(tx("마이크 권한이 없어 소리로 촬영을 쓸 수 없습니다")) }
+    }
+
+    private fun onLoudSound() {
+        if (!lab.soundShutter || !resumed || recording || mode.isVideo) return
+        if (countdown > 0 || intervalJob != null || steadyJob != null || nightProgress != null || filmBlocked) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastSoundShot < 3000) return          // the shutter sound itself must not take the next photo
+        lastSoundShot = now
+        toast(tx("소리를 듣고 찍었습니다"), 1200)
+        onShutterPressed()
+    }
+
+    // ---------------- 남은 저장 공간
+    /** Free bytes on the phone's storage (-1 = unknown). */
+    var freeBytes by mutableLongStateOf(-1L); private set
+    fun refreshStorage() { freeBytes = dev.procam.media.StorageInfo.freeBytes() }
+    private fun checkStorage() {
+        refreshStorage()
+        if (recording && freeBytes in 0 until dev.procam.media.StorageInfo.STOP_BYTES) {
+            if (mode.isVideo) engine.stopRecording() else stopQuickTake()
+            toast(tx("저장 공간이 부족해 녹화를 멈추고 저장했습니다"), 5000)
+        }
+    }
+    /** About how many more photos fit with the current size and format. */
+    val photosLeft: Long get() {
+        val spec = activeSpec
+        val px = (spec?.jpegSize ?: spec?.rawSize)?.let { it.width.toLong() * it.height } ?: 12_000_000L
+        val one = dev.procam.media.StorageInfo.photoBytes(px, photo.format, photo.jpegQuality)
+        return if (freeBytes <= 0 || one <= 0) 0 else ((freeBytes - dev.procam.media.StorageInfo.STOP_BYTES).coerceAtLeast(0) / one)
+    }
+    /** Seconds of video that still fit with the current video settings (QuickTake / photo session: about FHD). */
+    val videoSecondsLeft: Long get() {
+        val br = activeSpec?.video?.recorder?.bitrate
+            ?: VideoRecorder.bitrateFor(video.codec.mime, video.width, video.height, video.fps, video.bitrate.bitsPerPixel, false)
+        return dev.procam.media.StorageInfo.videoSeconds(freeBytes, br)
+    }
+
+    // ---------------- 발열 경고 (assist.heatWarn)
+    private val power = app.getSystemService(android.os.PowerManager::class.java)
+    private var lastHeatToast = 0L
+    private val thermalListener = android.os.PowerManager.OnThermalStatusChangedListener { st -> main.post { onThermal(st) } }
+    /** System thermal status (PowerManager.THERMAL_STATUS_*). */
+    var thermal by mutableIntStateOf(0); private set
+    private fun onThermal(st: Int) {
+        thermal = st
+        if (!assist.heatWarn) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (st >= android.os.PowerManager.THERMAL_STATUS_CRITICAL && recording) {
+            if (mode.isVideo) engine.stopRecording() else stopQuickTake()
+            toast(tx("휴대폰이 너무 뜨거워 녹화를 멈추고 저장했습니다. 잠시 식혀 주세요"), 6000)
+            lastHeatToast = now
+        } else if (st >= android.os.PowerManager.THERMAL_STATUS_SEVERE && now - lastHeatToast > 60_000) {
+            toast(tx("휴대폰이 뜨겁습니다. 녹화·연속 촬영을 줄이고 잠시 식혀 주세요"), 5000)
+            lastHeatToast = now
+        }
+    }
+
+    // ---------------- 블루투스 리모컨 · 이어폰 버튼 (assist.remoteKeys)
+    /** Media / headset keys press the shutter; the focus (half-press) key locks focus + exposure. false = not ours. */
+    fun onRemoteKey(code: Int, down: Boolean, repeat: Int): Boolean {
+        if (!assist.remoteKeys) return false
+        return when (code) {
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_HEADSETHOOK,
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> {
+                if (down && repeat == 0) onShutterPressed()
+                true
+            }
+            android.view.KeyEvent.KEYCODE_FOCUS -> {
+                if (down && repeat == 0 && !focusLocked && !mode.isVideo) { focusKeyLocked = true; lockFocus(lastAf.first, lastAf.second) }
+                if (!down && focusKeyLocked) { focusKeyLocked = false; viewModelScope.launch { delay(1500); clearFocusLock() } }
+                true
+            }
+            else -> false
+        }
+    }
+
+    private var focusKeyLocked = false
+
+    // ---------------- 촬영자 정보 (EXIF Artist / Copyright, JPEG)
+    fun updateOwner(artist: String, copyright: String) {
+        photo = photo.copy(artist = artist, copyright = copyright); prefs.savePhoto(photo)
+        engine.exifArtist = artist; engine.exifCopyright = copyright
+    }
+
+    /** 🧪 인터벌 중 화면 어둡게: MainActivity dims the window while this is true and nobody touches the screen. */
+    val dimForInterval: Boolean get() = lab.intervalDim && intervalDone >= 0
 
     // ---------------- interval shooting (time-lapse stills)
     private var intervalJob: Job? = null
@@ -1545,7 +1692,11 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    companion object { const val CUSTOM_ID = "custom" }
+    companion object {
+        const val CUSTOM_ID = "custom"
+        /** 🧪 흔들림이 멈추면 촬영: the phone counts as steady below this turn rate (rad/s, fast gyro average). */
+        const val STEADY_RAD_S = 0.05f
+    }
 
     val currentRelativeZoom: Float get() = (lens?.relZoom ?: 1f) * manual.zoom
 
@@ -1571,7 +1722,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- 실험실
     fun updateLab(l: LabSettings) {
+        if (l.soundShutter && !lab.soundShutter) { soundTrigger.failed = false; soundFailNoted = false }
         lab = l; prefs.saveLab(l)
+        syncSoundTrigger()
         if (!recording && mode !in modes) changeMode(modes[1])
         if (!l.labPresets && currentPreset.category == FilterCategory.LAB) selectFilter(FilterPresets.ORIGINAL.id)
     }

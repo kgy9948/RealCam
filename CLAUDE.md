@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.0.6 (versionCode 17; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.1.0 (versionCode 18; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -79,6 +79,23 @@ report says so — say what was not checked on device when delivering.
   wind controls lever / wheel / CERAMIC slide / INSTANT pull-print, all with a semantics click. 현상 기다리기 hides the thumbnail.
 - Lab filter presets: `FilterCategory.LAB`, `FilterPresets.lab` (tab shown only with `lab.labPresets`).
 - Test: `UiSnapshotTest.v29Labs` (forced modes on every skin + hold info both orientations, film flow on classic skins, Labs page, new skins).
+
+## 1.1.0 additions
+- 화면비 가이드 `AssistSettings.frameGuide` ("a.guide", `FrameGuide`), drawn by `FrameGuideOverlay` (Overlays.kt) in ViewfinderOverlays,
+  inside the photo crop like the grid; ratio is width/height as held, turned for 90/270 (`vm.deviceOrientation`).
+- Remote keys `assist.remoteKeys` ("a.remoteKeys", default on): `vm.onRemoteKey` from MainActivity onKeyDown/onKeyUp
+  (media play/pause, headset hook → shutter; KEYCODE_FOCUS → lock at `lastAf`, released 1.5 s after key up).
+- 남은 공간: `media/StorageInfo.kt` (StatFs, estimates), `vm.freeBytes` / `photosLeft` / `videoSecondsLeft`; the VM's 100 ms loop
+  calls `checkStorage` every 5 s while recording (stops below `STOP_BYTES`), else every 30 s. Low-space toast in onResume.
+- 발열 경고 `assist.heatWarn` ("a.heat"): PowerManager thermal listener registered in onResume / removed in onPause; SEVERE → toast
+  (once a minute), CRITICAL while recording → stop and save.
+- EXIF owner: `PhotoSettings.artist` / `copyright` stored as "own.artist" / "own.copyright" (not "p.", so 촬영 설정 초기화 keeps them);
+  `vm.updateOwner` (no reconfigure) → `engine.exifArtist/exifCopyright`, written in `finishExif` (JPEG only; DNG untouched).
+- New labs (`lab.steadyShot`, `lab.soundShutter`, `lab.intervalDim`): `steadyThen` (fast gyro average < `STEADY_RAD_S`, 250 ms, max 3 s;
+  only the direct shutter path), `media/SoundTrigger.kt` (AudioRecord thread, generation counter, `SoundMath` rule; `syncSoundTrigger`
+  every 500 ms + stopped when recording starts, 3 s cool-down so the shutter sound cannot retrigger), interval dimming in MainActivity
+  (`dimCheck`, `vm.dimForInterval`, any touch restores). Labs page: warning box on top, 🧪 before every toggle title (outside `tx`).
+- Tests: `StorageSoundMathTest`. Not checked on a phone: remote keys, thermal callbacks, sound trigger thresholds, steady wait feel.
 
 ## Themes added with Labs
 - 미라지 클래식 (`MIRAGE_CLASSIC`, camera family, early-mirrorless look: soft keys, W–T power-zoom bar, control wheel) and 아틀리에
