@@ -25,9 +25,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
-/** Insets at the phone's natural (portrait) top and bottom edges, whichever way the window is turned. */
-data class NaturalInsets(val top: Dp, val bottom: Dp)
+/**
+ * What covers the edges of the phone's natural (portrait) frame, whichever way the window is turned: the camera hole and
+ * the bars that are shown. Held sideways, a visible status bar lies along the frame's [left] or [right] edge.
+ */
+data class NaturalInsets(val top: Dp, val bottom: Dp, val left: Dp = 0.dp, val right: Dp = 0.dp) {
+    /** The same edges as seen by a panel turned with [rotateLayout] by [degrees] (0 / ±90 / 180). */
+    fun turned(degrees: Int): NaturalInsets = when (((degrees % 360) + 360) % 360) {
+        90 -> NaturalInsets(top = right, bottom = left, left = top, right = bottom)
+        180 -> NaturalInsets(top = bottom, bottom = top, left = right, right = left)
+        270 -> NaturalInsets(top = left, bottom = right, left = bottom, right = top)
+        else -> this
+    }
+}
 
 /** Set by [NaturalFrame]; null where the window never turns (previews, tests): read the window insets directly then. */
 val LocalNaturalInsets = staticCompositionLocalOf<NaturalInsets?> { null }
@@ -95,7 +107,8 @@ fun NaturalFrame(content: @Composable () -> Unit) {
             else -> maxOf(cut.getLeft(d, ld), bars.getLeft(d, ld), nav.getLeft(d, ld))
         }
         val topSide = when (counter) { -90 -> 3; 90 -> 1; 180 -> 2; else -> 0 }
-        val insets = with(d) { NaturalInsets(edge(topSide).toDp(), if (counter == 0) nav.getBottom(d).toDp() else edge((topSide + 2) % 4).toDp()) }
+        val insets = with(d) { NaturalInsets(edge(topSide).toDp(), if (counter == 0) nav.getBottom(d).toDp() else edge((topSide + 2) % 4).toDp(),
+            left = edge((topSide + 3) % 4).toDp(), right = edge((topSide + 1) % 4).toDp()) }
         Box(Modifier.fillMaxSize().rotateLayout(counter)) {
             CompositionLocalProvider(LocalNaturalInsets provides insets, LocalWindowTurn provides counter) { content() }
         }

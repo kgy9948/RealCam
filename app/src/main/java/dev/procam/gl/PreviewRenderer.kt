@@ -62,6 +62,15 @@ class PreviewRenderer(private val callback: Callback) {
     /** If false, video frames are written without the filter (true "clean" recording). */
     @Volatile var filterInRecording: Boolean = true
     @Volatile var histogramEnabled: Boolean = true
+    /** Bake the LUT into the recording (else it is only shown). */
+    @Volatile var lutInRecording: Boolean = false
+    private var lutTex = 0
+    private var lutSize = 0
+    @Volatile private var lutWanted: dev.procam.filter.Lut? = null
+    private var lutUp: dev.procam.filter.Lut? = null
+    /** Time-lapse: which frames the encoder gets (null = all); [encoderHold] = a paused time-lapse gets none. */
+    private var lapse: dev.procam.camera.LapseGate? = null
+    @Volatile var encoderHold: Boolean = false
     /** Hand a grey frame to [Callback.onScanFrame] every few frames (QR codes); [scanBusy] skips while one is decoded. */
     @Volatile var scanEnabled: Boolean = false
     val scanBusy = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -162,19 +171,43 @@ class PreviewRenderer(private val callback: Callback) {
     }
 
     /** Starts mirroring frames into a MediaCodec input surface. [rotationCcw] rotates the upright preview image. */
-    fun attachEncoder(surface: Surface, w: Int, h: Int, rotationCcw: Float) = runBlocking {
+    fun attachEncoder(surface: Surface, w: Int, h: Int, rotationCcw: Float, lapse: dev.procam.camera.LapseGate? = null) = runBlocking {
         val e = egl ?: return@runBlocking
         encoder?.let { e.makeCurrent(pbuffer!!); e.releaseSurface(it) }
         encoder = e.createWindowSurface(surface)
         encW = w
         encH = h
         encRotation = rotationCcw
+        this.lapse = lapse
+        encoderHold = false
     }
 
     fun detachEncoder() = runBlocking {
         val e = egl ?: return@runBlocking
         encoder?.let { e.makeCurrent(pbuffer!!); e.releaseSurface(it) }
         encoder = null
+    }
+
+    /** The colour table for the video modes (null = none). */
+    fun setLut(l: dev.procam.filter.Lut?) { lutWanted = l }
+
+    /** Uploads the wanted table when it changed (GL thread, a surface is current). Also after the renderer was started anew. */
+    private fun syncLut() {
+        val l = lutWanted
+        if (l === lutUp) return
+        lutUp = l
+        try {
+            if (l == null) { lutSize = 0; return }
+            if (lutTex == 0) { val t = IntArray(1); GLES20.glGenTextures(1, t, 0); lutTex = t[0] }
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, lutTex)
+            for (k in intArrayOf(GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_TEXTURE_MAG_FILTER)) GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, k, GLES20.GL_LINEAR)
+            for (k in intArrayOf(GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_TEXTURE_WRAP_T)) GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, k, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1)
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGB, l.size * l.size, l.size, 0, GLES20.GL_RGB, GLES20.GL_UNSIGNED_BYTE,
+                ByteBuffer.wrap(l.toTexture()))
+            GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 4)
+            lutSize = l.size
+        } catch (_: Throwable) { lutSize = 0 }
     }
 
     fun release() {
@@ -191,6 +224,7 @@ class PreviewRenderer(private val callback: Callback) {
             freeScanFbo()
             freeBokeh()
             freeRemote()
+            if (lutTex != 0) { GLES20.glDeleteTextures(1, intArrayOf(lutTex), 0); lutTex = 0; lutSize = 0; lutUp = null }
             if (histFbo != 0) {
                 GLES20.glDeleteFramebuffers(1, intArrayOf(histFbo), 0)
                 GLES20.glDeleteTextures(1, intArrayOf(histTex), 0)
@@ -241,6 +275,7 @@ class PreviewRenderer(private val callback: Callback) {
         } catch (t: Throwable) {
             return
         }
+        syncLut()
         st.getTransformMatrix(texMatrix)
         val ts = st.timestamp
         frameCount++
@@ -253,6 +288,8 @@ class PreviewRenderer(private val callback: Callback) {
         val texelW = 1f / bufW
         val texelH = 1f / bufH
 
+        val lutNow = if (lutSize > 0) overlays.lut else 0f
+        val view = if (lutNow > 0f) overlays.copy(lutTex = lutTex, lutSize = lutSize) else if (overlays.lut > 0f) overlays.copy(lut = 0f) else overlays
         val bk = bokehPass(prog, cw, ch, texelW, texelH, time)
         display?.let { s ->
             try {
@@ -264,21 +301,25 @@ class PreviewRenderer(private val callback: Callback) {
                 val va = displayW.toFloat() / displayH.coerceAtLeast(1)
                 Matrix.setIdentityM(mvp, 0)
                 if (ca > va) Matrix.scaleM(mvp, 0, 1f, va / ca, 1f) else Matrix.scaleM(mvp, 0, ca / va, 1f, 1f)
-                prog.draw(oesTex, texMatrix, mvp, p, inten, overlays, texelW, texelH, displayW, displayH, time, bk)
+                prog.draw(oesTex, texMatrix, mvp, p, inten, view, texelW, texelH, displayW, displayH, time, bk)
                 e.swap(s)
             } catch (_: Throwable) {
             }
         }
 
         encoder?.let { s ->
-            try {
+            // time-lapse: only one frame per interval, stamped with its place in the clip
+            val gate = lapse
+            val stamp = if (gate == null) ts else if (encoderHold) null else gate.take(ts)
+            if (stamp != null) try {
                 e.makeCurrent(s)
                 GLES20.glViewport(0, 0, encW, encH)
                 Matrix.setIdentityM(mvp, 0)
                 Matrix.rotateM(mvp, 0, encRotation, 0f, 0f, 1f)
                 val fp = if (filterInRecording) p else FilterParams.IDENTITY
-                prog.draw(oesTex, texMatrix, mvp, fp, inten, Overlays(), texelW, texelH, encW, encH, time)
-                e.setPresentationTime(s, ts)
+                val baked = if (lutInRecording && lutNow > 0f) Overlays(lut = lutNow, lutTex = lutTex, lutSize = lutSize) else Overlays()
+                prog.draw(oesTex, texMatrix, mvp, fp, inten, baked, texelW, texelH, encW, encH, time)
+                e.setPresentationTime(s, stamp)
                 e.swap(s)
             } catch (_: Throwable) {
             }
@@ -289,7 +330,7 @@ class PreviewRenderer(private val callback: Callback) {
         if (segEnabled && frameCount % 5 == 2L && !segBusy.get()) segFrame(prog, cw, ch, texelW, texelH, time)
         if (remoteEnabled && !remoteBusy.get()) {
             val now = android.os.SystemClock.uptimeMillis()
-            if (now - remoteLast >= remoteIntervalMs) { remoteLast = now; remoteFrame(prog, p, inten, cw, ch, texelW, texelH, time, bk) }
+            if (now - remoteLast >= remoteIntervalMs) { remoteLast = now; remoteFrame(prog, p, inten, view, cw, ch, texelW, texelH, time, bk) }
         }
     }
 
@@ -300,7 +341,7 @@ class PreviewRenderer(private val callback: Callback) {
         remoteFbo = 0; remoteTex = 0; remoteW = 0; remoteH = 0
     }
 
-    private fun remoteFrame(prog: FilterProgram, p: FilterParams, inten: Float, cw: Int, ch: Int, tw: Float, th: Float, time: Float, bk: BokehPass) {
+    private fun remoteFrame(prog: FilterProgram, p: FilterParams, inten: Float, view: Overlays, cw: Int, ch: Int, tw: Float, th: Float, time: Float, bk: BokehPass) {
         try {
             val e = egl ?: return
             e.makeCurrent(display ?: pbuffer!!)
@@ -320,7 +361,7 @@ class PreviewRenderer(private val callback: Callback) {
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, remoteFbo)
             GLES20.glViewport(0, 0, w, h)
             // Drawn upside down so the bottom-up GL rows come out top-down: a straight copy into the bitmap.
-            prog.draw(oesTex, texMatrix, flipM, p, inten, overlays, tw, th, w, h, time, bk)
+            prog.draw(oesTex, texMatrix, flipM, p, inten, view, tw, th, w, h, time, bk)
             buf.position(0)
             GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)

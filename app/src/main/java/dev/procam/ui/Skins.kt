@@ -217,7 +217,7 @@ fun stepMode(vm: CameraViewModel, dir: Int) {
 
 internal fun photoSummary(vm: CameraViewModel): String = if (vm.mode.isVideo) {
     val vc = VideoChoice(vm)
-    "${vc.res.label} ${vc.aspect.label} ${vm.activeSpec?.video?.fps ?: vm.video.fps}p"
+    (if (vm.activeSpec?.video?.recorder?.let { it.stretch != 1f } == true) vm.slowOption()?.label else null) ?: "${vc.res.label} ${vc.aspect.label} ${vm.activeSpec?.video?.fps ?: vm.video.fps}p"
 } else "${vm.effPhoto.aspect.label} ${when (vm.effPhoto.format) { PhotoFormat.JPEG -> "JPEG"; PhotoFormat.RAW_JPEG -> "RAW+J"; PhotoFormat.RAW -> "RAW" }}"
 
 @Composable

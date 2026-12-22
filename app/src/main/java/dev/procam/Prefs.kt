@@ -244,6 +244,9 @@ class Prefs(ctx: Context) {
         externalMic = enum("v.extmic", ExternalMic.AUTO),
         processing = enum("v.proc", Processing.NATURAL), filterInVideo = sp.getBoolean("v.filter", true),
         keyframeSec = sp.getFloat("v.gop", 1f),
+        speed = enum("v.speed", dev.procam.camera.VideoSpeed.NORMAL),
+        slowW = sp.getInt("v.slowW", 0), slowH = sp.getInt("v.slowH", 0), slowFps = sp.getInt("v.slowFps", 0),
+        lapseSec = sp.getFloat("v.lapse", 1f), customMbps = sp.getInt("v.mbps", 0), audioGainDb = sp.getInt("v.gain", 0),
     )
 
     fun saveVideo(v: VideoSettings) = sp.edit()
@@ -251,7 +254,9 @@ class Prefs(ctx: Context) {
         .putString("v.codec", v.codec.name).putString("v.bitrate", v.bitrate.name)
         .putBoolean("v.hdr", v.hdr10).putString("v.stab", v.stabilization.name)
         .putString("v.tone", v.tone.name).putString("v.audio", v.audio.name).putString("v.extmic", v.externalMic.name)
-        .putString("v.proc", v.processing.name).putBoolean("v.filter", v.filterInVideo).putFloat("v.gop", v.keyframeSec).apply()
+        .putString("v.proc", v.processing.name).putBoolean("v.filter", v.filterInVideo).putFloat("v.gop", v.keyframeSec)
+        .putString("v.speed", v.speed.name).putInt("v.slowW", v.slowW).putInt("v.slowH", v.slowH).putInt("v.slowFps", v.slowFps)
+        .putFloat("v.lapse", v.lapseSec).putInt("v.mbps", v.customMbps).putInt("v.gain", v.audioGainDb).apply()
 
     var saveTarget: dev.procam.media.SaveTarget
         get() = enum("st.target", dev.procam.media.SaveTarget.PHONE)
@@ -302,7 +307,18 @@ class Prefs(ctx: Context) {
         galleryTap = enum("a.galTap", GalleryTap.APP), photoOpen = enum("a.photoOpen", PhotoOpen.VIEWER),
         frameGuide = enum("a.guide", dev.procam.camera.FrameGuide.NONE), remoteKeys = sp.getBoolean("a.remoteKeys", true),
         heatWarn = sp.getBoolean("a.heat", true),
+        hideStatusBar = sp.getBoolean("a.hideStatus", true), hideNavBar = sp.getBoolean("a.hideNav", true),
+        gridType = enum("a.gridType", dev.procam.camera.GridType.THIRDS), safeArea = sp.getBoolean("a.safe", false),
+        peakColor = enum("a.peakColor", dev.procam.camera.PeakColor.RED), peakLevel = enum("a.peakLevel", dev.procam.camera.PeakLevel.NORMAL),
+        falseColor = sp.getBoolean("a.false", false), audioMeter = sp.getBoolean("a.meter", false), statusStrip = sp.getBoolean("a.strip", false),
+        timecode = enum("a.tc", dev.procam.camera.TimecodeMode.OFF), lut = sp.getString("a.lut", "") ?: "",
+        lutInVideo = sp.getBoolean("a.lutVideo", false), lutAmount = sp.getFloat("a.lutAmount", 1f),
     )
+
+    /** 타임코드 '녹화 누적': frames recorded so far, as seconds (kept across clips until it is reset). */
+    var timecodeRunMs: Long
+        get() = sp.getLong("tc.run", 0L)
+        set(v) = sp.edit().putLong("tc.run", v).apply()
 
     fun saveAssist(a: AssistSettings) = sp.edit()
         .putBoolean("a.grid", a.grid).putBoolean("a.level", a.level).putBoolean("a.levelPitch", a.levelPitch).putBoolean("a.hist", a.histogram)
@@ -312,7 +328,11 @@ class Prefs(ctx: Context) {
         .putBoolean("a.physical", a.usePhysicalLenses).putBoolean("a.force", a.forceUnlistedModes)
         .putBoolean("a.sound", a.shutterSound).putBoolean("a.aeafBtn", a.aeafButton).putInt("a.autoOff", a.autoOffMin).putBoolean("a.winTurn", a.windowTurn).putBoolean("a.skinSound", a.skinSound).putBoolean("a.expert", a.expertModes)
         .putString("a.galTap", a.galleryTap.name).putString("a.photoOpen", a.photoOpen.name)
-        .putString("a.guide", a.frameGuide.name).putBoolean("a.remoteKeys", a.remoteKeys).putBoolean("a.heat", a.heatWarn).apply()
+        .putString("a.guide", a.frameGuide.name).putBoolean("a.remoteKeys", a.remoteKeys).putBoolean("a.heat", a.heatWarn)
+        .putBoolean("a.hideStatus", a.hideStatusBar).putBoolean("a.hideNav", a.hideNavBar)
+        .putString("a.gridType", a.gridType.name).putBoolean("a.safe", a.safeArea).putString("a.peakColor", a.peakColor.name).putString("a.peakLevel", a.peakLevel.name)
+        .putBoolean("a.false", a.falseColor).putBoolean("a.meter", a.audioMeter).putBoolean("a.strip", a.statusStrip).putString("a.tc", a.timecode.name)
+        .putString("a.lut", a.lut).putBoolean("a.lutVideo", a.lutInVideo).putFloat("a.lutAmount", a.lutAmount).apply()
 }
 
 /** Exposure programs 프로 동영상 offers in the 전문 set. */

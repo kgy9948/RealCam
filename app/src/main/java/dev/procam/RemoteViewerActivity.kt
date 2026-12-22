@@ -17,9 +17,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.procam.remote.RemoteClient
@@ -37,11 +34,9 @@ class RemoteViewerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        SystemBars.setup(window)
+        SystemBars.icons(window, false)   // RealConnect is always dark behind the bars
+        applyBars()
         Prefs(this).applyTheme()   // RealConnect is drawn in this device's theme
         if (savedInstanceState == null) link = intent?.getStringExtra(EXTRA_LINK)
         setContent {
@@ -55,8 +50,16 @@ class RemoteViewerActivity : ComponentActivity() {
         }
     }
 
+    private fun applyBars() = Prefs(this).loadAssist().let { SystemBars.apply(window, it.hideStatusBar, it.hideNavBar) }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyBars()
+    }
+
     override fun onResume() {
         super.onResume()
+        applyBars()
         // 정보 · 업데이트 tab: a newer release shows a dot on the gear; installing continues after "allow" in Settings
         UpdateCheck.check(this)
         UpdateInstall.onResume(this)

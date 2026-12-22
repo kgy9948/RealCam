@@ -1,5 +1,31 @@
 # RealCam 변경 사항
 
+## 1.4.0 (2026-12-22) — 전문가 녹화 도구 · 알림바 / 내비게이션 바 숨기기
+* **알림바 숨기기 · 내비게이션 바 숨기기**(설정 › 디자인 › 시스템 바): 이제 따로 켜고 끕니다. 기본은 지금까지처럼 둘 다 숨김입니다. 숨기면 그 자리를 미리보기와 조작부가 쓰고, 보이게 하면 단추가 바나 카메라 구멍에 가리지 않게 비켜납니다(세로 · 가로 · 뒤집힌 가로, 제스처 · 3버튼). 숨긴 바는 가장자리에서 쓸면 잠깐 나타나고, 다른 앱에 다녀와도 설정이 유지됩니다.
+* **프로 동영상 도구 줄**: 셔터 바로 위 조절판에 화면 보조 · LUT · 오디오 · 초점/줌 이동이 생겼습니다. 누를 때만 펼쳐지고 기본 화면은 그대로입니다.
+* **셔터 각도**: 동영상에서 셔터를 시간(1/60초) 대신 각도(180°)로 고릅니다. 프레임을 바꾸면 시간이 따라 바뀝니다.
+* **화면 보조**: 폴스 컬러(범례 포함), 안전 영역(90% · 80%), 격자 5종(3분할 · 황금비 · 4분할 · 십자 · 대각선), 피킹 색 5가지와 감도 3단계, 좌우 오디오 미터, 상태 표시(남은 공간 · 녹화 시간 · 배터리 · 온도 · 발열). 모두 기본 꺼짐이며 파일에는 남지 않습니다.
+* **LUT**: .cube 파일(1D · 3D)을 불러와 동영상 화면에 입혀 봅니다. 녹화에 입힐지는 따로 고르고 세기도 조절합니다. Log 촬영용 'RealCam Log → Rec.709'가 들어 있습니다.
+* **촬영 속도**: 슬로 모션(렌즈가 60fps 넘는 프레임을 앱에 열어 줄 때만)과 타임랩스(0.5 ~ 60초 간격). 둘 다 소리 없이 기록합니다.
+* **녹화**: 비트레이트 직접 입력(5 ~ 300Mbps, 기기 한도까지), 녹음 음량(-12 ~ +24dB, 녹화 중에도), 타임코드(현재 시각 · 녹화 누적 — 파일에 타임코드 트랙으로 기록), AV1(하드웨어 인코더가 있는 Android 14 이상에서만 보임).
+* **초점 · 줌 이동**: 두 지점 A · B를 지정하고 1 ~ 10초에 걸쳐 부드럽게 옮깁니다. 녹화 중에도 됩니다.
+* 녹화 프리셋에 속도 · 비트레이트 · 음량이 함께 저장됩니다. 예전 프리셋과 공유 코드는 그대로 읽습니다.
+* 확인 범위: 화면과 녹화 파일(H.264)은 Android 에뮬레이터에서 확인했습니다. 슬로 모션 · HEVC · AV1 · 10-bit HDR과 새 도구의 조합은 실제 기기에서 아직 확인하지 못했습니다.
+
+---
+
+## 1.4.0 (2026-12-22) — Professional filming tools · hide the status bar / navigation bar
+* **Hide status bar · Hide navigation bar** (Settings › Design › System bars) are now two separate switches. Both stay hidden by default, as before. Hidden, their space goes to the picture and the controls; shown, the buttons move clear of the bars and the camera hole (upright, sideways either way, gestures or three buttons). Swipe in from the edge to see a hidden bar for a moment; the choice survives switching apps.
+* **Pro-video tool row**: monitoring, LUT, audio and focus/zoom moves sit right above the shutter. They open only when tapped, so the basic screen stays as it was.
+* **Shutter angle**: pick the video shutter as an angle (180°) instead of a time (1/60 s). It follows the frame rate.
+* **Monitoring**: false colour with a legend, safe area (90% · 80%), five grids (thirds · golden ratio · quarters · cross · diagonal), five peaking colours with three sensitivities, a left/right audio meter, and a status block (free space · recording time left · battery · temperature · heat). All off by default and never in the file.
+* **LUT**: import .cube files (1D · 3D) and preview them in the video modes. Baking into the clip is a separate choice, with adjustable strength. 'RealCam Log → Rec.709' for Log footage is included.
+* **Capture speed**: slow motion (only where the lens opens faster frame rates to apps) and time-lapse (every 0.5 – 60 s). Both are recorded without sound.
+* **Recording**: custom bitrate (5 – 300 Mbps, up to the device limit), recording level (-12 to +24 dB, also while recording), timecode (time of day · record run, written as a timecode track), AV1 (shown only on Android 14+ with a hardware encoder).
+* **Focus · zoom moves**: store two points A and B and glide between them over 1 – 10 s, also while recording.
+* Recording presets now include speed, bitrate and level. Older presets and share codes still load.
+* What was checked: screens and recorded files (H.264) on the Android emulator. Slow motion, HEVC, AV1 and 10-bit HDR together with the new tools have not been checked on a real phone yet.
+
 ## 1.3.0 (2026-12-18) — 처음 설정 새로 구성
 * **처음 설정**(새로 설치했을 때 한 번)을 지금 기능과 1.1 · 1.2에 넣은 기능까지 담아 12단계로 새로 만들었습니다. 어느 단계든 [건너뛰기]로 닫을 수 있고, [이전] · [다음]으로 오가며, 마지막 [시작하기]. 아무것도 고르지 않으면 지금 기본값 그대로이고, 한 번 열린 뒤에는 중간에 닫아도 다시 뜨지 않습니다(업데이트 뒤에는 업데이트 내역만).
   1. 환영 · 언어(휴대폰 설정 / 한국어 / English — 바꾸면 새 언어로 다시 시작해 이 단계로 돌아옴)

@@ -25,11 +25,16 @@ data class VideoPreset(
         VideoRes.of(v.width, v.height)?.label,
         VideoPick.aspectOf(v.width, v.height)?.label,
         "${v.fps}fps",
-        if (v.codec == VideoCodec.AVC) "H.264" else "HEVC",
-        if (pro) txf("비트레이트 {0}", v.bitrate.label) else null,
+        v.codec.label.substringBefore(' '),
+        if (pro) txf("비트레이트 {0}", if (v.customMbps > 0) "${v.customMbps}M" else v.bitrate.label) else null,
         if (v.hdr10) "HDR" else null,
         if (v.tone != ToneProfile.STANDARD) v.tone.label else null,
         txf("손떨림 {0}", v.stabilization.label.substringBefore(' ')),
+        when (v.speed) {
+            VideoSpeed.NORMAL -> null
+            VideoSpeed.SLOW -> v.speed.label + if (v.slowFps > 0) " ${v.slowFps}fps" else ""
+            VideoSpeed.LAPSE -> txf("타임랩스 {0}초", LapseMath.label(v.lapseSec))
+        },
     ).joinToString(" · ")
 
     /** Same recording setup as [o] (names / ids aside). */
@@ -73,7 +78,15 @@ object VideoPresets {
         "fps" to p.v.fps.toString(), "codec" to p.v.codec.name, "bitrate" to p.v.bitrate.name, "hdr" to p.v.hdr10.toString(),
         "stab" to p.v.stabilization.name, "tone" to p.v.tone.name, "audio" to p.v.audio.name, "proc" to p.v.processing.name,
         "filter" to p.v.filterInVideo.toString(), "gop" to p.v.keyframeSec.toString(), "note" to p.note,
-    )
+    ).also { m ->
+        // Only what differs from the defaults, so codes of ordinary presets stay as short (and readable by older versions).
+        val v = p.v
+        if (v.speed != VideoSpeed.NORMAL) m["speed"] = v.speed.name
+        if (v.slowFps > 0) { m["sw"] = v.slowW.toString(); m["sh"] = v.slowH.toString(); m["sfps"] = v.slowFps.toString() }
+        if (v.lapseSec != 1f) m["lapse"] = v.lapseSec.toString()
+        if (v.customMbps > 0) m["mbps"] = v.customMbps.toString()
+        if (v.audioGainDb != 0) m["gain"] = v.audioGainDb.toString()
+    }
 
     fun decode(m: Map<String, String>, id: String, builtIn: Boolean = false): VideoPreset? {
         val d = VideoSettings()
@@ -94,6 +107,11 @@ object VideoPresets {
                 audio = enumOr(m["audio"], d.audio), processing = enumOr(m["proc"], d.processing),
                 filterInVideo = b("filter", d.filterInVideo),
                 keyframeSec = (m["gop"]?.toFloatOrNull()?.takeIf { !it.isNaN() } ?: d.keyframeSec).coerceIn(0.2f, 10f),
+                speed = enumOr(m["speed"], d.speed),
+                slowW = (m["sw"]?.toIntOrNull() ?: 0).coerceIn(0, 16384), slowH = (m["sh"]?.toIntOrNull() ?: 0).coerceIn(0, 16384),
+                slowFps = (m["sfps"]?.toIntOrNull() ?: 0).coerceIn(0, 960),
+                lapseSec = (m["lapse"]?.toFloatOrNull()?.takeIf { !it.isNaN() } ?: d.lapseSec).coerceIn(LapseMath.MIN_SEC, LapseMath.MAX_SEC),
+                customMbps = (m["mbps"]?.toIntOrNull() ?: 0).coerceIn(0, 300), audioGainDb = (m["gain"]?.toIntOrNull() ?: 0).coerceIn(AudioMath.MIN_DB, AudioMath.MAX_DB),
             ),
         )
     }

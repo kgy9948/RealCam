@@ -74,6 +74,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,6 +99,7 @@ import dev.procam.camera.StrapStyle
 import dev.procam.camera.WmStyle
 import dev.procam.camera.WmText
 import dev.procam.camera.*
+import kotlinx.coroutines.delay
 import dev.procam.media.VideoRecorder
 
 internal enum class Page(val title: String, val icon: ImageVector, val short: String) {
@@ -114,7 +116,7 @@ internal enum class Page(val title: String, val icon: ImageVector, val short: St
 }
 
 @Composable
-fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onClose: () -> Unit) {
+fun SettingsScreen(vm: CameraViewModel, safe: NaturalInsets, onClose: () -> Unit) {
     var page by remember { mutableStateOf<Page?>(null) }
     // One scroll position per page, owned here so a re-layout (rotation, page animation) never throws a page back to the top.
     val scrolls = remember { HashMap<Page?, ScrollState>() }
@@ -126,7 +128,7 @@ fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onCl
         Modifier.fillMaxSize().frameBackground(frame).testTag("settingsRoot")
             // be the hit target so nothing reaches the viewfinder underneath, without taking part in the scroll gesture
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Final) } }
-            .padding(horizontal = sideInset),
+            .padding(start = safe.left, end = safe.right, bottom = safe.bottom),
     ) {
         val wide = maxWidth >= WIDE
         // Tab and two-pane frames have no separate first page to go back to: back closes settings.
@@ -160,7 +162,7 @@ fun SettingsScreen(vm: CameraViewModel, topInset: Dp, sideInset: Dp = 0.dp, onCl
         }
 
         Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(topInset))
+            Spacer(Modifier.height(safe.top))
             FrameBar(frame, page?.title, (page?.ordinal ?: -1) + 1, back)
             when {
                 tabs && frame == SetFrame.BOTTOMTABS -> Column(Modifier.fillMaxSize()) {
@@ -211,6 +213,7 @@ internal fun pageSummary(vm: CameraViewModel, page: Page): String {
         Page.PHOTO -> listOfNotNull(p.format.label, p.aspect.label, if (p.hiRes) tx("초고해상도") else null, p.processing.label,
             if (vm.mark.active) vm.mark.kind.label else null).joinToString(" · ")
         Page.VIDEO -> listOfNotNull(vm.activeVideoPreset?.name, resLabel(v.width, v.height).substringBefore(' '), dev.procam.camera.VideoPick.aspectOf(v.width, v.height)?.label, "${v.fps}fps", v.codec.label.substringBefore(' '),
+            if (v.speed != dev.procam.camera.VideoSpeed.NORMAL) v.speed.label else null,
             if (v.hdr10) "HLG" else null, if (v.tone != ToneProfile.STANDARD) v.tone.label else null).joinToString(" · ")
         Page.TWEAK -> vm.tweaks.let { t ->
             listOfNotNull(if (t.merge) txf("합성 {0}장", t.mergeFrames) else tx("합성 끔"), if (t.merge && t.hdrEv > 0f) "HDR -${t.hdrEv}EV" else null,
@@ -218,6 +221,7 @@ internal fun pageSummary(vm: CameraViewModel, page: Page): String {
         }
         Page.ASSIST -> listOfNotNull(if (a.grid) tx("격자") else null, if (a.level) (if (a.levelPitch) tx("수평·수직계") else tx("수평계")) else null, if (a.histogram) tx("히스토그램") else null,
             if (a.peaking) tx("피킹") else null, if (a.zebra) tx("제브라") else null,
+            if (a.falseColor) tx("폴스 컬러") else null, if (a.safeArea) tx("안전 영역") else null,
             if (a.frameGuide != dev.procam.camera.FrameGuide.NONE) a.frameGuide.label else null, if (!a.shutterSound) tx("무음") else null).joinToString(" · ").ifEmpty { tx("모두 끔") }
         Page.LENS -> txf("{0}개 렌즈", vm.lenses.size) + (vm.lens?.let { " · " + it.shortName } ?: "")
         Page.LABS -> vm.lab.let { l ->
@@ -436,13 +440,27 @@ private fun VideoPage(vm: CameraViewModel) {
             }
         }
         Divider()
-        Choice(tx("코덱")) { VideoCodec.entries.forEach { c -> Chip(c.label, v.codec == c, enabled = !v.hdr10 || c == VideoCodec.HEVC) { vm.updateVideo(v.copy(codec = c)) } } }
+        Choice(tx("코덱")) { VideoCodec.entries.filter { VideoRecorder.offers(it) }.forEach { c -> Chip(c.label, v.codec == c, enabled = !v.hdr10 || c == VideoCodec.HEVC) { vm.updateVideo(v.copy(codec = c)) } } }
         Divider()
         Choice(tx("비트레이트 (프로 동영상 전용)"), tx("일반 동영상 모드는 항상 '높음'으로 기록합니다")) {
             BitrateLevel.entries.forEach { b ->
                 val mbps = cur?.let { VideoRecorder.bitrateFor(v.codec.mime, it.size.width, it.size.height, v.fps, b.bitsPerPixel, v.hdr10) / 1_000_000 } ?: 0
-                Chip(if (mbps > 0) "${b.label} ${mbps}M" else b.label, v.bitrate == b) { vm.updateVideo(v.copy(bitrate = b)) }
+                Chip(if (mbps > 0) "${b.label} ${mbps}M" else b.label, v.customMbps == 0 && v.bitrate == b) { vm.updateVideo(v.copy(bitrate = b, customMbps = 0)) }
             }
+            Chip(tx("직접"), v.customMbps > 0) {
+                val now = cur?.let { VideoRecorder.bitrateFor(v.codec.mime, it.size.width, it.size.height, v.fps, v.bitrate.bitsPerPixel, v.hdr10) / 1_000_000 } ?: 50
+                if (v.customMbps == 0) vm.updateVideo(v.copy(customMbps = now.coerceIn(CUSTOM_MBPS)))
+            }
+        }
+        if (v.customMbps > 0) {
+            // the session is rebuilt once, when the finger lifts
+            var drag by remember(v.customMbps) { mutableStateOf(v.customMbps) }
+            LaunchedEffect(drag) { if (drag != v.customMbps) { delay(350); vm.updateVideo(vm.video.copy(customMbps = drag)) } }
+            Box(Modifier.padding(bottom = 6.dp)) {
+                LabeledSlider(tx("비트레이트"), drag.toFloat(), CUSTOM_MBPS.first.toFloat()..CUSTOM_MBPS.last.toFloat(), "$drag Mbps") { drag = it.toInt() }
+            }
+            val real = cur?.let { VideoRecorder.clampBitrate(v.codec.mime, it.size.width, it.size.height, v.customMbps * 1_000_000L) / 1_000_000 }
+            if (real != null && real < v.customMbps) SmallNote(txf("이 기기의 인코더는 {0}Mbps까지 기록합니다.", real))
         }
         Divider()
         Choice(tx("키프레임 간격"), tx("짧을수록 편집·탐색이 정확하고, 길수록 같은 비트레이트에서 화질이 좋아지고 파일이 작아집니다 (기본 카메라는 고정)")) {
@@ -451,6 +469,8 @@ private fun VideoPage(vm: CameraViewModel) {
             }
         }
     }
+    Header(tx("촬영 속도"))
+    Group { Choice(tx("속도"), speedNote(vm)) { SpeedChips(vm) } }
     Header(tx("색 · 다이내믹 레인지"))
     Group {
         Toggle("10-bit HDR (HLG)", if (lens?.hlg10 == true) tx("BT.2020 · HEVC Main10 · 센서 원본 경로") else tx("이 렌즈는 10-bit 출력을 앱에 제공하지 않음"),
@@ -463,6 +483,11 @@ private fun VideoPage(vm: CameraViewModel) {
         }
         Divider()
         Toggle(tx("영상에 필터 적용"), tx("끄면 카메라 → 인코더 직결 ‘클린’ 경로 (필터는 미리보기만)"), v.filterInVideo, !v.hdr10) { vm.updateVideo(v.copy(filterInVideo = it)) }
+        Divider()
+        Choice("LUT", lutNote(vm)) { LutChips(vm, manage = true) }
+        if (vm.assist.lut.isNotEmpty()) Box(Modifier.padding(bottom = 6.dp)) {
+            LabeledSlider(tx("LUT 세기"), vm.assist.lutAmount * 100f, 10f..100f, "${(vm.assist.lutAmount * 100).toInt()}%") { vm.updateAssist(vm.assist.copy(lutAmount = it.toInt() / 100f)) }
+        }
     }
     Header(tx("안정화 · 오디오"))
     Group {
@@ -484,6 +509,20 @@ private fun VideoPage(vm: CameraViewModel) {
         Choice(tx("외부 마이크"), micNote) {
             ExternalMic.entries.forEach { m -> Chip(m.label, v.externalMic == m) { vm.updateVideo(v.copy(externalMic = m)) } }
         }
+        Divider()
+        AudioControls(vm, inputs = false)
+    }
+    Header(tx("타임코드"))
+    Group {
+        val mode = vm.assist.timecode
+        Choice(tx("타임코드"), when (mode) {
+            TimecodeMode.OFF -> tx("켜면 녹화 화면에 보이고, 편집 프로그램이 읽을 수 있게 파일에도 기록합니다.")
+            TimecodeMode.CLOCK -> tx("찍은 시각으로 시작합니다. 여러 대로 찍은 영상을 맞출 때 좋습니다.")
+            TimecodeMode.RUN -> txf("클립마다 이어집니다. 다음 클립은 {0}부터 시작합니다.", vm.timecodeText(System.currentTimeMillis()))
+        }) {
+            TimecodeMode.entries.forEach { t -> Chip(t.label, mode == t, enabled = !vm.recording) { vm.updateAssist(vm.assist.copy(timecode = t)) } }
+            if (mode == TimecodeMode.RUN) Chip(tx("0부터 다시"), false, enabled = !vm.recording && vm.timecodeRunMs > 0) { vm.resetTimecodeRun() }
+        }
     }
     Header(tx("처리"))
     Group {
@@ -492,6 +531,8 @@ private fun VideoPage(vm: CameraViewModel) {
         }
     }
 }
+
+private val CUSTOM_MBPS = 5..300
 
 /** 녹화 프리셋: apply, share, delete, save the current setup, paste a shared one, restore the built-ins. */
 @Composable
@@ -554,6 +595,9 @@ private fun AssistPage(vm: CameraViewModel) {
     Header(tx("화면"))
     Group {
         Toggle(tx("격자"), null, a.grid, true) { vm.updateAssist(a.copy(grid = it)) }
+        if (a.grid) Choice(tx("격자 모양")) { GridType.entries.forEach { g -> Chip(g.label, a.gridType == g) { vm.updateAssist(a.copy(gridType = g)) } } }
+        Divider()
+        Toggle(tx("안전 영역"), tx("90% · 80% 틀과 가운데 표시. TV나 앱 화면에서 가장자리가 잘려도 보이는 범위입니다"), a.safeArea, true) { vm.updateAssist(a.copy(safeArea = it)) }
         Divider()
         Toggle(tx("수평계"), tx("세로·가로 모두 지원 · 수평이면 초록색"), a.level, true) { vm.updateAssist(a.copy(level = it)) }
         Divider()
@@ -580,7 +624,13 @@ private fun AssistPage(vm: CameraViewModel) {
     }
     Header(tx("노출 · 초점"))
     Group {
-        Toggle(tx("포커스 피킹"), tx("초점이 맞은 윤곽을 빨간색으로 표시"), a.peaking, true) { vm.updateAssist(a.copy(peaking = it)) }
+        Toggle(tx("포커스 피킹"), tx("초점이 맞은 윤곽을 색으로 표시"), a.peaking, true) { vm.updateAssist(a.copy(peaking = it)) }
+        if (a.peaking) {
+            Choice(tx("피킹 색")) { PeakColor.entries.forEach { c -> Chip(c.label, a.peakColor == c) { vm.updateAssist(a.copy(peakColor = c)) } } }
+            Choice(tx("피킹 감도"), tx("높을수록 옅은 윤곽까지 표시합니다")) { PeakLevel.entries.forEach { l -> Chip(l.label, a.peakLevel == l) { vm.updateAssist(a.copy(peakLevel = l)) } } }
+        }
+        Divider()
+        Toggle(tx("폴스 컬러"), tx("밝기를 색으로 나눠 노출을 읽습니다. 화면에만 보이고 파일에는 남지 않습니다"), a.falseColor, true) { vm.updateAssist(a.copy(falseColor = it)) }
         Divider()
         Toggle(tx("제브라"), tx("기준 밝기를 넘는 영역에 줄무늬"), a.zebra, true) { vm.updateAssist(a.copy(zebra = it)) }
         if (a.zebra) {
@@ -588,6 +638,12 @@ private fun AssistPage(vm: CameraViewModel) {
                 LabeledSlider(tx("제브라 기준"), a.zebraLevel.toFloat(), 70f..100f, "${a.zebraLevel}%") { vm.updateAssist(a.copy(zebraLevel = it.toInt())) }
             }
         }
+    }
+    Header(tx("녹화 화면"))
+    Group {
+        Toggle(tx("오디오 미터"), tx("동영상 모드에서 좌우 마이크 크기를 보여 줍니다. 노랑은 -18dB, 빨강은 -6dB부터입니다"), a.audioMeter, true) { vm.updateAssist(a.copy(audioMeter = it)) }
+        Divider()
+        Toggle(tx("상태 표시"), tx("동영상 모드에서 남은 공간과 녹화 시간, 배터리 잔량과 온도, 발열을 보여 줍니다"), a.statusStrip, true) { vm.updateAssist(a.copy(statusStrip = it)) }
     }
     Header(tx("조작 · 소리"))
     Group {
@@ -1105,6 +1161,16 @@ private fun DesignPage(vm: CameraViewModel) {
             else tx("'시스템 따라'는 휴대폰이 다크 모드면 다크, 아니면 라이트를 씁니다."),
             Modifier.padding(bottom = 8.dp),
         )
+    }
+    Header(tx("시스템 바"))
+    Group {
+        Toggle(tx("알림바 숨기기"), tx("시계 · 배터리가 있는 위쪽 줄. 숨기면 그 자리까지 화면을 넓게 씁니다. 가장자리에서 쓸어내리면 잠깐 나타납니다."), vm.assist.hideStatusBar, true) {
+            vm.updateAssist(vm.assist.copy(hideStatusBar = it))
+        }
+        Divider()
+        Toggle(tx("내비게이션 바 숨기기"), tx("뒤로 · 홈 단추나 제스처 줄. 숨기면 그 자리까지 조작부가 내려옵니다. 가장자리에서 쓸어올리면 잠깐 나타납니다."), vm.assist.hideNavBar, true) {
+            vm.updateAssist(vm.assist.copy(hideNavBar = it))
+        }
     }
     SmallNote(tx("테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RealCam 일반 설정 화면을 볼 수도 있습니다."),
         Modifier.padding(top = 8.dp, start = 6.dp, end = 6.dp))

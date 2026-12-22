@@ -21,11 +21,11 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.Surface
 import dev.procam.camera.AudioInput
+import dev.procam.camera.AudioMath
 import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
-import kotlin.math.sqrt
 
 /**
  * Hardware encoder (HEVC/H.264, 8- or 10-bit HLG) + 48 kHz stereo AAC + MP4 muxer.
@@ -44,6 +44,14 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
         val timestampRealtime: Boolean,
         /** Seconds between key frames. */
         val keyframeSec: Float = 1f,
+        /** Slow motion: every time stamp is stretched by this (capture rate / playback rate); no sound. */
+        val stretch: Float = 1f,
+        /** Time-lapse: the renderer already hands over the few frames with their clip time; no sound. */
+        val lapse: Boolean = false,
+        /** Frame rate the finished clip plays at. */
+        val playFps: Int = captureFps,
+        val lapseSec: Float = 1f,
+        val gainDb: Int = 0,
     )
 
     val inputSurface: Surface
@@ -73,6 +81,15 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
     @Volatile private var recording = false
     @Volatile var audioLevel: Float = 0f
         private set
+    /** Peak of the left / right channel in the last audio block, 0..1. */
+    @Volatile var peakL: Float = 0f; private set
+    @Volatile var peakR: Float = 0f; private set
+    /** Recording level in dB; may change while filming. */
+    @Volatile var gainDb: Int = cfg.gainDb
+    /** First timecode as (frame number, rate); written into the file when set before [stop]. */
+    @Volatile var timecode: Pair<Long, Int>? = null
+    /** Length of the clip written so far. */
+    val clipMs: Long get() = lastVideoUs.coerceAtLeast(0L) / 1000
 
     /** External microphone to record from (null = the phone's own mics). Set before [start]. */
     @Volatile var preferredMic: android.media.AudioDeviceInfo? = null
@@ -89,7 +106,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
 
     /** Stops writing samples; the encoder keeps running so resuming is instant. */
     fun pause() = synchronized(muxLock) {
-        if (recording && pauseStartUs < 0) pauseStartUs = System.nanoTime() / 1000
+        if (recording && pauseStartUs < 0 && !cfg.lapse) pauseStartUs = System.nanoTime() / 1000
     }
 
     fun resume() {
@@ -107,7 +124,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
 
     private var audioThread: Thread? = null
     @Volatile private var audioRunning = false
-    @Volatile private var withAudio = cfg.audio != AudioInput.OFF
+    @Volatile private var withAudio = cfg.audio != AudioInput.OFF && cfg.stretch == 1f && !cfg.lapse
 
     private class Sample(val track: Int, val data: ByteBuffer, val info: MediaCodec.BufferInfo, val video: Boolean)
 
@@ -133,6 +150,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
                 when (cfg.mime) {
                     MediaFormat.MIMETYPE_VIDEO_HEVC -> setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain)
                     MediaFormat.MIMETYPE_VIDEO_AVC -> setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileHigh)
+                    MediaFormat.MIMETYPE_VIDEO_AV1 -> setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AV1ProfileMain8)
                 }
             }
         }
@@ -238,6 +256,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
         }
         var pts = inPts - baseUs - cut
         if (pts < 0) return
+        if (video && cfg.stretch != 1f) pts = (pts * cfg.stretch.toDouble()).toLong()
         if (!video && pts > lastVideoUs + 10_000_000L && lastVideoUs >= 0) return   // never let audio run far past the picture
         if (video) {
             if (pts <= lastVideoUs) pts = lastVideoUs + 1
@@ -334,7 +353,9 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
                             val ptsNs = if (haveTs) ts.nanoTime + (framesRead - ts.framePosition) * 1_000_000_000L / rate
                             else now - (n / bytesPerFrame) * 1_000_000_000L / rate
                             framesRead += n / bytesPerFrame
-                            audioLevel = level(inBuf, n)
+                            AudioMath.applyGain(inBuf, n, AudioMath.gain(gainDb))
+                            audioLevel = AudioMath.rms(inBuf, n)
+                            AudioMath.peaks(inBuf, n).let { (l, r) -> peakL = l; peakR = r }
                             enc.queueInputBuffer(inIdx, 0, n, ptsNs / 1000, if (running) 0 else MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         } else {
                             enc.queueInputBuffer(inIdx, 0, 0, nowNs() / 1000, if (running) 0 else MediaCodec.BUFFER_FLAG_END_OF_STREAM)
@@ -370,20 +391,6 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
         }
     }
 
-    private fun level(buf: ByteBuffer, n: Int): Float {
-        var sum = 0.0
-        var count = 0
-        var i = 0
-        while (i + 1 < n) {
-            val s = (buf.get(i).toInt() and 0xFF) or (buf.get(i + 1).toInt() shl 8)
-            sum += (s.toShort().toDouble()).let { it * it }
-            count++
-            i += 16
-        }
-        if (count == 0) return 0f
-        return (sqrt(sum / count) / 32768.0).toFloat().coerceIn(0f, 1f)
-    }
-
     /** Stops the clip. Call only after nothing renders into [inputSurface] any more. Blocking. */
     fun stop(): Uri? {
         audioRunning = false
@@ -400,6 +407,12 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
             muxer = null
         }
         release()
+        val tc = timecode
+        if (ok && tc != null) pfd?.fileDescriptor?.let { fd ->
+            try {
+                Mp4Timecode.embed(java.io.FileInputStream(fd).channel, java.io.FileOutputStream(fd).channel, tc.first, tc.second)
+            } catch (t: Throwable) { android.util.Log.w("RealCam", "timecode", t) }   // the clip itself is complete without it
+        }
         try { pfd?.close() } catch (_: Throwable) {}
         val u = uri ?: return null
         return if (ok) { MediaStoreSaver.publish(ctx, u); u } else { MediaStoreSaver.discard(ctx, u); null }
@@ -430,9 +443,26 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
             return br.coerceIn(2_000_000L, 400_000_000L).toInt()
         }
 
+        /** [bps] kept within what the encoder accepts for this size. */
+        fun clampBitrate(mime: String, w: Int, h: Int, bps: Long): Int {
+            val range = encoderBitrateRange(mime, w, h)
+            return (if (range != null) bps.coerceIn(range.first.toLong(), range.second.toLong()) else bps).coerceIn(1_000_000L, 400_000_000L).toInt()
+        }
+
+        /** A codec the app may offer at all. AV1 needs a hardware encoder and Android 14's MP4 writer. */
+        fun offers(c: dev.procam.camera.VideoCodec): Boolean = c != dev.procam.camera.VideoCodec.AV1 || av1Hardware
+        private val av1Hardware: Boolean by lazy {
+            android.os.Build.VERSION.SDK_INT >= 34 && try {
+                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
+                    i.isEncoder && i.isHardwareAccelerated && i.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AV1, true) }
+                }
+            } catch (_: Throwable) { false }
+        }
+
         private fun encoderBitrateRange(mime: String, w: Int, h: Int): Pair<Int, Int>? {
-            for (info in MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos) {
-                if (!info.isEncoder || !info.isHardwareAccelerated) continue
+            // the hardware encoder records; its limits count. A phone with only a software one for this size: that one's.
+            for (hardware in listOf(true, false)) for (info in MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos) {
+                if (!info.isEncoder || info.isHardwareAccelerated != hardware) continue
                 if (info.supportedTypes.none { it.equals(mime, true) }) continue
                 val vc = info.getCapabilitiesForType(mime).videoCapabilities ?: continue
                 if (!vc.isSizeSupported(w, h)) continue

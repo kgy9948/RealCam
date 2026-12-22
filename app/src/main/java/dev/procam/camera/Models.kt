@@ -129,7 +129,29 @@ enum class Stabilization(val label: String) {
 enum class VideoCodec(val label: String, val mime: String) {
     HEVC("HEVC (H.265)", "video/hevc"),
     AVC("H.264", "video/avc"),
+    /** Only offered where the phone has a hardware AV1 encoder (and Android 14+, whose MP4 writer takes AV1). */
+    AV1("AV1", "video/av01"),
 }
+
+/** 촬영 속도: normal, slow motion (more frames in than out) or time-lapse (fewer). */
+enum class VideoSpeed(val label: String) { NORMAL(tx("보통")), SLOW(tx("슬로 모션")), LAPSE(tx("타임랩스")) }
+
+/** 타임코드 shown while filming and written into the MP4 as a timecode track. */
+enum class TimecodeMode(val label: String) { OFF(tx("없음")), CLOCK(tx("현재 시각")), RUN(tx("녹화 누적")) }
+
+/** 격자 모양. */
+enum class GridType(val label: String) {
+    THIRDS(tx("3분할")), GOLDEN(tx("황금비")), QUARTERS(tx("4분할")), CROSS(tx("십자")), DIAGONAL(tx("대각선"))
+}
+
+/** 피킹 색. */
+enum class PeakColor(val label: String, val r: Float, val g: Float, val b: Float) {
+    RED(tx("빨강"), 1f, 0.15f, 0.1f), GREEN(tx("초록"), 0.2f, 1f, 0.3f), BLUE(tx("파랑"), 0.25f, 0.55f, 1f),
+    YELLOW(tx("노랑"), 1f, 0.9f, 0.1f), WHITE(tx("흰색"), 1f, 1f, 1f),
+}
+
+/** 피킹 감도: the edge strength that counts as "in focus" (NORMAL = the value used before there was a choice). */
+enum class PeakLevel(val label: String, val threshold: Float) { LOW(tx("낮음"), 0.6f), NORMAL(tx("보통"), 0.35f), HIGH(tx("높음"), 0.18f) }
 
 enum class BitrateLevel(val label: String, val bitsPerPixel: Float) {
     STANDARD(tx("표준"), 0.08f),
@@ -176,6 +198,8 @@ data class ManualSettings(
     val meterExposureNs: Long = 0L,
     /** Flash brightness in pro modes, 0 = the camera's default, else a fraction of the lens's top level (Android 15+). */
     val flashStrength: Float = 0f,
+    /** Video: shutter given as an angle (0 = as a time). The exposure time follows the frame rate, see [ShutterAngle]. */
+    val shutterAngle: Float = 0f,
 ) {
     val manualExposure: Boolean get() = !isoAuto || !shutterAuto || aperture > 0f
     /** Some of ISO / shutter is left to the app's own metering (a priority mode). */
@@ -220,6 +244,17 @@ data class VideoSettings(
     val filterInVideo: Boolean = true,
     /** Seconds between key frames (GOP). Shorter = easier editing / scrubbing, longer = smaller files. */
     val keyframeSec: Float = 1f,
+    val speed: VideoSpeed = VideoSpeed.NORMAL,
+    /** Slow motion: size and capture rate (0 = the best the lens offers, see [SlowMotion.pick]). */
+    val slowW: Int = 0,
+    val slowH: Int = 0,
+    val slowFps: Int = 0,
+    /** Time-lapse: seconds between two frames of the clip. */
+    val lapseSec: Float = 1f,
+    /** 프로 동영상: own bitrate in Mbps (0 = the [bitrate] level). */
+    val customMbps: Int = 0,
+    /** Recording level in dB on top of what the microphone gives. */
+    val audioGainDb: Int = 0,
 )
 
 /** Volume-key shortcuts. Zoom and EV repeat while the key is held. */
@@ -309,6 +344,25 @@ data class AssistSettings(
     val remoteKeys: Boolean = true,
     /** 발열 경고: warn when the phone runs hot, and end a recording cleanly before the system has to. */
     val heatWarn: Boolean = true,
+    /** 알림바 / 내비게이션 바 숨기기, each on its own (both on = how RealCam always was). */
+    val hideStatusBar: Boolean = true,
+    val hideNavBar: Boolean = true,
+    val gridType: GridType = GridType.THIRDS,
+    /** 안전 영역: 90 % (action) and 80 % (title) frames. */
+    val safeArea: Boolean = false,
+    val peakColor: PeakColor = PeakColor.RED,
+    val peakLevel: PeakLevel = PeakLevel.NORMAL,
+    /** 폴스 컬러: brightness shown as colours (never recorded). */
+    val falseColor: Boolean = false,
+    /** Video modes: left / right level meter with peak hold, also before recording. */
+    val audioMeter: Boolean = false,
+    /** Video modes: strip with timecode, space left, battery and temperature. */
+    val statusStrip: Boolean = false,
+    val timecode: TimecodeMode = TimecodeMode.OFF,
+    /** LUT shown in the video modes ("" = none), and whether it is baked into the recording. */
+    val lut: String = "",
+    val lutInVideo: Boolean = false,
+    val lutAmount: Float = 1f,
 )
 
 /** 화면비 가이드 (framing lines). [ratio] = width / height of the picture as the phone is held. */

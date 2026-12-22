@@ -8,7 +8,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.0.5-orange)
+![Version](https://img.shields.io/badge/version-1.4.0-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -53,6 +53,8 @@
 | 🖋️ **새 테마** (1.0.4) | 미라지 클래식(초기 미러리스 화면 · 소프트 키 · 파워 줌 바 · 컨트롤 휠), 아틀리에(Claude Edition · 아이보리 종이와 테라코타 · 연필 셔터음) |
 | 🔲 **화각 프레임 줌** (1.0.3) | 엑스퍼트 테마의 35 · 50mm 디지털 줌은 화면을 넓은 화각 그대로 두고 흰 프레임선으로 찍힐 범위만 보여 줍니다(바깥은 살짝 어둡게). 사진은 그 화각으로, 망원 렌즈가 맡는 75mm는 그대로 확대. 1.0.4부터 실험실에서 켭니다 |
 | 🔔 **새 버전 알림** (1.0.1 · 1.0.2) | GitHub에 새 릴리스가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내와 [설치] 버튼(앱 안에서 받아 서명 확인 후 Android 설치 화면). 설정 › 정보에서 끄기 · 바로 확인, 기기 정보는 보내지 않음 |
+| 🎬 **전문가 녹화 도구** (1.4.0) | 셔터 각도, 폴스 컬러 · 안전 영역 · 격자 5종 · 피킹 색, LUT(.cube) 미리보기와 녹화에 입히기, 좌우 오디오 미터 · 녹음 음량, 타임코드, 슬로 모션 · 타임랩스, 초점 · 줌 A↔B 이동. 프로 동영상의 셔터 위 도구 줄에서 필요할 때만 펼칩니다 |
+| 📱 **알림바 · 내비게이션 바 숨기기** (1.4.0) | 설정 › 디자인 › 시스템 바에서 따로 켜고 끕니다. 숨기면 화면을 넓게, 보이면 단추가 비켜납니다 |
 | ⏻ **자동 종료** | 3 / 5(기본) / 10분 조작이 없으면 닫기. 녹화 · 인터벌 · 타이머 · 저장 · RealConnect 중에는 닫지 않음 |
 
 ### 전체 기능
@@ -63,15 +65,15 @@
 | 테마 | RealCam UI 4 · 모바일 UI 5 · 카메라 UI 9 · 클래식 UI 7 · 데스크톱 UI 3. 테마마다 다른 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈)과 설정 화면 |
 | 가상 조리개 | f/1.4–f/16, 기기 안 피사체 분리 + 초점 거리 기반 배경 흐림(JPEG) |
 | 녹화 프리셋 | 유튜브 · 릴스/숏츠/틱톡용 기본 프리셋, 추가 · 공유 코드 · 삭제 |
-| 수동 제어 | ISO, 셔터(1/8000 ~ 30초), EV, 화이트밸런스(프리셋 + 켈빈 2000–10000K + 틴트), 초점(C-AF/S-AF/MF), AE/AF 잠금 |
+| 수동 제어 | ISO, 셔터(1/8000 ~ 30초, 동영상은 각도로도), EV, 화이트밸런스(프리셋 + 켈빈 2000–10000K + 틴트), 초점(C-AF/S-AF/MF), AE/AF 잠금 |
 | 정밀 WB | 센서 자체 색 보정 데이터(DNG와 같은 데이터)로 켈빈 → 채널 게인 계산 |
 | 사진 | JPEG / RAW+JPEG / RAW(DNG), 4:3 · 1:1 · 16:9, 초고해상도, JPEG 품질, 타이머, 플래시(밝기 조절은 지원 기기에서), 사진 꾸미기 |
 | 처리 | 자연스럽게(최소 NR, 샤프닝 OFF, 기본) / 표준 / AI 최대 |
-| 동영상 | 기기가 여는 모든 해상도 · 프레임(최대 8K / 120fps), HEVC · H.264, 10-bit HLG HDR, Log/플랫 톤, OIS · EIS · 강력 보정, 48kHz 스테레오 AAC |
+| 동영상 | 기기가 여는 모든 해상도 · 프레임(최대 8K / 120fps), HEVC · H.264 · AV1(하드웨어 인코더가 있을 때), 비트레이트 직접 입력, 10-bit HLG HDR, Log/플랫 톤, LUT, 슬로 모션(렌즈가 열어 줄 때) · 타임랩스, OIS · EIS · 강력 보정, 48kHz 스테레오 AAC · 녹음 음량, 타임코드 트랙 |
 | 저장 | 휴대폰(DCIM/RealCam) / 휴대폰 + 선택한 폴더 / 선택한 폴더만(USB · SD · 클라우드 앱 폴더), RealCam 뷰어 |
 | 필터 | 기본 · 필름 · 흑백 · 컬러 포인트 프리셋 + 룩 편집기, 내 프리셋 저장 · 공유 |
 | 합성 · 트윅 | 멀티프레임 정렬 · 평균, HDR, 고스트 제거, ISP 트윅, 노출 · 초점 브라케팅, 인터벌 촬영, 자동 ISO 상한 · 최저 셔터 |
-| 보조 | 격자, 수평계 · 수직계, 히스토그램, 포커스 피킹, 제브라, 볼륨 키 단축키, 셔터 길게 누르기 / 밀기 동작, 렌즈 버튼(mm로 고르기), 자동 종료 |
+| 보조 | 격자 5종, 안전 영역, 화면비 가이드, 수평계 · 수직계, 히스토그램, 포커스 피킹(색 · 감도), 제브라, 폴스 컬러, 오디오 미터, 상태 표시(남은 공간 · 배터리 · 온도), 볼륨 키 단축키, 셔터 길게 누르기 / 밀기 동작, 렌즈 버튼(mm로 고르기), 자동 종료 |
 
 ---
 
@@ -100,7 +102,7 @@
 또는 PC에서:
 
 ```powershell
-adb install -r RealCam-1.0.5.apk
+adb install -r RealCam-1.4.0.apk
 ```
 
 > [!TIP]
@@ -111,6 +113,9 @@ adb install -r RealCam-1.0.5.apk
 | 하고 싶은 것 | 방법 |
 |---|---|
 | 처음 설정 다시 | 설정 → 디자인 → 시작 (또는 설정 → 정보) → **처음 설정 다시** (언어 · 테마 · 권한 · 사진 형식 · 동영상 화질 · 저장 위치 · 셔터음 · 리모컨 · 실험실) |
+| 알림바 · 내비게이션 바 | 설정 → 디자인 → **시스템 바** (숨긴 바는 가장자리를 쓸면 잠깐 나타남) |
+| 전문가 녹화 도구 | 프로 동영상 → 셔터 위 **화면 보조 · LUT · 오디오 · 초점 · 줌 이동**. 각도는 셔터 칸 → **각도** |
+| 슬로 모션 · 타임랩스 | 동영상 모드의 빠른 설정 → **속도** (또는 설정 → 동영상 → 촬영 속도) |
 | 언어 바꾸기 | 설정 → 디자인 → 언어 (바꾸면 앱이 다시 시작) |
 | 테마 바꾸기 | 설정 → 디자인 (목록 / 격자 보기) |
 | 모드 세트 바꾸기 | 설정 맨 위 **촬영 모드 구성** → 일반 모드 / 전문 모드 |
@@ -179,6 +184,8 @@ I18n.kt  언어 선택 · tx / txf
 * 가상 조리개는 JPEG에만 적용됩니다. Google Play 서비스가 없는 기기에서는 쓸 수 없습니다.
 * 플래시 밝기는 Android 15 이상 + 제조사 지원이 필요합니다.
 * SLR · 스냅샷 모드에서도 볼륨 키와 RealConnect 셔터는 바로 찍습니다(누르고 있는 동작이 없으므로).
+* 슬로 모션은 렌즈가 빠른 프레임을 일반 앱에 열어 줄 때만 고를 수 있고, 120fps 이상의 고속 전용 모드에서는 노출이 자동입니다. 1.4.0의 슬로 모션 · AV1은 실제 기기에서 아직 확인하지 못했습니다.
+* LUT는 10-bit HDR과 슬로 모션 파일에는 입힐 수 없습니다(화면에만 보임).
 * 영어 번역은 앱 화면 문구 전체를 담았지만, 아직 실제 기기에서 모든 화면을 확인하지는 않았습니다.
 
 ---
@@ -191,6 +198,8 @@ By default it uses only well-defined math (multi-frame align + average, tone cur
 the preview, photos and videos share one GPU shader, so what you see is what is saved.
 
 - **First-run setup** (1.3.0): language, theme, permissions (with what each is for), shooting modes, photo format, shutter sound, video quality, storage location, remote shutter, lenses and Labs (system tuning keeps its warnings), then a summary. Every step can be skipped; reopen it from Settings › Design › Start or Settings › About › Run setup again.
+- **Professional filming tools** (1.4.0): shutter angle, false colour, safe area, five grids, peaking colours, .cube LUTs (preview or baked in), left/right audio meter and recording level, timecode track, slow motion where the lens allows it, time-lapse, and smooth focus/zoom moves between two points. They open from one row above the pro-video shutter. Slow motion and AV1 have not been checked on a real phone yet.
+- **System bars** (1.4.0): hide the status bar and the navigation bar separately in Settings › Design; the layout uses the space or moves clear of the bars.
 - **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RealCam PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
 - **Labs** (1.0.4, Settings › after Design, everything off by default): force Snapshot / SLR on themes without them (classic themes can't use SLR, camera themes can't use Snapshot); a film-camera experience on the classic themes (12 / 24 / 36-shot rolls, rewind the mode dial like a crank or swipe to change film, wind after every shot, wait for developing); 5 Labs filters; frame-line zoom and the lens unlock options.
 - **New themes** (1.0.4): Mirage Classic (early-mirrorless screen, soft keys, power-zoom bar, control wheel) and Atelier (Claude Edition: ivory paper and terracotta, pencil shutter sound).
@@ -202,7 +211,7 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RealCam-1.0.5.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RealCam-1.4.0.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---

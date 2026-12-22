@@ -1053,7 +1053,7 @@ class UiSnapshotTest {
         rule.setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 when (page.intValue) {
-                    0 -> dev.procam.ui.SettingsScreen(vm, 0.dp) {}
+                    0 -> dev.procam.ui.SettingsScreen(vm, dev.procam.ui.NaturalInsets(0.dp, 0.dp)) {}
                     else -> dev.procam.ui.RemoteViewerScreen(viewer) {}
                 }
             }
@@ -1129,7 +1129,7 @@ class UiSnapshotTest {
         val settings = androidx.compose.runtime.mutableStateOf(false)
         val orientation = androidx.compose.runtime.mutableStateOf<Int?>(null)
         rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
-            if (settings.value) dev.procam.ui.SettingsScreen(vm, 0.dp) {} else CameraScreen(vm, orientation.value)
+            if (settings.value) dev.procam.ui.SettingsScreen(vm, dev.procam.ui.NaturalInsets(0.dp, 0.dp)) {} else CameraScreen(vm, orientation.value)
         } }
         rule.mainClock.autoAdvance = true
         val snap = snapper()
@@ -1539,7 +1539,7 @@ class UiSnapshotTest {
     @Test
     fun v23AutoOff() {
         val vm = setup()
-        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { dev.procam.ui.SettingsScreen(vm, 0.dp) {} } }
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { dev.procam.ui.SettingsScreen(vm, dev.procam.ui.NaturalInsets(0.dp, 0.dp)) {} } }
         rule.mainClock.autoAdvance = true
         val snap = snapper()
         check(vm.assist.autoOffMin == 5) { "자동 종료 defaults to 5 minutes" }
@@ -1549,9 +1549,10 @@ class UiSnapshotTest {
         check(!Prefs(vm.getApplication()).loadAssist().windowTurn) { "창도 함께 회전 saved" }
         rule.runOnUiThread { vm.updateAssist(vm.assist.copy(windowTurn = true)) }
         rule.onAllNodes(hasPlainText("촬영 보조"))[0].performClick(); rule.waitForIdle()
-        rule.onAllNodes(hasPlainText("3분"))[0].performScrollTo(); rule.waitForIdle()
+        // [0] is the grid's 3분할
+        rule.onAllNodes(hasPlainText("3분"))[1].performScrollTo(); rule.waitForIdle()
         snap("v23_auto_off")
-        rule.onAllNodes(hasPlainText("3분"))[0].performClick(); rule.waitForIdle()
+        rule.onAllNodes(hasPlainText("3분"))[1].performClick(); rule.waitForIdle()
         check(vm.assist.autoOffMin == 3) { "chip sets 3 minutes" }
         check(Prefs(vm.getApplication()).loadAssist().autoOffMin == 3) { "saved" }
         rule.onAllNodes(hasPlainText("꺼짐"))[0].performClick(); rule.waitForIdle()
@@ -1784,7 +1785,7 @@ class UiSnapshotTest {
         val orientation = androidx.compose.runtime.mutableStateOf(0)
         rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
             androidx.compose.foundation.layout.Box {
-                if (settings.value) dev.procam.ui.SettingsScreen(vm, 0.dp) {} else CameraScreen(vm, orientation.value)
+                if (settings.value) dev.procam.ui.SettingsScreen(vm, dev.procam.ui.NaturalInsets(0.dp, 0.dp)) {} else CameraScreen(vm, orientation.value)
                 if (showIntro.value) dev.procam.ui.IntroOverlay(vm)
             }
         } }
@@ -1870,7 +1871,7 @@ class UiSnapshotTest {
         val settings = androidx.compose.runtime.mutableStateOf(false)
         val orientation = androidx.compose.runtime.mutableStateOf(0)
         rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
-            if (settings.value) dev.procam.ui.SettingsScreen(vm, 0.dp) {} else CameraScreen(vm, orientation.value)
+            if (settings.value) dev.procam.ui.SettingsScreen(vm, dev.procam.ui.NaturalInsets(0.dp, 0.dp)) {} else CameraScreen(vm, orientation.value)
         } }
         rule.mainClock.autoAdvance = true
         val snap = snapper()
@@ -2077,5 +2078,88 @@ class UiSnapshotTest {
         rule.runOnUiThread { viewer.labsOff() }
         check(viewer.labCount == 0 && viewer.overlay == null && viewer.histogram == null) { "labs off clears the overlays" }
         rule.runOnUiThread { UpdateCheck.latest = null; UpdateCheck.current = "" }
+    }
+
+    /** 1.4.0: professional filming tools (pro panel tools, speed, aids over the picture, settings). */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v32ProTools() {
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        val snap = snapper()
+        rule.runOnUiThread { vm.changeMode(CaptureMode.PRO_VIDEO) }
+        check(vm.assist.let { it.hideStatusBar && it.hideNavBar && !it.falseColor && !it.audioMeter && !it.statusStrip && it.lut.isEmpty() }) { "defaults stay as before" }
+        rule.onNodeWithTag("monitorBlock", useUnmergedTree = true).assertDoesNotExist()
+        snap("v32_00_default")
+        for (t in listOf("MONITOR", "LUT", "AUDIO", "MOVE")) { rule.onNodeWithTag("tool_$t").performClick(); snap("v32_01_tool_$t") }
+        // A → B
+        rule.runOnUiThread { vm.storeMovePoint(true); vm.updateManual(vm.manual.copy(zoom = 3f)); vm.storeMovePoint(false) }
+        snap("v32_02_move_points")
+        rule.onNodeWithTag("tool_MOVE").performClick()
+        rule.runOnUiThread { vm.updateManual(vm.manual.copy(shutterAuto = false, shutterAngle = 180f)) }
+        check(kotlin.math.abs(vm.manual.exposureNs - 1_000_000_000L / 60) < 1_000_000) { "180° at 30 fps: ${vm.manual.exposureNs}" }
+        rule.onNodeWithText("180°", useUnmergedTree = true).performClick()
+        snap("v32_03_angle")
+        // a time picked elsewhere ends the angle
+        rule.runOnUiThread { vm.updateManual(vm.manual.copy(exposureNs = 4_000_000L)) }
+        check(vm.manual.shutterAngle == 0f && vm.manual.exposureNs == 4_000_000L) { "time wins" }
+        rule.runOnUiThread { vm.updateAssist(vm.assist.copy(grid = true, gridType = dev.procam.camera.GridType.GOLDEN, safeArea = true, falseColor = true, histogram = true,
+            audioMeter = true, statusStrip = true, timecode = dev.procam.camera.TimecodeMode.CLOCK, lut = dev.procam.filter.Lut.LOG709, lutInVideo = true)) }
+        snap("v32_04_all_on")
+        rule.runOnUiThread { vm.updateVideo(vm.video.copy(speed = dev.procam.camera.VideoSpeed.LAPSE, lapseSec = 5f)) }
+        check(!vm.recordsSound) { "time-lapse has no sound" }
+        snap("v32_05_lapse")
+        val byDesc = rule.onAllNodesWithContentDescription(tx("설정")).fetchSemanticsNodes()
+        if (byDesc.isNotEmpty()) rule.onAllNodesWithContentDescription(tx("설정"))[0].performClick() else rule.onNodeWithTag("skinMenu").performClick()
+        for (title in listOf("동영상", "촬영 보조", "디자인")) {
+            val n = rule.onAllNodesWithText(tx(title)).let { it[it.fetchSemanticsNodes().size - 1] }
+            n.performScrollTo().performClick()
+            snap("v32_06_${title}_a")
+            for ((k, anchor) in when (title) {
+                "동영상" -> listOf("촬영 속도", "LUT", "녹음 음량", "타임코드")
+                "촬영 보조" -> listOf("격자 모양", "폴스 컬러", "상태 표시")
+                else -> listOf("내비게이션 바 숨기기")
+            }.withIndex()) {
+                rule.onAllNodesWithText(tx(anchor)).let { it[it.fetchSemanticsNodes().size - 1] }.performScrollTo()
+                snap("v32_06_${title}_b$k")
+            }
+            rule.onAllNodesWithContentDescription(tx("뒤로"))[0].performClick()
+        }
+    }
+
+    /** 1.4.0: every skin with the system bars shown (the insets of a phone with a camera hole and three buttons), upright and both ways sideways. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v32SkinsWithBars() {
+        val vm = setup()
+        val turn = androidx.compose.runtime.mutableStateOf(0)
+        rule.setContent {
+            val o = turn.value
+            // sideways: status bar along the edge that is up, buttons on the phone's own bottom edge
+            val i = when (o) {
+                90 -> dev.procam.ui.NaturalInsets(32.dp, 48.dp, right = 28.dp)
+                270 -> dev.procam.ui.NaturalInsets(32.dp, 48.dp, left = 28.dp)
+                else -> dev.procam.ui.NaturalInsets(36.dp, 48.dp)
+            }
+            androidx.compose.runtime.CompositionLocalProvider(dev.procam.ui.LocalNaturalInsets provides i) {
+                MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, o) }
+            }
+        }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        rule.runOnUiThread { vm.updateAssist(vm.assist.copy(statusStrip = true, audioMeter = true)) }
+        for (skin in testSkins()) for (o in listOf(0, 90, 270)) {
+            rule.runOnUiThread {
+                vm.setSkin(skin); turn.value = o
+                vm.changeMode(if (CaptureMode.PRO_VIDEO in vm.modes) CaptureMode.PRO_VIDEO else CaptureMode.VIDEO)
+            }
+            rule.mainClock.advanceTimeBy(1500)
+            snap("v32b_${skin.name.lowercase()}_$o")
+            if (o == 90 && vm.mode == CaptureMode.PRO_VIDEO) for (t in listOf("AUDIO", "MOVE")) {
+                rule.onNodeWithTag("tool_$t").performClick(); rule.mainClock.advanceTimeBy(300)
+                snap("v32c_${skin.name.lowercase()}_$t")
+                rule.onNodeWithTag("tool_$t").performClick()
+            }
+        }
     }
 }

@@ -101,6 +101,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -215,11 +216,12 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
     // Keep every control clear of the punch-hole camera, even though the status bar is hidden.
     val density = LocalDensity.current
     // (the window turns with the phone; NaturalFrame gives the insets at the phone's own top and bottom edges)
-    val natural = LocalNaturalInsets.current
-    val topInset = natural?.top ?: with(density) {
-        max(WindowInsets.displayCutout.getTop(density), WindowInsets.statusBars.getTop(density)).toDp()
+    val safe = LocalNaturalInsets.current ?: with(density) {
+        NaturalInsets(max(WindowInsets.displayCutout.getTop(density), WindowInsets.statusBars.getTop(density)).toDp(),
+            WindowInsets.navigationBars.getBottom(density).toDp())
     }
-    val bottomInset = natural?.bottom ?: with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+    val topInset = safe.top
+    val bottomInset = safe.bottom
 
     var lensPicker by remember { mutableStateOf(false) }
     val dial = remember { DialState() }
@@ -242,9 +244,13 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
     val onQuick = { panel = if (panel == Panel.QUICK) Panel.NONE else Panel.QUICK; lensPicker = false }
     val onFilter = { panel = if (panel == Panel.FILTER) Panel.NONE else Panel.FILTER }
     val qspec = quickSpec(vm, skin.quickExtras) { panel = Panel.FILTER }
-    Box(Modifier.fillMaxSize().background(if (skin.family == SkinFamily.CLASSIC) Themes.p.plate else ScreenBg)) {
+    val behind = if (skin.family == SkinFamily.CLASSIC) Themes.p.plate else ScreenBg
+    val lightBehind = if (showSettings) !Themes.dark else behind.luminance() > 0.5f && !vm.viewerOpen
+    androidx.compose.runtime.SideEffect { dev.procam.SystemBars.lightBehind = lightBehind }
+    Box(Modifier.fillMaxSize().background(behind)) {
       SkinText(true) {
-        Column(Modifier.fillMaxSize()) {
+        // left / right: a status or navigation bar shown while the phone is held sideways
+        Column(Modifier.fillMaxSize().padding(start = safe.left, end = safe.right)) {
             Spacer(Modifier.height(topInset))
             if (skin == Skin.STANDARD) TopBar(vm, rot, panel, landscape = frame != 0, onSettings = onSettings, onQuick = onQuick, onFilter = onFilter)
             else SkinTopBar(skin, vm, rot, panel == Panel.QUICK, onSettings, onQuick, onFilter)
@@ -283,7 +289,7 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                             vm.editor != null -> Unit
                             bottomQuick -> Unit
                             panel == Panel.FILTER -> FilterStrip(vm) { vm.openEditor() }
-                            vm.mode.isPro && !vm.mode.holdView -> ProPanel(vm, 0f)
+                            vm.mode.isPro && !vm.mode.holdView -> ProPanel(vm, 0f, landscape = frame != 0)
                         }
                         Spacer(Modifier.height(6.dp))
                     }
@@ -310,7 +316,7 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
         if (vm.editor != null) {
             val touch = remember { TouchFlag() }
             val ef = rememberSettledFrame(frame, touch)
-            Box(Modifier.fillMaxSize().trackTouch(touch).rotateLayout(rememberFrameAnim(ef))) { SkinText(false) { LookEditor(vm) } }
+            Box(Modifier.fillMaxSize().trackTouch(touch).rotateLayout(rememberFrameAnim(ef))) { SkinText(false) { val i = safe.turned(ef); Box(Modifier.fillMaxSize().padding(i.left, if (ef == 0) 0.dp else i.top, i.right, i.bottom)) { LookEditor(vm) }; if (i.bottom > 0.dp) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(i.bottom).background(ScreenBg)) } }
         }
         if (vm.screenFlash) ScreenFlash()
         Box(Modifier.fillMaxSize().rotateLayout(fa)) {
@@ -346,14 +352,18 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
             val touch = remember { TouchFlag() }
             val sf = rememberSettledFrame(frame, touch)
             Box(Modifier.fillMaxSize().trackTouch(touch).rotateLayout(rememberFrameAnim(sf))) {
-                SkinText(false) { SettingsScreen(vm, if (sf == 0) topInset else 8.dp, if (sf == 0) 0.dp else topInset) { showSettings = false } }
+                SkinText(false) { SettingsScreen(vm, safe.turned(sf).let { it.copy(top = if (sf == 0) it.top else maxOf(it.top, 8.dp)) }) { showSettings = false } }
             }
         }
         if (vm.viewerOpen) {
             val touch = remember { TouchFlag() }
             val vf = rememberSettledFrame(frame, touch)
-            Box(Modifier.fillMaxSize().trackTouch(touch).rotateLayout(rememberFrameAnim(vf)).padding(top = if (vf == 0) topInset else 0.dp)) {
-                SkinText(false) { PhotoViewer(vm) }
+            Box(Modifier.fillMaxSize().trackTouch(touch).rotateLayout(rememberFrameAnim(vf))) {
+                // sideways the photo keeps running under the camera hole, but never under a bar that is shown
+                val i = safe.turned(vf)
+                Box(Modifier.fillMaxSize().background(ScreenBg).padding(if (vf == 90) 0.dp else i.left, i.top, if (vf == -90) 0.dp else i.right, i.bottom)) {
+                    SkinText(false) { PhotoViewer(vm) }
+                }
             }
         }
     }
@@ -441,7 +451,10 @@ private fun ViewfinderOverlays(vm: CameraViewModel, motion: Motion, frame: Int, 
             },
     ) {
         if (vm.assist.grid) {
-            if (crop != null) Box(Modifier.align(Alignment.Center).aspectRatio(crop)) { GridOverlay() } else GridOverlay()
+            if (crop != null) Box(Modifier.align(Alignment.Center).aspectRatio(crop)) { GridOverlay(type = vm.assist.gridType) } else GridOverlay(type = vm.assist.gridType)
+        }
+        if (vm.assist.safeArea) {
+            if (crop != null) Box(Modifier.align(Alignment.Center).aspectRatio(crop)) { SafeAreaOverlay() } else SafeAreaOverlay()
         }
         val guide = vm.assist.frameGuide
         if (guide != dev.procam.camera.FrameGuide.NONE) {
@@ -454,7 +467,11 @@ private fun ViewfinderOverlays(vm: CameraViewModel, motion: Motion, frame: Int, 
         if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = flash.value)))
         Box(Modifier.matchParentSize().rotateLayout(rememberFrameAnim(frame))) {
             ViewfinderInfo(vm)
-            if (vm.assist.aeafButton && vm.editor == null) AeAfButton(vm, Modifier.align(Alignment.CenterStart).padding(start = 10.dp)) {
+            // 프로 동영상 sideways: the taller panel and the zoom reach the middle, so the key sits above them (beside the read-outs)
+            val up = frame != 0 && vm.mode == CaptureMode.PRO_VIDEO
+            val beside = up && (vm.assist.histogram || vm.assist.audioMeter || vm.assist.statusStrip || vm.assist.timecode != dev.procam.camera.TimecodeMode.OFF)
+            if (vm.assist.aeafButton && vm.editor == null && !vm.proToolOpen) AeAfButton(vm,
+                Modifier.align(androidx.compose.ui.BiasAlignment(-1f, if (up) -0.32f else 0f)).padding(start = if (beside) 152.dp else 10.dp)) {
                 // show the ring where it locks (the viewfinder's own, unrotated coordinates)
                 if (boxSize.width > 0) { focusPos = Offset(vm.lastAf.first * boxSize.width, vm.lastAf.second * boxSize.height); focusKey++ }
             }
@@ -480,10 +497,18 @@ private fun AeAfButton(vm: CameraViewModel, modifier: Modifier, onLocked: () -> 
 
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.ViewfinderInfo(vm: CameraViewModel) {
-        if (vm.assist.histogram) HistogramView(vm.histogram, Modifier.align(Alignment.TopStart).padding(10.dp))
+        Column(Modifier.align(Alignment.TopStart).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (vm.assist.histogram) HistogramView(vm.histogram, Modifier.fillMaxWidth(0.33f).wrapContentWidth(Alignment.Start))   // a narrow picture: beside the read-out
+            MonitorBlock(vm)
+        }
+        // the read-out on the right makes room when the recording / speed badge is in the middle
+        val special = vm.mode.isVideo && vm.activeSpec != null && vm.altSpeed
+        val badge = vm.recording || special || vm.mode.isVideo && vm.recordingMic != null
+        if (vm.assist.falseColor) FalseColorLegend(Modifier.align(Alignment.TopEnd).padding(top = if (badge) 80.dp else 44.dp, end = 10.dp))
 
         Column(Modifier.align(Alignment.TopCenter).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (vm.recording) RecordingBadge(vm)
+            else if (special) SpeedBadge(vm)
             else if (vm.mode.isVideo && vm.recordingMic != null) {
                 Row(
                     Modifier.clip(RoundedCornerShape(50)).background(GlassBg).padding(horizontal = 10.dp, vertical = 4.dp),
@@ -515,7 +540,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ViewfinderInfo(vm: Camer
             if (parts.isNotEmpty()) {
                 Text(
                     parts.joinToString("   "), color = Color.White.copy(alpha = 0.9f), fontSize = 10.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = if (badge) 46.dp else 10.dp, end = 10.dp).clip(RoundedCornerShape(8.dp))
                         .background(Color.Black.copy(alpha = 0.4f)).padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
@@ -536,7 +561,13 @@ private fun RecordingBadge(vm: CameraViewModel) {
         else Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
         Spacer(Modifier.width(7.dp))
         Text("%02d:%02d:%02d".format(sec / 3600, (sec / 60) % 60, sec % 60), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        if (vm.video.audio != AudioInput.OFF) {
+        val special = vm.mode.isVideo && vm.altSpeed
+        if (special) {
+            // slow motion / time-lapse: how long the finished clip is
+            val clip = vm.clipMs(now) / 1000
+            Text(" → %d:%02d".format(clip / 60, clip % 60), color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        }
+        if (vm.video.audio != AudioInput.OFF && !special) {
             Spacer(Modifier.width(8.dp))
             val lvl = (vm.audioLevel * 4f).coerceIn(0f, 1f)
             Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f))) {

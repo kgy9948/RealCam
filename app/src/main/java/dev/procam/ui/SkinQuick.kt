@@ -133,25 +133,29 @@ fun quickSpec(vm: CameraViewModel, extras: Boolean, onFilter: () -> Unit): Quick
             }
             val vc = VideoChoice(vm)
             val cur = vc.cur
-            add("res", tx("해상도"), vc.res.label) {
+            // slow motion brings its own size and rate; everything else keeps the usual rows
+            val slow = if (v.speed == dev.procam.camera.VideoSpeed.SLOW) vm.slowOption() else null
+            if (slow == null) add("res", tx("해상도"), vc.res.label) {
                 vc.resolutions.forEach { r -> Chip(r.label + if (vc.forced(r)) " ⚠" else "", r == vc.res) { pickVideo(vm, vc.modes, r, vc.aspect) } }
             }
-            add("vaspect", tx("비율"), vc.aspect.label) {
+            if (slow == null) add("vaspect", tx("비율"), vc.aspect.label) {
                 VIDEO_ASPECTS.forEach { a -> Chip(a.label, a == vc.aspect, enabled = a in vc.aspects) { pickVideo(vm, vc.modes, vc.res, a) } }
             }
             val fpsNow = vm.activeSpec?.video?.fps ?: v.fps
-            add("fps", tx("프레임"), "$fpsNow") {
+            if (slow == null) add("fps", tx("프레임"), "$fpsNow") {
                 cur?.fps?.forEach { f -> Chip("$f" + if (f in cur.forcedFps) " ⚠" else "", fpsNow == f) { vm.updateVideo(v.copy(fps = f)) } }
             }
+            add("speed", tx("속도"), speedText(vm)) { SpeedChips(vm) }
             if (vm.mode == CaptureMode.PRO_VIDEO) {
-                add("bitrate", tx("비트레이트"), v.bitrate.label) {
+                add("bitrate", tx("비트레이트"), if (v.customMbps > 0) "${v.customMbps}M" else v.bitrate.label) {
                     BitrateLevel.entries.forEach { b ->
                         val mbps = cur?.let { VideoRecorder.bitrateFor(v.codec.mime, it.size.width, it.size.height, v.fps, b.bitsPerPixel, v.hdr10) / 1_000_000 } ?: 0
-                        Chip(if (mbps > 0) "${b.label} ${mbps}M" else b.label, v.bitrate == b) { vm.updateVideo(v.copy(bitrate = b)) }
+                        Chip(if (mbps > 0) "${b.label} ${mbps}M" else b.label, v.customMbps == 0 && v.bitrate == b) { vm.updateVideo(v.copy(bitrate = b, customMbps = 0)) }
                     }
+                    if (v.customMbps > 0) Chip("${v.customMbps}M", true) {}
                 }
             }
-            if (lens?.hlg10 == true) add("hdr", "HDR", if (v.hdr10) "HLG" else "SDR") {
+            if (lens?.hlg10 == true && v.speed == dev.procam.camera.VideoSpeed.NORMAL) add("hdr", "HDR", if (v.hdr10) "HLG" else "SDR") {
                 Chip("SDR", !v.hdr10) { vm.updateVideo(v.copy(hdr10 = false)) }
                 Chip("HLG 10-bit", v.hdr10) { vm.updateVideo(v.copy(hdr10 = true, codec = VideoCodec.HEVC)) }
             }
@@ -209,7 +213,8 @@ fun quickSpec(vm: CameraViewModel, extras: Boolean, onFilter: () -> Unit): Quick
     }
     if (extras) items += QuickItem("filter", tx("필터"), vm.currentPreset.name, {}, action = onFilter)
     // RealCam 심플 keeps the quick menu to the few everyday choices
-    if (Themes.skin == Skin.SIMPLE) return QuickSpec(items.filter { it.key in SIMPLE_QUICK }, emptyList())
+    if (Themes.skin == Skin.SIMPLE) return QuickSpec(items.filter { it.key in SIMPLE_QUICK ||
+        it.key == "speed" && vm.video.speed != dev.procam.camera.VideoSpeed.NORMAL }, emptyList())   // the way back to normal speed
     return QuickSpec(items, notes)
 }
 

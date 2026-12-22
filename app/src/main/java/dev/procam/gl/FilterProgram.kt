@@ -11,6 +11,12 @@ import java.nio.FloatBuffer
 data class Overlays(
     val peaking: Float = 0f,   // edge threshold, 0 = off
     val zebra: Float = 0f,     // clip threshold (0..1), 0 = off
+    val peakR: Float = 1f, val peakG: Float = 0.15f, val peakB: Float = 0.1f,
+    val falseColor: Boolean = false,
+    /** LUT strength (0 = off) and its strip texture ([dev.procam.filter.Lut.toTexture]); the renderer fills in the texture. */
+    val lut: Float = 0f,
+    val lutTex: Int = 0,
+    val lutSize: Int = 0,
 )
 
 /**
@@ -117,6 +123,11 @@ class FilterProgram(private val external: Boolean) {
         GLES20.glUniform2f(u["uResolution"]!!, outW.toFloat(), outH.toFloat())
         GLES20.glUniform1f(u["uPeaking"]!!, overlays.peaking)
         GLES20.glUniform1f(u["uZebra"]!!, overlays.zebra)
+        GLES20.glUniform3f(u["uPeakCol"]!!, overlays.peakR, overlays.peakG, overlays.peakB)
+        GLES20.glUniform1f(u["uFalse"]!!, if (overlays.falseColor) 1f else 0f)
+        val lutOn = overlays.lut > 0f && overlays.lutTex != 0 && overlays.lutSize > 1
+        GLES20.glUniform1f(u["uLut"]!!, if (lutOn) overlays.lut else 0f)
+        GLES20.glUniform1f(u["uLutSize"]!!, overlays.lutSize.toFloat())
         GLES20.glUniform1f(u["uBokehMode"]!!, bokeh.mode.toFloat())
         GLES20.glUniform1f(u["uBokeh"]!!, bokeh.radius)
         GLES20.glUniform1f(u["uBokehTaps"]!!, bokeh.taps.coerceIn(1, 96).toFloat())
@@ -125,6 +136,12 @@ class FilterProgram(private val external: Boolean) {
         // always point the 2D samplers at their own units, never at unit 0 (an OES texture lives there in preview)
         GLES20.glUniform1i(u["uMask"]!!, 1)
         GLES20.glUniform1i(u["uBg"]!!, 2)
+        GLES20.glUniform1i(u["uLutTex"]!!, 3)
+        if (lutOn) {
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE3)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, overlays.lutTex)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        }
         if (bokeh.mode != 0) {
             GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, bokeh.maskTex)
@@ -152,6 +169,7 @@ class FilterProgram(private val external: Boolean) {
             "uResolution", "uPeaking", "uZebra", "uGrainCells", "uGrainRough", "uGrainColor", "uHalation",
             "uShSat", "uHiSat", "uMix", "uKeep", "uKeepHue", "uKeepWidth",
             "uBokehMode", "uBokeh", "uBokehTaps", "uFrameAspect", "uMaskFlip", "uMask", "uBg",
+            "uPeakCol", "uFalse", "uLut", "uLutSize", "uLutTex",
         )
 
         private fun fb(vararg v: Float): FloatBuffer =
@@ -220,6 +238,11 @@ uniform float uFrameAspect;
 uniform float uMaskFlip;
 uniform sampler2D uMask;
 uniform sampler2D uBg;
+uniform vec3 uPeakCol;
+uniform float uFalse;
+uniform float uLut;
+uniform float uLutSize;
+uniform sampler2D uLutTex;
 
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -349,6 +372,27 @@ vec3 bokehBlur() {
     return sqrt(acc / max(wsum, 1.0e-4));
 }
 
+// 3D LUT as a strip of blue slices: two bilinear reads, mixed along blue.
+vec3 lutAt(vec3 c) {
+    float n = uLutSize;
+    c = clamp(c, 0.0, 1.0) * (n - 1.0);
+    float b0 = floor(c.b);
+    float b1 = min(b0 + 1.0, n - 1.0);
+    vec2 uv = vec2((c.r + 0.5) / (n * n), (c.g + 0.5) / n);
+    return mix(texture2D(uLutTex, uv + vec2(b0 / n, 0.0)).rgb, texture2D(uLutTex, uv + vec2(b1 / n, 0.0)).rgb, c.b - b0);
+}
+
+// Bands of dev.procam.camera.FalseBand; everything between them stays grey.
+vec3 falseColor(float l) {
+    if (l < 0.03) return vec3(0.45, 0.10, 0.65);
+    if (l < 0.12) return vec3(0.10, 0.30, 0.90);
+    if (l >= 0.97) return vec3(1.0, 0.10, 0.10);
+    if (l >= 0.90) return vec3(1.0, 0.88, 0.10);
+    if (l >= 0.42 && l < 0.50) return vec3(0.20, 0.75, 0.30);
+    if (l >= 0.58 && l < 0.66) return vec3(0.95, 0.60, 0.65);
+    return vec3(l);
+}
+
 float haloAt(vec2 t) { return smoothstep(0.75, 0.98, luma(texture2D(uTexture, t).rgb)); }
 
 void main() {
@@ -366,6 +410,9 @@ void main() {
                + texture2D(uTexture, vTex - vec2(0.0, uTexel.y)).rgb;
         c = clamp(c + (orig - b * 0.25) * uSharpen * 1.5 * fg, 0.0, 1.0);
     }
+    // LUT first (it turns a Log / flat signal into a normal picture), the look on top. Zebra and false colour read the signal.
+    if (uLut > 0.0) { c = mix(c, lutAt(c), uLut); src = mix(src, lutAt(src), uLut); }
+    vec3 sig = mix(bgc, orig, fg);
     if (uEnabled > 0.5) {
         float halo = 0.0;
         if (uHalation > 0.0) {
@@ -381,8 +428,9 @@ void main() {
         }
         c = mix(src, grade(c, halo), uIntensity);
     }
+    if (uFalse > 0.5) c = falseColor(luma(sig));
     if (uZebra > 0.0) {
-        if (max(src.r, max(src.g, src.b)) >= uZebra) {
+        if (max(sig.r, max(sig.g, sig.b)) >= uZebra) {
             float s = mod(gl_FragCoord.x + gl_FragCoord.y + uTime * 40.0, 14.0);
             if (s < 7.0) c = vec3(0.05);
         }
@@ -398,7 +446,7 @@ void main() {
         float br = luma(texture2D(uTexture, vTex + vec2( uTexel.x, -uTexel.y)).rgb);
         float gx = -tl - 2.0 * le - bl + tr + 2.0 * ri + br;
         float gy = -tl - 2.0 * t - tr + bl + 2.0 * bo + br;
-        if (sqrt(gx * gx + gy * gy) > uPeaking) c = vec3(1.0, 0.15, 0.1);
+        if (sqrt(gx * gx + gy * gy) > uPeaking) c = uPeakCol;
     }
     gl_FragColor = vec4(c, 1.0);
 }

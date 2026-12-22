@@ -1471,3 +1471,94 @@ RealCam은 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상�
 휴대폰의 시스템 설정을 잠시 바꾸는 실험입니다. 켜면 먼저 경고가 열리고, 무엇을 바꾸는지 · 되돌리는 법 · 필요한 권한을 확인한 뒤에 켜집니다.	Experiments that change phone system settings for a while. Turning one on first opens a warning; it turns on only after you have seen what changes, how to undo it and the permission needed.
 처음 설정을 새로 만들었습니다: 언어 · 테마 · 밝기 → 권한(카메라 · 마이크 · 위치, 쓰는 이유와 함께) → 촬영 모드 → 사진 형식 · 셔터음 → 셔터 꾹 누르기 → 동영상 화질 → 저장 위치 → 리모컨 셔터 → 렌즈 → 실험실(시스템 튜닝은 원래 경고 그대로) → 요약	New first-run setup: language · theme · brightness → permissions (camera · mic · location, with what each is for) → shooting modes → photo format · shutter sound → shutter hold → video quality → storage location → remote shutter → lenses → Labs (system tuning keeps its warnings) → summary
 어느 단계든 건너뛸 수 있고, 고르지 않은 것은 그대로입니다. 설정 › 디자인 › 시작이나 설정 › 정보의 '처음 설정 다시'로 언제든 다시 열 수 있습니다	Any step can be skipped and nothing you do not pick changes. Open it again any time with 'Run setup again' in Settings › Design › Start or Settings › About
+LUT 「{0}」을 불러왔습니다	Loaded the LUT “{0}”
+LUT를 불러오지 못했습니다: {0}	Could not load the LUT: {0}
+파일을 읽을 수 없습니다	the file cannot be read
+보통 속도	normal speed
+슬로 모션	Slow motion
+타임랩스	Time-lapse
+현재 시각	Time of day
+녹화 누적	Record run
+3분할	Thirds
+황금비	Golden ratio
+4분할	Quarters
+십자	Cross
+대각선	Diagonal
+흰색	White
+낮음	Low
+뭉침	Crushed
+어두움	Dark
+중간 회색	Middle grey
+밝은 피부	Light skin
+밝음	Bright
+날아감	Clipped
+타임랩스 {0}초	Time-lapse {0}s
+지원하지 않는 LUT 크기입니다	this LUT size is not supported
+LUT 크기 정보가 없는 파일입니다	the file does not state its LUT size
+LUT 값의 개수가 맞지 않습니다	the number of LUT values does not match its size
+LUT 값을 읽을 수 없습니다	the LUT values cannot be read
+색 테이블(.cube) 파일이 아닙니다	this is not a .cube file
+이 렌즈는 슬로 모션에 쓸 빠른 프레임을 앱에 제공하지 않습니다.	This lens does not offer apps the high frame rates slow motion needs.
+슬로 모션과 타임랩스는 소리 없이 기록합니다.	Slow motion and time-lapse are recorded without sound.
+{0}fps로 찍어 {1}fps로 재생합니다 ({2}배 느리게). 소리 · 필터 · LUT는 들어가지 않습니다.	Filmed at {0}fps, played at {1}fps ({2}× slower). Sound, filters and LUTs are not included.
+ 이 속도에서는 노출이 자동입니다.	 Exposure is automatic at this rate.
+{0}초마다 한 장면씩 담아 {1}배 빠르게 재생합니다. 10분을 찍으면 {2}초짜리 영상이 됩니다. 소리는 없습니다.	One frame every {0}s, played {1}× faster. Ten minutes become a {2}-second clip. No sound.
+폴스 컬러	False colour
+안전 영역	Safe area
+오디오 미터	Audio meter
+상태 표시	Status
+{0}개	{0} on
+LUT 없음	No LUT
+불러오기	Import
+파일 선택 화면을 열 수 없습니다	The file picker could not be opened
+녹화에 입히기	Bake into clip
+이 LUT 삭제	Delete this LUT
+.cube 파일을 불러와 동영상 화면에 색을 입혀 봅니다. Log로 찍을 때는 'RealCam Log → Rec.709'로 보통 화면처럼 볼 수 있습니다.	Import a .cube file to preview its colours in the video modes. When filming in Log, 'RealCam Log → Rec.709' shows a normal-looking picture.
+10-bit HDR과 슬로 모션에는 LUT를 입힐 수 없어 화면에만 보입니다.	A LUT cannot be baked into 10-bit HDR or slow motion, so it only shows on screen.
+보이는 색 그대로 녹화합니다.	Records the colours you see.
+화면에만 입히고, 녹화 파일은 원래 색으로 남깁니다.	Only on screen; the recorded file keeps its original colours.
+녹음 음량	Recording level
+0 dB (원래대로)	0 dB (unchanged)
+비어 있음	Empty
+여기로 지정	Set here
+{0}로 이동	Go to {0}
+멈춤	Stop
+지우기	Clear
+줌과 초점을 맞추고 A, 다시 맞추고 B로 지정하면 두 지점 사이를 부드럽게 오갑니다. 녹화 중에도 됩니다.	Set zoom and focus and store them as A, then again as B, to glide smoothly between the two. Works while recording too.
+이 렌즈는 초점이 고정이라 줌만 움직입니다.	This lens has fixed focus, so only the zoom moves.
+{0} · {1} 남음	{0} · {1} left
+발열 심함	Very hot
+발열 있음	Warm
+슬로 모션 {0}fps → {1}fps	Slow motion {0}fps → {1}fps
+타임랩스 {0}초 간격 · {1}배	Time-lapse every {0}s · {1}×
+초점 · 줌 이동	Focus · zoom
+이 슬로 모션 속도에서는 카메라가 노출을 자동으로만 맞춥니다. 밝기는 EV로 조절하세요.	At this slow-motion rate the camera only offers automatic exposure. Use EV to change the brightness.
+속도	Speed
+각도	Angle
+직접	Custom
+이 기기의 인코더는 {0}Mbps까지 기록합니다.	This phone's encoder records up to {0} Mbps.
+촬영 속도	Capture speed
+LUT 세기	LUT strength
+타임코드	Timecode
+켜면 녹화 화면에 보이고, 편집 프로그램이 읽을 수 있게 파일에도 기록합니다.	Shown while filming and written into the file so editing software can read it.
+찍은 시각으로 시작합니다. 여러 대로 찍은 영상을 맞출 때 좋습니다.	Starts at the time of day. Handy for lining up clips from several cameras.
+클립마다 이어집니다. 다음 클립은 {0}부터 시작합니다.	Continues from clip to clip. The next one starts at {0}.
+0부터 다시	Reset to 0
+격자 모양	Grid pattern
+90% · 80% 틀과 가운데 표시. TV나 앱 화면에서 가장자리가 잘려도 보이는 범위입니다	90% and 80% frames with a centre mark: what stays visible when a TV or an app trims the edges
+초점이 맞은 윤곽을 색으로 표시	Colours the edges that are in focus
+피킹 색	Peaking colour
+피킹 감도	Peaking sensitivity
+높을수록 옅은 윤곽까지 표시합니다	Higher marks fainter edges too
+밝기를 색으로 나눠 노출을 읽습니다. 화면에만 보이고 파일에는 남지 않습니다	Reads exposure as colour bands. On screen only, never in the file
+녹화 화면	While filming
+동영상 모드에서 좌우 마이크 크기를 보여 줍니다. 노랑은 -18dB, 빨강은 -6dB부터입니다	Shows the left and right microphone level in the video modes. Yellow starts at -18 dB, red at -6 dB
+동영상 모드에서 남은 공간과 녹화 시간, 배터리 잔량과 온도, 발열을 보여 줍니다	Shows free space and recording time left, battery level and temperature, and heat in the video modes
+시스템 바	System bars
+알림바 숨기기	Hide status bar
+시계 · 배터리가 있는 위쪽 줄. 숨기면 그 자리까지 화면을 넓게 씁니다. 가장자리에서 쓸어내리면 잠깐 나타납니다.	The top row with clock and battery. When hidden, the picture uses its space. Swipe in from the edge to show it for a moment.
+내비게이션 바 숨기기	Hide navigation bar
+뒤로 · 홈 단추나 제스처 줄. 숨기면 그 자리까지 조작부가 내려옵니다. 가장자리에서 쓸어올리면 잠깐 나타납니다.	The back and home buttons or the gesture line. When hidden, the controls use its space. Swipe in from the edge to show it for a moment.
+알림바 숨기기 · 내비게이션 바 숨기기를 따로 켜고 끕니다 (설정 › 디자인 › 시스템 바). 기본은 지금까지처럼 둘 다 숨김이고, 보이게 하면 단추가 바와 카메라 구멍을 피해 자리를 잡습니다	Hide the status bar and the navigation bar separately (Settings › Design › System bars). Both stay hidden by default; when shown, the buttons keep clear of the bars and the camera hole
+프로 동영상 셔터 위 도구 줄: 화면 보조(폴스 컬러 · 안전 영역 · 격자 5종 · 피킹 색 · 상태 표시) · LUT(.cube) · 오디오 미터와 녹음 음량 · 초점과 줌을 두 지점 사이로 부드럽게 이동	Tool row above the pro-video shutter: monitoring (false colour · safe area · five grids · peaking colours · status) · LUTs (.cube) · audio meter and recording level · smooth focus and zoom moves between two points
+셔터 각도, 슬로 모션(렌즈가 빠른 프레임을 열어 줄 때) · 타임랩스, 비트레이트 직접 입력, 타임코드. 새 기능은 모두 꺼진 채로 시작하고 기존 설정과 프리셋은 그대로입니다	Shutter angle, slow motion (where the lens opens fast frame rates) · time-lapse, custom bitrate and timecode. Everything new starts switched off; your settings and presets stay as they are

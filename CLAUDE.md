@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.3.0 (versionCode 20; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.4.0 (versionCode 21; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -110,6 +110,17 @@ report says so — say what was not checked on device when delivering.
 - UI: `SystemLabsSection` / `SysLabToggle` in SettingsScreen (warning box tags `labSysAnim*`, `labSysDnd*`, `sysLabRevert`). Tests:
   `SystemLabsTest` (Robolectric settings store / ShadowNotificationManager), `v29Labs` (warning box, revert). Not tried on a phone or emulator.
 
+## 1.4.0 전문가 녹화 · 시스템 바
+- `SystemBars.kt`: 알림바 / 내비게이션 바 hidden separately (`a.hideStatus`, `a.hideNav`, both true by default); re-applied on resume, window focus and
+  setting changes. `NaturalInsets` (top/bottom/left/right of the natural frame, `turned(deg)` for rotated panels) is what every screen pads by.
+- Numbers live in `camera/VideoMath.kt` (ShutterAngle, SlowMotion, LapseGate, AudioMath, Timecode, MoveMath, FalseBand; tests in CineMathTest).
+  UI in `ui/CineControls.kt`; the tool row is in ProPanel (PRO_VIDEO only). `vm.proToolOpen` hides the AE/AF key while a tool is open.
+- Slow motion: `buildSpec` → `VideoSpec.highSpeed` = constrained high-speed session (auto exposure only) or a normal session at ≥ 2× playback fps; stamps
+  stretched by `Config.stretch`. Time-lapse: GPU path, `LapseGate` picks frames. Both without sound.
+- LUT: `filter/Lut.kt` (≤ 33³ 2D strip, files in filesDir/luts); `lutInVideo` forces the GPU path, never with HLG or slow motion.
+- Timecode: `media/Mp4Timecode.kt` appends a tmcd track to the finished file (nothing in it moves; the old moov becomes `free` last).
+- Not checked on a real phone: slow motion, AV1, HLG with the new tools.
+
 ## 1.3.0 처음 설정 (first-run setup)
 - `ui/SetupWizard.kt` (`SetupWizard`, shown by `IntroOverlay` for `IntroKind.GUIDE`): 12 steps, tags `setup_<step>` (welcome, look, perm, modes,
   photo, hold, video, storage, remote, lens, labs, done), summary `setupSummary`. Steps only write when the user picks; 건너뛰기 = `dismissIntro`.
@@ -202,7 +213,7 @@ report says so — say what was not checked on device when delivering.
   Canvas text on the phone: Samsung's system font ignores `Typeface.create(f, BOLD)` and has no italic — use
   `Typeface.create(f, weight, italic)` and `textSkewX` for a slant (Robolectric snapshots do not show this). Checked on device 2026-12-08. RAW untouched; > 26MP is sampled down (1/2, 1/4) first.
 - 초기화 (설정 › 정보 · 초기화): `Prefs.removeShooting/removePresets/clearAll`; "모든 설정" restarts the process.
-- Slow motion was removed in 1.5.0 on request (LensCaps still lists high-speed modes for the info page only).
+- Slow motion was removed in (old) 1.5.0 on request and came back in 1.4.0 as 촬영 속도 (user asked for Blackmagic-level tools).
 - Robolectric text matchers: keepAll inserts U+2060 between Hangul syllables — use `hasPlainText` in UiSnapshotTest.
 
 - Robolectric has no Play services → 가상 조리개 is UNAVAILABLE there (Av on a fixed lens is then not selectable).

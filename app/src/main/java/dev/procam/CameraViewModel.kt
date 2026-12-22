@@ -405,8 +405,111 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---------------- 전문가 녹화: LUT · 오디오 미터 · 타임코드 · 상태 띠 (state read by init: keep above it)
+    private val lutStore = dev.procam.filter.LutStore(app)
+    var luts by mutableStateOf(lutStore.list()); private set
+    val lutName: String? get() = luts.firstOrNull { it.id == assist.lut }?.name
+    /** The LUT is part of the clip (not only of the picture on screen). */
+    val lutBaked: Boolean get() = assist.lut.isNotEmpty() && assist.lutInVideo && activeSpec?.video?.direct != true
+    private var lutLoaded = ""
+    private fun pushLut() {
+        val id = assist.lut
+        if (id == lutLoaded) return
+        lutLoaded = id
+        viewModelScope.launch {
+            val l = withContext(Dispatchers.IO) { lutStore.load(id) }
+            if (lutLoaded == id) renderer.setLut(l)
+        }
+    }
+    /** Bring in a .cube file (system file picker); it becomes the LUT in use. */
+    fun importLut(uri: Uri?) {
+        if (uri == null) return
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val cr = getApplication<Application>().contentResolver
+                    val file = cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                    val lut = cr.openInputStream(uri)!!.use { dev.procam.filter.Lut.parseCube(it.reader(Charsets.UTF_8), file?.substringBeforeLast('.') ?: "LUT") }
+                    lutStore.add(lut) to lut.name
+                }
+            }
+            res.onSuccess { (id, name) -> luts = lutStore.list(); updateAssist(assist.copy(lut = id)); toast(txf("LUT 「{0}」을 불러왔습니다", name)) }
+                .onFailure { toast(txf("LUT를 불러오지 못했습니다: {0}", (it as? IllegalArgumentException)?.message ?: tx("파일을 읽을 수 없습니다")), 4000) }
+        }
+    }
+    fun deleteLut(id: String) {
+        if (recording && lutBaked && id == assist.lut) return
+        if (assist.lut == id) updateAssist(assist.copy(lut = "", lutInVideo = false))
+        lutStore.delete(id); luts = lutStore.list()
+    }
+
+    private val meter = dev.procam.media.AudioMeter()
+    /** Left / right peak of the microphone (0..1), and the held peaks. */
+    var audioPeaks by mutableStateOf(0f to 0f); private set
+    var audioHold by mutableStateOf(0f to 0f); private set
+    private var holdAt = longArrayOf(0L, 0L)
+    private fun wantsMeter() = resumed && assist.audioMeter && mode.isVideo && !recording && recordsSound
+    /** The next clip has sound (slow motion and time-lapse have none). */
+    val recordsSound: Boolean get() = video.audio != AudioInput.OFF && !altSpeed
+    /** The clip in use really is slow motion or a time-lapse (a lens without fast frames records a slow-motion choice normally). */
+    val altSpeed: Boolean get() = activeSpec?.video?.recorder?.let { it.lapse || it.stretch != 1f } ?: (video.speed != VideoSpeed.NORMAL)
+    private fun syncMeter() { if (wantsMeter()) { meter.gainDb = video.audioGainDb; meter.start(getApplication(), video.audio, recordingMic) } else if (meter.running) meter.stop() }
+    private fun meterTick() {
+        val p = if (recording) engine.audioPeaks else if (meter.running) meter.peakL to meter.peakR else 0f to 0f
+        if (p == audioPeaks && p == audioHold) return
+        val now = android.os.SystemClock.uptimeMillis()
+        fun hold(i: Int, v: Float, old: Float) = if (v >= old || now - holdAt[i] > 1500) { holdAt[i] = now; v } else old
+        audioPeaks = p
+        audioHold = hold(0, p.first, audioHold.first) to hold(1, p.second, audioHold.second)
+    }
+    /** 녹음 음량: also while a clip is being recorded. */
+    fun setAudioGain(db: Int) {
+        val g = db.coerceIn(AudioMath.MIN_DB, AudioMath.MAX_DB)
+        video = video.copy(audioGainDb = g); prefs.saveVideo(video)
+        engine.gainDb = g; meter.gainDb = g
+    }
+
+    /** 타임코드 '녹화 누적' so far. */
+    var timecodeRunMs by mutableLongStateOf(prefs.timecodeRunMs); private set
+    fun resetTimecodeRun() { if (!recording) { timecodeRunMs = 0L; prefs.timecodeRunMs = 0L } }
+    /** Frame rate the clip plays at. */
+    val playFps: Int get() = activeSpec?.video?.recorder?.playFps ?: video.fps
+    /** Length of the clip being recorded (slow motion longer, time-lapse shorter than the time spent). */
+    fun clipMs(now: Long): Long {
+        val real = recordedMs(now)
+        val r = activeSpec?.video?.recorder ?: return real
+        return when { r.lapse -> LapseMath.clipMs(real, r.lapseSec, r.playFps); r.stretch != 1f -> (real * r.stretch).toLong(); else -> real }
+    }
+    fun timecodeText(now: Long): String {
+        val run = if (recording) clipMs(now) else 0L
+        val start = when {
+            assist.timecode == TimecodeMode.RUN -> timecodeRunMs
+            recording -> Timecode.msOfDay(recordStart)
+            else -> Timecode.msOfDay(now)
+        }
+        return Timecode.text(Timecode.frames(start + run, playFps), playFps)
+    }
+
+    class BatteryState(val percent: Int, val charging: Boolean, val celsius: Float)
+    var battery by mutableStateOf<BatteryState?>(null); private set
+    private fun readBattery() {
+        val i = try { getApplication<Application>().registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) } catch (_: Throwable) { null } ?: return
+        val scale = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        battery = BatteryState(i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, 0) * 100 / scale,
+            i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0, i.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10f)
+    }
+
     init {
         engine.mark = mark
+        engine.gainDb = video.audioGainDb
+        engine.timecodeFor = { fps ->
+            when (assist.timecode) {
+                TimecodeMode.OFF -> null
+                TimecodeMode.CLOCK -> Timecode.frames(Timecode.msOfDay(), fps) to fps
+                TimecodeMode.RUN -> Timecode.frames(timecodeRunMs, fps) to fps
+            }
+        }
+        engine.onClipLength = { ms -> main.post { if (assist.timecode == TimecodeMode.RUN) { timecodeRunMs += ms; prefs.timecodeRunMs = timecodeRunMs } } }
         engine.exifArtist = photo.artist; engine.exifCopyright = photo.copyright
         // 엑스퍼트: digital zoom in photo modes shows a frame on the lens's own view (the engine keeps the preview wide)
         viewModelScope.launch { androidx.compose.runtime.snapshotFlow { frameLimit }.collect { engine.setFrameZoom(it) } }
@@ -434,6 +537,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
                 delay(100)
                 tick++
                 if (recording) audioLevel = engine.audioLevel
+                if (assist.audioMeter && mode.isVideo) meterTick()
+                if (assist.statusStrip && mode.isVideo && (tick % 50 == 0 || battery == null)) { readBattery(); if (!recording) refreshStorage() }
+                if (tick % 5 == 0) syncMeter()
                 // 남은 저장 공간: every 5 s while recording (stop cleanly before the storage is full), else every 30 s
                 if (tick % (if (recording) 50 else 300) == 0) checkStorage()
                 if (tick % 5 == 0) syncSoundTrigger()
@@ -476,6 +582,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onPause() {
         resumed = false
+        meter.stop(); cancelMove()
         try { power?.removeThermalStatusListener(thermalListener) } catch (_: Throwable) {}
         soundTrigger.stop()
         steadyJob?.cancel(); steadyJob = null; waitingSteady = false
@@ -490,6 +597,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        meter.stop()
         soundTrigger.stop()
         remote.release()
         maskerInst?.close()
@@ -504,8 +612,11 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- configuration
     private fun reconfigure() {
         if (!resumed) return
+        val spec = buildSpec()
+        // 셔터 각도 follows the frame rate
+        manual = withAngle(manual, spec?.video?.fps)
         engine.updateSettings(manual, effPhoto, effVideo)
-        val spec = buildSpec() ?: return
+        if (spec == null) return
         if (spec != configuredSpec) {
             // Only a restart that changes what is on screen gets the veil (not e.g. a JPEG quality change).
             val prev = configuredSpec
@@ -581,16 +692,93 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
             CaptureMode.VIDEO, CaptureMode.PRO_VIDEO -> {
                 val modes = videoModes(l)
                 if (modes.isEmpty()) return null
+                val custom = video.customMbps * 1_000_000L
+                val slow = if (video.speed == VideoSpeed.SLOW) slowOption(l) else null
+                if (slow != null) {
+                    val play = SlowMotion.playFps(video.fps)
+                    val stretch = slow.fps / play.toFloat()
+                    val mime = video.codec.mime
+                    val w = slow.size.width; val h = slow.size.height
+                    // the encoder spends its bits in real time, the clip plays them back over a longer time
+                    val base = if (custom > 0) custom else VideoRecorder.bitrateFor(mime, w, h, play, video.bitrate.bitsPerPixel, false).toLong()
+                    val cfg = VideoRecorder.Config(w, h, slow.fps, mime, VideoRecorder.clampBitrate(mime, w, h, (base * stretch).toLong()), false,
+                        AudioInput.OFF, l.timestampRealtime, video.keyframeSec / stretch, stretch = stretch, playFps = play)
+                    return SessionSpec(l, mode, if (slow.highSpeed) slow.size else l.previewSize(w.toFloat() / h, 1920), null, null, false,
+                        VideoSpec(slow.size, slow.fps, direct = true, hdr10 = false, cfg, highSpeed = slow.highSpeed))
+                }
                 val vm = modes.firstOrNull { it.size.width == video.width && it.size.height == video.height } ?: modes.first()
-                val fps = vm.fps.filter { it <= video.fps }.maxOrNull() ?: vm.fps.first()
-                val hdr = video.hdr10 && l.hlg10
-                val direct = hdr || !video.filterInVideo
+                val lapse = video.speed == VideoSpeed.LAPSE
+                val fps = vm.fps.filter { it <= (if (lapse) SlowMotion.playFps(video.fps) else video.fps) }.maxOrNull() ?: vm.fps.first()
+                val hdr = video.hdr10 && l.hlg10 && !lapse
+                // a LUT baked into the clip and a time-lapse are made on the GPU
+                val direct = hdr || !video.filterInVideo && !lapse && !(assist.lut.isNotEmpty() && assist.lutInVideo)
                 val mime = if (hdr) MediaFormat.MIMETYPE_VIDEO_HEVC else video.codec.mime
-                val br = VideoRecorder.bitrateFor(mime, vm.size.width, vm.size.height, fps, video.bitrate.bitsPerPixel, hdr)
+                val br = if (custom > 0) VideoRecorder.clampBitrate(mime, vm.size.width, vm.size.height, custom)
+                    else VideoRecorder.bitrateFor(mime, vm.size.width, vm.size.height, fps, video.bitrate.bitsPerPixel, hdr)
                 val preview = if (direct) l.previewSize(vm.size.width.toFloat() / vm.size.height, 1920) else vm.size
-                val cfg = VideoRecorder.Config(vm.size.width, vm.size.height, fps, mime, br, hdr, video.audio, l.timestampRealtime, video.keyframeSec)
+                val cfg = VideoRecorder.Config(vm.size.width, vm.size.height, fps, mime, br, hdr, if (lapse) AudioInput.OFF else video.audio, l.timestampRealtime, video.keyframeSec,
+                    lapse = lapse, lapseSec = if (lapse) video.lapseSec else 1f)
                 SessionSpec(l, mode, preview, null, null, false, VideoSpec(vm.size, fps, direct, hdr, cfg))
             }
+        }
+    }
+
+    // ---------------- 슬로 모션
+    private var slowKey: Any? = null
+    private var slowList: List<SlowOption> = emptyList()
+    /** Slow-motion choices of the lens in use that the phone's encoder can keep up with. */
+    fun slowOptions(l: LensCaps? = lens): List<SlowOption> {
+        if (l == null) return emptyList()
+        val play = SlowMotion.playFps(video.fps)
+        val key = listOf(l.id, l.parentId, play, effVideo.codec)
+        if (key != slowKey) {
+            slowList = SlowMotion.options(l, videoModes(l), play).filter { VideoRecorder.isSupported(effVideo.codec.mime, it.size.width, it.size.height, it.fps) }
+            slowKey = key
+        }
+        return slowList
+    }
+    fun slowOption(l: LensCaps? = lens): SlowOption? = SlowMotion.pick(slowOptions(l), video.slowW, video.slowH, video.slowFps)
+
+    // ---------------- 셔터 각도
+    /** Exposure time from the shutter angle for the frame rate being filmed (unchanged when the shutter is set as a time). */
+    private fun withAngle(m: ManualSettings, fps: Int? = activeSpec?.video?.fps): ManualSettings =
+        if (!mode.isVideo || m.shutterAuto || m.shutterAngle <= 0f) m else m.copy(exposureNs = ShutterAngle.exposureNs(m.shutterAngle, fps ?: video.fps))
+
+    // ---------------- 초점 · 줌 이동 (두 지점)
+    var moveA by mutableStateOf<MovePoint?>(null); private set
+    var moveB by mutableStateOf<MovePoint?>(null); private set
+    var moveSec by mutableIntStateOf(3)
+    /** A tool of the pro panel is open (its body covers part of the picture: the AE/AF key steps aside). */
+    var proToolOpen by mutableStateOf(false)
+    /** 0..1 while the camera glides, -1 when it stands still; [moveTarget] = where to. */
+    var moveProgress by mutableFloatStateOf(-1f); private set
+    var moveTarget by mutableStateOf(' '); private set
+    private var moveJob: Job? = null
+    private val canPullFocus: Boolean get() = (lens?.minFocusDiopters ?: 0f) > 0f
+    fun storeMovePoint(a: Boolean) {
+        cancelMove()
+        val p = MovePoint(manual.zoom, if (manual.focus == FocusMode.MANUAL) manual.focusDiopters else liveInfo.focusDiopters)
+        if (a) moveA = p else moveB = p
+    }
+    fun clearMovePoints() { cancelMove(); moveA = null; moveB = null }
+    fun cancelMove() { moveJob?.cancel(); moveJob = null; moveProgress = -1f }
+    fun startMove(toA: Boolean) {
+        val to = (if (toA) moveA else moveB) ?: return
+        cancelMove()
+        val from = MovePoint(manual.zoom, if (manual.focus == FocusMode.MANUAL) manual.focusDiopters else liveInfo.focusDiopters)
+        moveTarget = if (toA) 'A' else 'B'
+        val total = moveSec * 1000f
+        moveJob = viewModelScope.launch {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            while (true) {
+                val t = ((android.os.SystemClock.uptimeMillis() - t0) / total).coerceAtMost(1f)
+                val p = MoveMath.at(from, to, t)
+                moveProgress = t
+                updateManual(if (canPullFocus) manual.copy(zoom = p.zoom, focus = FocusMode.MANUAL, focusDiopters = p.focus) else manual.copy(zoom = p.zoom))
+                if (t >= 1f) break
+                delay(33)
+            }
+            moveJob = null; moveProgress = -1f
         }
     }
 
@@ -741,7 +929,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     val effPhoto: PhotoSettings get() = photoFor(mode)
     val effTweaks: Tweaks get() = tweaksFor(mode)
     /** Bitrate is a pro-video choice; plain video always records at the "high" level. */
-    val effVideo: VideoSettings get() = if (mode == CaptureMode.VIDEO) video.copy(bitrate = BitrateLevel.HIGH) else video
+    val effVideo: VideoSettings get() = (if (mode == CaptureMode.VIDEO) video.copy(bitrate = BitrateLevel.HIGH, customMbps = 0) else video)
+        .let { if (VideoRecorder.offers(it.codec)) it else it.copy(codec = VideoCodec.HEVC) }   // a shared preset may ask for AV1
 
     /** Short explanation shown for a moment after a mode change (touch bar), cleared by a timer. */
     var modeHint by mutableStateOf<CaptureMode?>(null); private set
@@ -849,6 +1038,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         val l = lenses.firstOrNull { it.id == id } ?: return
         if (l.id != lens?.id) {
             lens = l
+            clearMovePoints()
             prefs.lensId = id
             manual = manual.copy(zoom = zoom.coerceIn(l.zoomRange.lower, l.zoomRange.upper), focusDiopters = 0f,
                 aperture = if (l.apertures.size > 1) manual.aperture else 0f, meterIso = 0, meterExposureNs = 0L)
@@ -910,6 +1100,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         val l = lens
         val old = manual
         var n = if (l != null) m.copy(zoom = m.zoom.coerceIn(l.zoomRange.lower, l.zoomRange.upper)) else m
+        // a shutter time picked anywhere else (joystick, dial, RealConnect) ends the angle
+        if (n.shutterAngle > 0f && n.shutterAngle == old.shutterAngle && n.exposureNs != old.exposureNs) n = n.copy(shutterAngle = 0f)
+        n = withAngle(n)
         val exposureChanged = n.isoAuto != old.isoAuto || n.shutterAuto != old.shutterAuto || n.iso != old.iso ||
             n.exposureNs != old.exposureNs || n.aperture != old.aperture
         if (exposureChanged) n = seedMeter(n, if (old.aperture > 0f) old.aperture else liveInfo.aperture)
@@ -959,13 +1152,17 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- location tagging
     fun locationPermitted(): Boolean = locationTracker.hasPermission()
-    fun updateVideo(v: VideoSettings) { if (recording) return; video = v; prefs.saveVideo(v); pickMic(); reconfigure() }
-    fun updateAssist(a: AssistSettings) {
+    fun updateVideo(v: VideoSettings) { if (recording) return; video = v; prefs.saveVideo(v); engine.gainDb = v.audioGainDb; pickMic(); reconfigure() }
+    fun updateAssist(new: AssistSettings) {
+        // what is baked into a clip cannot change in the middle of it
+        val a = if (recording && assist.lutInVideo != new.lutInVideo || recording && assist.lutInVideo && assist.lut != new.lut)
+            new.copy(lut = assist.lut, lutInVideo = assist.lutInVideo) else new
+        val relut = mode.isVideo && (a.lut.isEmpty() != assist.lut.isEmpty() || a.lutInVideo != assist.lutInVideo)
         val reprobe = a.probeHiddenLenses != assist.probeHiddenLenses || a.usePhysicalLenses != assist.usePhysicalLenses
         val remode = a.forceUnlistedModes != assist.forceUnlistedModes
         assist = a; prefs.saveAssist(a); pushOverlays()
         engine.updateTweaks(effTweaks, a.shutterSound)
-        if (reprobe) { reloadLenses(); configuredSpec = null; reconfigure() } else if (remode) reconfigure()
+        if (reprobe) { reloadLenses(); configuredSpec = null; reconfigure() } else if (remode || relut) { slowKey = null; reconfigure() }
     }
 
     fun updateTweaks(t: Tweaks) {
@@ -1006,6 +1203,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
             if (fps != v.fps) notes += "${fps}fps"
             v = v.copy(width = mo.size.width, height = mo.size.height, fps = fps)
         }
+        if (!VideoRecorder.offers(v.codec)) { v = v.copy(codec = VideoCodec.HEVC); notes += "HEVC" }
+        if (v.speed == VideoSpeed.SLOW && slowOptions(l).isEmpty()) { v = v.copy(speed = VideoSpeed.NORMAL); notes += tx("보통 속도") }
         if (v.hdr10 && !l.hlg10) { v = v.copy(hdr10 = false); notes += tx("HDR 끔") }
         val target = if (p.pro) CaptureMode.PRO_VIDEO else CaptureMode.VIDEO
         if (mode != target) changeMode(target)
@@ -1133,9 +1332,16 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     private fun pushOverlays() {
         pushBokeh()
         renderer.overlays = Overlays(
-            peaking = if (assist.peaking) 0.35f else 0f,
+            peaking = if (assist.peaking) assist.peakLevel.threshold else 0f,
             zebra = if (assist.zebra) assist.zebraLevel / 100f else 0f,
+            peakR = assist.peakColor.r, peakG = assist.peakColor.g, peakB = assist.peakColor.b,
+            falseColor = assist.falseColor,
+            lut = if (mode.isVideo && assist.lut.isNotEmpty()) assist.lutAmount else 0f,
         )
+        renderer.lutInRecording = mode.isVideo && assist.lutInVideo
+        // (a clean recording normally skips the GPU; with a LUT or as a time-lapse it goes through it, still without the filter)
+        renderer.filterInRecording = !mode.isVideo || video.filterInVideo
+        pushLut()
         // Night mode reads the preview brightness from the histogram even when it is not shown.
         renderer.histogramEnabled = assist.histogram || mode == CaptureMode.NIGHT || manual.appMetered
         renderer.scanEnabled = photo.qrScan && mode.isAutoPhoto && lens?.isFront != true && editor == null
@@ -1269,6 +1475,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     fun zoomTo(rel: Float, settle: Boolean) {
         val cur = lens ?: return
         val t = rel.coerceIn(zoomLimits())
+        cancelMove()
         val locked = cur.isFront || cur.isPhysical || recording || (cur.logical && covers(cur, t))
         if (locked || (covers(cur, t) && !settle)) {
             val z = t / cur.relZoom
@@ -1383,7 +1590,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     fun onShutterPressed() {
         if (recording && !mode.isVideo) { stopQuickTake(); return }
         if (mode.isVideo) {
-            if (recording) engine.stopRecording() else engine.startRecording(deviceOrientation)
+            if (recording) engine.stopRecording() else { meter.stop(); engine.startRecording(deviceOrientation) }
             return
         }
         if (countdown > 0) { timerJob?.cancel(); countdown = 0; return }
@@ -1476,7 +1683,9 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     val videoSecondsLeft: Long get() {
         val br = activeSpec?.video?.recorder?.bitrate
             ?: VideoRecorder.bitrateFor(video.codec.mime, video.width, video.height, video.fps, video.bitrate.bitsPerPixel, false)
-        return dev.procam.media.StorageInfo.videoSeconds(freeBytes, br)
+        val file = dev.procam.media.StorageInfo.videoSeconds(freeBytes, br)
+        val r = activeSpec?.video?.recorder
+        return if (r?.lapse == true) file * LapseMath.speedUp(r.lapseSec, r.playFps) else file
     }
 
     // ---------------- 발열 경고 (assist.heatWarn)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import dev.procam.camera.FocusMode
 import dev.procam.camera.FlashMode
 import dev.procam.camera.CaptureMode
 import dev.procam.camera.LensCaps
+import dev.procam.camera.ShutterAngle
 import dev.procam.camera.WbMode
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -63,11 +66,16 @@ internal val SHUTTER_STOPS: List<Long> = listOf(8000, 6400, 5000, 4000, 3200, 25
         .map { (it * 1e9).toLong() }
 
 @Composable
-fun ProPanel(vm: CameraViewModel, rotation: Float) {
+fun ProPanel(vm: CameraViewModel, rotation: Float, landscape: Boolean = false) {
     val lens = vm.lens ?: return
     val m = vm.manual
     val live = vm.liveInfo
     var sel by remember { mutableStateOf<ProParam?>(null) }
+    var tool by remember { mutableStateOf<ProTool?>(null) }
+    val toolShown = tool != null && vm.mode == CaptureMode.PRO_VIDEO
+    DisposableEffect(toolShown) { vm.proToolOpen = toolShown; onDispose { vm.proToolOpen = false } }
+    // sideways there is little height: an open tool takes the place of the exposure values
+    val values = !(landscape && toolShown)
     val isVideo = vm.mode.isVideo
     val fps = vm.activeSpec?.video?.fps ?: 30
 
@@ -76,7 +84,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
             .background(PanelBg).padding(vertical = 4.dp),
     ) {
         // 프로 동영상 in the 전문 set: exposure program P / Av / Tv / M
-        if (vm.mode == CaptureMode.PRO_VIDEO && vm.expertModes) Row(
+        if (vm.mode == CaptureMode.PRO_VIDEO && vm.expertModes && values) Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).testTag("videoProgram"),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -90,8 +98,13 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
                         .clickable { vm.changeVideoProgram(pg) }.testTag("vprog_${pg.name}").padding(vertical = 5.dp).rotate(rotation))
             }
         }
+        if (vm.mode == CaptureMode.PRO_VIDEO) tool?.let {
+            Column(Modifier.heightIn(max = if (landscape) 164.dp else 240.dp).frameSafeVerticalScroll(rememberScrollState())) { ProToolBody(vm, it) }
+        }
         val locked = sel?.let { lockedReason(vm.exposureProgram, it) }
-        if (locked != null) SmallNote(locked) else when (sel) {
+        val autoOnly = vm.activeSpec?.video?.highSpeed == true && (sel == ProParam.ISO || sel == ProParam.SHUTTER || sel == ProParam.APERTURE)
+        if (autoOnly) SmallNote(tx("이 슬로 모션 속도에서는 카메라가 노출을 자동으로만 맞춥니다. 밝기는 EV로 조절하세요."))
+        else if (locked != null) SmallNote(locked) else when (sel) {
             ProParam.APERTURE -> {
                 val stops = lens.apertures.sorted()
                 if (stops.size <= 1 && vm.usesVirtual) VirtualApertureControl(vm, allowOff = vm.mode != CaptureMode.APERTURE)
@@ -121,6 +134,29 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
                 val r = lens.exposureRange
                 if (r == null || !lens.manualSensor) NotSupported() else {
                     val maxExp = if (isVideo) 1_000_000_000L / fps else r.upper
+                    // 동영상: the shutter as a time or as an angle of the frame
+                    if (isVideo) ChipRow {
+                        val angle = m.shutterAngle > 0f
+                        Chip(tx("속도"), !angle) { vm.updateManual(m.copy(shutterAngle = 0f)) }
+                        Chip(tx("각도"), angle) {
+                            val from = if (m.shutterAuto) live.exposureNs else m.exposureNs
+                            vm.updateManual(m.copy(shutterAuto = false, shutterAngle = ShutterAngle.nearest(ShutterAngle.angleOf(from, fps))))
+                        }
+                        if (angle) Chip("180°", !m.shutterAuto && m.shutterAngle == 180f) { vm.updateManual(m.copy(shutterAuto = false, shutterAngle = 180f)) }
+                    }
+                    if (isVideo && m.shutterAngle > 0f) {
+                        val angles = ShutterAngle.STOPS.filter { ShutterAngle.exposureNs(it, fps) in r.lower..r.upper }
+                        val cur = if (m.shutterAuto) ShutterAngle.angleOf(live.exposureNs, fps) else m.shutterAngle
+                        if (angles.isNotEmpty()) StopSlider(
+                            auto = m.shutterAuto,
+                            onAuto = { vm.updateManual(m.copy(shutterAuto = it, shutterAngle = if (it) m.shutterAngle else ShutterAngle.nearest(cur))) },
+                            count = angles.size,
+                            index = angles.indices.minByOrNull { abs(angles[it] - cur) } ?: 0,
+                            label = { ShutterAngle.label(angles[it]) },
+                            onIndex = { vm.updateManual(m.copy(shutterAuto = false, shutterAngle = angles[it])) },
+                        )
+                        return@Column
+                    }
                     val stops = SHUTTER_STOPS.filter { it in r.lower..maxExp }.sorted()
                     if (stops.isNotEmpty()) {
                         val cur = if (m.shutterAuto) live.exposureNs else m.exposureNs
@@ -184,7 +220,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
             null -> Unit
         }
 
-        Row(
+        if (values) Row(
             Modifier.fillMaxWidth().padding(vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
@@ -195,7 +231,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
                     ProParam.APERTURE -> if (virtual) dev.procam.camera.VirtualAperture.label(vm.virtualFHere)
                         else if (m.aperture > 0f) "f/${m.aperture}" else "A ${if (live.aperture > 0) "f/${live.aperture}" else "-"}"
                     ProParam.ISO -> if (m.isoAuto) "A ${if (live.iso > 0) live.iso else "-"}" else "${m.iso}"
-                    ProParam.SHUTTER -> if (m.shutterAuto) "A ${if (live.exposureNs > 0) LensCaps.fmtShutter(live.exposureNs) else "-"}" else LensCaps.fmtShutter(m.exposureNs)
+                    ProParam.SHUTTER -> if (isVideo && m.shutterAngle > 0f && !m.shutterAuto) ShutterAngle.label(m.shutterAngle) else if (m.shutterAuto) "A ${if (live.exposureNs > 0) LensCaps.fmtShutter(live.exposureNs) else "-"}" else LensCaps.fmtShutter(m.exposureNs)
                     ProParam.EV -> "%+.1f".format(m.ev * lens.evStep)
                     ProParam.WB -> when (m.wb) {
                         WbMode.AUTO -> "A ${if (live.kelvin > 0) "${live.kelvin}K" else ""}"
@@ -205,7 +241,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
                     ProParam.FOCUS -> if (m.focus == FocusMode.MANUAL) fmtFocus(m.focusDiopters) else m.focus.label
                 }
                 Column(
-                    Modifier.clip(RoundedCornerShape(8.dp)).clickable { sel = if (sel == p) null else p }.padding(horizontal = 6.dp, vertical = 2.dp),
+                    Modifier.clip(RoundedCornerShape(8.dp)).clickable { sel = if (sel == p) null else p; tool = null }.padding(horizontal = 6.dp, vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text((if (p == ProParam.APERTURE && virtual) tx("가상 조리개") else p.label) + if (isLocked) " 🔒" else "", color = if (sel == p) Accent else TextDim, fontSize = 10.sp, modifier = Modifier.rotate(rotation))
@@ -213,6 +249,7 @@ fun ProPanel(vm: CameraViewModel, rotation: Float) {
                 }
             }
         }
+        if (vm.mode == CaptureMode.PRO_VIDEO) ProToolRow(vm, tool) { t -> tool = if (tool == t) null else t; sel = null }
     }
 }
 

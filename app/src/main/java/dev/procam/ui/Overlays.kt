@@ -128,14 +128,23 @@ fun animatedIconRotation(orientation: Int): State<Float> {
 }
 
 @Composable
-fun GridOverlay(modifier: Modifier = Modifier) {
+fun GridOverlay(modifier: Modifier = Modifier, type: dev.procam.camera.GridType = dev.procam.camera.GridType.THIRDS) {
     Canvas(modifier.fillMaxSize()) {
         val c = Color.White.copy(alpha = 0.35f)
-        for (i in 1..2) {
-            val x = size.width * i / 3f
-            val y = size.height * i / 3f
-            drawLine(c, Offset(x, 0f), Offset(x, size.height), 1.5f)
-            drawLine(c, Offset(0f, y), Offset(size.width, y), 1.5f)
+        val at = when (type) {
+            dev.procam.camera.GridType.THIRDS -> listOf(1 / 3f, 2 / 3f)
+            dev.procam.camera.GridType.GOLDEN -> listOf(0.382f, 0.618f)
+            dev.procam.camera.GridType.QUARTERS -> listOf(0.25f, 0.5f, 0.75f)
+            dev.procam.camera.GridType.CROSS -> listOf(0.5f)
+            dev.procam.camera.GridType.DIAGONAL -> {
+                drawLine(c, Offset.Zero, Offset(size.width, size.height), 1.5f)
+                drawLine(c, Offset(size.width, 0f), Offset(0f, size.height), 1.5f)
+                emptyList()
+            }
+        }
+        for (k in at) {
+            drawLine(c, Offset(size.width * k, 0f), Offset(size.width * k, size.height), 1.5f)
+            drawLine(c, Offset(0f, size.height * k), Offset(size.width, size.height * k), 1.5f)
         }
     }
 }

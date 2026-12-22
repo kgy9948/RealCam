@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -112,7 +114,8 @@ fun RemoteViewerScreen(model: RemoteViewerModel, onCamera: (keepViewerOnly: Bool
     // 화면 켜짐 유지 (RealConnect 설정)
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(model.keepOn) { view.keepScreenOn = model.keepOn; onDispose { view.keepScreenOn = false } }
-    Box(Modifier.fillMaxSize().background(VBg)) {
+    // clear of the bars that are shown (nothing while they are hidden)
+    Box(Modifier.fillMaxSize().background(VBg).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars)) {
         if (connected) ViewerScreen(model) { settings = true } else ConnectScreen(model, onClose, { onCamera(true) }) { settings = true }
         if (settings) ViewerSettings(model, onBack = { settings = false }, onCamera = { onCamera(false) })
     }

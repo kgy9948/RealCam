@@ -39,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.testTag
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -74,12 +71,9 @@ class MainActivity : ComponentActivity() {
         // The window turns with the phone (screenshots come out the way it is held) while NaturalFrame keeps drawing the
         // app in the portrait frame: a seamless rotation means nothing visible jumps or cross-fades when it turns.
         window.attributes = window.attributes.apply { rotationAnimation = WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS }
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        SystemBars.setup(window)
         val prefs = Prefs(this)
+        applyBars()
         prefs.applyTheme()
         dev.procam.ui.Themes.systemDark = isNightMode()
         // Logo sting only on a real start (not after rotation / process restore), and only if not turned off.
@@ -91,12 +85,8 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.LaunchedEffect(sysDark) { dev.procam.ui.Themes.systemDark = sysDark }
             val dark = dev.procam.ui.Themes.dark
             val pal = dev.procam.ui.Themes.p
-            SideEffect {
-                WindowInsetsControllerCompat(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !dark
-                    isAppearanceLightNavigationBars = !dark
-                }
-            }
+            val lightBars = SystemBars.lightBehind
+            SideEffect { SystemBars.icons(window, lightBars) }
             val scheme = if (dark) darkColorScheme(primary = pal.accent, secondary = pal.accent, background = pal.screen, surface = pal.card)
             else lightColorScheme(primary = pal.accent, secondary = pal.accent, background = pal.screen, surface = pal.card)
             MaterialTheme(colorScheme = scheme) {
@@ -135,6 +125,8 @@ class MainActivity : ComponentActivity() {
                                 Triple(model.lab, model.recording, model.thermal >= android.os.PowerManager.THERMAL_STATUS_SEVERE)
                             }.collect { syncLabs() }
                         }
+                        // 알림바 / 내비게이션 바 숨기기: at once when a switch changes
+                        LaunchedEffect(model.assist.hideStatusBar, model.assist.hideNavBar) { applyBars() }
                         LifecycleBinding(model)
                         // 화면 방향: lock the window too, so system screenshots match what is on screen
                         val lock = model.orientLock
@@ -316,8 +308,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun applyBars() {
+        val a = vm?.assist ?: Prefs(this).loadAssist()
+        SystemBars.apply(window, a.hideStatusBar, a.hideNavBar)
+    }
+
+    /** Back in front (a dialog, the notification shade or another app went away): hidden bars must be hidden again. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyBars()
+    }
+
     override fun onResume() {
         super.onResume()
+        applyBars()
         UpdateCheck.check(this)
         UpdateInstall.onResume(this)
         lastInput = android.os.SystemClock.uptimeMillis()

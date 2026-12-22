@@ -12,6 +12,7 @@ import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraConstrainedHighSpeedCaptureSession
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
@@ -79,6 +80,8 @@ data class VideoSpec(
     val direct: Boolean,
     val hdr10: Boolean,
     val recorder: VideoRecorder.Config,
+    /** Slow motion through a constrained high-speed session: automatic exposure, camera -> encoder only. */
+    val highSpeed: Boolean = false,
 )
 
 class CameraEngine(private val ctx: Context, private val renderer: PreviewRenderer, private val cb: Callbacks) {
@@ -323,7 +326,10 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             cb.onMessage(tx("저장 공간에 파일을 만들 수 없습니다"))
             return@post
         }
-        if (!v.direct) renderer.attachEncoder(rec.inputSurface, v.size.width, v.size.height, rot)
+        rec.gainDb = gainDb
+        rec.timecode = timecodeFor(v.recorder.playFps)
+        if (!v.direct) renderer.attachEncoder(rec.inputSurface, v.size.width, v.size.height, rot,
+            if (v.recorder.lapse) LapseGate((v.recorder.lapseSec * 1e9).toLong(), v.recorder.playFps) else null)
         recording = true
         playSound(MediaActionSound.START_VIDEO_RECORDING)
         setRepeating()
@@ -356,6 +362,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         }
         rec.preferredMic = preferredMic
         rec.location = location
+        rec.gainDb = gainDb
         val uri = try { rec.start(if (o == 0 || o == 180) 90 else 0) } catch (_: Throwable) { null }
         if (uri == null) { rec.release(); cb.onMessage(tx("저장 공간에 파일을 만들 수 없습니다")); return@post }
         renderer.attachEncoder(rec.inputSurface, w, h, rot)
@@ -369,11 +376,20 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
     fun setRecordingPaused(pause: Boolean) = handler.post {
         val rec = recorder ?: return@post
         if (!recording) return@post
+        if (rec.cfg.lapse) { renderer.encoderHold = pause; cb.onRecordingPaused(pause); return@post }
         if (pause) rec.pause() else rec.resume()
         cb.onRecordingPaused(rec.paused)
     }
 
     val audioLevel: Float get() = recorder?.audioLevel ?: 0f
+    val audioPeaks: Pair<Float, Float> get() = recorder?.let { it.peakL to it.peakR } ?: (0f to 0f)
+    /** 녹음 음량 in dB, also for the clip being recorded. */
+    @Volatile var gainDb: Int = 0
+        set(v) { field = v; recorder?.gainDb = v }
+    /** First timecode of the next clip at a playback rate (null = no timecode track). */
+    @Volatile var timecodeFor: (Int) -> Pair<Long, Int>? = { null }
+    /** Length of the clip that just ended (for the running timecode). */
+    @Volatile var onClipLength: (Long) -> Unit = {}
 
     // ------------------------------------------------------------------ session management
 
@@ -569,9 +585,9 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
 
         if (s.lens.isPhysical) outputs.forEach { it.setPhysicalCameraId(s.lens.id) }
         // Same clock for every stream and for the audio (monotonic): the recorder still re-checks, see VideoRecorder.
-        if (v != null) outputs.forEach { o -> try { o.timestampBase = OutputConfiguration.TIMESTAMP_BASE_MONOTONIC } catch (_: Throwable) {} }
+        if (v != null && !v.highSpeed) outputs.forEach { o -> try { o.timestampBase = OutputConfiguration.TIMESTAMP_BASE_MONOTONIC } catch (_: Throwable) {} }
 
-        val type = SessionConfiguration.SESSION_REGULAR
+        val type = if (v?.highSpeed == true) SessionConfiguration.SESSION_HIGH_SPEED else SessionConfiguration.SESSION_REGULAR
         val config = SessionConfiguration(type, outputs, executor, object : CameraCaptureSession.StateCallback() {
             override fun onConfigured(sess: CameraCaptureSession) {
                 if (gen != sessionGeneration) { sess.close(); return }
@@ -747,7 +763,9 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             b.addTarget(previewSurface!!)
             if (recording && v?.direct == true) recorder?.let { b.addTarget(it.inputSurface) }
             applyCommon(b, s, still = false)
-            sess.setRepeatingRequest(b.build(), repeatingCallback, handler)
+            if (sess is CameraConstrainedHighSpeedCaptureSession)
+                sess.setRepeatingBurst(sess.createHighSpeedRequestList(b.build()), repeatingCallback, handler)
+            else sess.setRepeatingRequest(b.build(), repeatingCallback, handler)
         } catch (t: Throwable) {
             cb.onMessage(txf("미리보기 요청 실패: {0}", t.message))
         }
@@ -772,7 +790,8 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
 
         // ---- exposure
         val fps = v?.fps ?: 30
-        if (m.manualExposure && lens.manualSensor) {
+        // (a high-speed session only takes automatic exposure)
+        if (m.manualExposure && lens.manualSensor && v?.highSpeed != true) {
             val isoR = lens.isoRange ?: Range(50, 3200)
             val expR = lens.exposureRange ?: Range(100_000L, 1_000_000_000L)
             var iso = (if (m.isoAuto) meteredIso(m) else m.iso).coerceIn(isoR.lower, isoR.upper)
@@ -821,7 +840,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             put(b, CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, m.ev.coerceIn(lens.evRange.lower, lens.evRange.upper))
             put(b, CaptureRequest.CONTROL_AE_LOCK, m.aeLock || aeAfLocked)
             if (v != null) {
-                put(b, CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, lens.fpsRangeFor(fps) ?: Range(fps, fps))
+                put(b, CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, if (v.highSpeed) Range(fps, fps) else lens.fpsRangeFor(fps) ?: Range(fps, fps))
             }
         }
         if (lens.maxAeRegions > 0) regions?.let { put(b, CaptureRequest.CONTROL_AE_REGIONS, it) }
@@ -1025,6 +1044,11 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         return TonemapCurve(pts, pts.copyOf(), pts.copyOf())
     }
 
+    private fun captureOnce(sess: CameraCaptureSession, b: CaptureRequest.Builder) {
+        if (sess is CameraConstrainedHighSpeedCaptureSession) sess.captureBurst(sess.createHighSpeedRequestList(b.build()), null, handler)
+        else sess.capture(b.build(), null, handler)
+    }
+
     private fun triggerAf() {
         val sess = session ?: return
         val dev = device ?: return
@@ -1034,7 +1058,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             b.addTarget(previewSurface!!)
             applyCommon(b, s, still = false)
             b.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_START)
-            sess.capture(b.build(), null, handler)
+            captureOnce(sess, b)
         } catch (_: Throwable) {}
     }
 
@@ -1052,7 +1076,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
                 b.addTarget(previewSurface!!)
                 applyCommon(b, s, still = false)
                 b.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
-                sess.capture(b.build(), null, handler)
+                captureOnce(sess, b)
             } catch (_: Throwable) {}
         }
         setRepeating()
@@ -1079,7 +1103,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
                     SystemClock.uptimeMillis() > precaptureDeadline
                 if (done) { precaptureThen = null; then() }
             }
-            if (++frameCounter % 6 == 0) {
+            if (++frameCounter % (6 * ((s.video?.fps ?: 30) / 30).coerceAtLeast(1)) == 0) {
                 cb.onLiveInfo(
                     LiveInfo(
                         iso = result.get(CaptureResult.SENSOR_SENSITIVITY) ?: 0,
@@ -1807,6 +1831,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         val gen = sessionGeneration
         writer.execute {
             val uri = try { rec?.stop() } catch (_: Throwable) { null }
+            if (uri != null && rec != null) onClipLength(rec.clipMs)
             cb.onRecordingChanged(false, uri)
             handler.post {
                 if (gen != sessionGeneration || s == null || s.video == null) return@post   // QuickTake: nothing to re-arm
