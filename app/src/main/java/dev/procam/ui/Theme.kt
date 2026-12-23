@@ -836,13 +836,13 @@ fun frameRotation(orientation: Int): Int = when (orientation) {
 }
 
 /** Share sheet for a saved photo / video (e.g. "Save to Drive"). */
-fun shareMedia(ctx: Context, uri: android.net.Uri) {
+fun shareMedia(ctx: Context, uri: android.net.Uri) = dev.procam.LockCamera.guard(ctx) {
     val type = try { ctx.contentResolver.getType(uri) } catch (_: Throwable) { null } ?: "image/*"
     val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     try { ctx.startActivity(Intent.createChooser(send, tx("클라우드·앱으로 보내기")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) {}
 }
 
-fun shareText(ctx: Context, text: String, title: String) {
+fun shareText(ctx: Context, text: String, title: String) = dev.procam.LockCamera.guard(ctx) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     try { ctx.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) {}
 }

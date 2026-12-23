@@ -232,10 +232,11 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         handler.post {
             sound.release()
             tones.release()
+            // after close(): a clip or photo still being finished is queued by then and gets written
+            writer.shutdown()
+            mergeExec.shutdown()
             thread.quitSafely()
         }
-        writer.shutdown()
-        mergeExec.shutdown()
     }
 
     /** Tap on the viewfinder; coordinates normalised to the upright preview (0..1). */

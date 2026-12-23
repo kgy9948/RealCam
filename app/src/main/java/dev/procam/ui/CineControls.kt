@@ -1,5 +1,6 @@
 package dev.procam.ui
 
+import dev.procam.LockCamera
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -139,10 +140,11 @@ fun LutChips(vm: CameraViewModel, manage: Boolean = false) {
     val a = vm.assist
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.importLut(it) }
     val fixed = vm.recording && a.lutInVideo
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Chip(tx("LUT 없음"), a.lut.isEmpty(), enabled = !fixed) { vm.updateAssist(a.copy(lut = "")) }
     vm.luts.forEach { l -> Chip(l.name, a.lut == l.id, enabled = !fixed) { vm.updateAssist(a.copy(lut = l.id)) } }
     Chip(tx("불러오기"), false, enabled = !vm.recording) {
-        try { pick.launch(arrayOf("*/*")) } catch (_: Throwable) { vm.toast(tx("파일 선택 화면을 열 수 없습니다")) }
+        LockCamera.inApp(ctx, null) { try { pick.launch(arrayOf("*/*")) } catch (_: Throwable) { vm.toast(tx("파일 선택 화면을 열 수 없습니다")) } }
     }
     if (a.lut.isNotEmpty()) Chip(tx("녹화에 입히기"), a.lutInVideo, enabled = !vm.recording) { vm.updateAssist(a.copy(lutInVideo = !a.lutInVideo)) }
     if (manage && a.lut.isNotEmpty() && a.lut != Lut.LOG709) Chip(tx("이 LUT 삭제"), false, enabled = !vm.recording) { vm.deleteLut(a.lut) }

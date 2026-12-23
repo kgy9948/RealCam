@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.4.0 (versionCode 21; numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.5.0 (versionCode 22) (version numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -120,6 +120,18 @@ report says so — say what was not checked on device when delivering.
 - LUT: `filter/Lut.kt` (≤ 33³ 2D strip, files in filesDir/luts); `lutInVideo` forces the GPU path, never with HLG or slow motion.
 - Timecode: `media/Mp4Timecode.kt` appends a tmcd track to the finished file (nothing in it moves; the old moov becomes `free` last).
 - Not checked on a real phone: slow motion, AV1, HLG with the new tools.
+
+## 1.5.0 잠금 화면에서 쓰기
+- `LockCamera.kt`: the switch (촬영 보조 › 잠금 화면, off by default) IS the enabled state of `LockCameraActivity` + `LockTileService` (both `enabled="false"` in the
+  manifest), no pref. `vm.updateLockCamera`, `resetAll` turns it off.
+- `LockCameraActivity : MainActivity` (`lockMode`), own task, `showWhenLocked`, view model `CameraViewModel(app, lockMode = true)`: `lockShots` = this session only, no
+  `refreshLatest` from the folder, no RealConnect, no intro, no update check. Closes on SCREEN_OFF / onStop with the screen off; another onStop empties the list.
+- Anything that leaves the camera must go through `LockCamera.guard(ctx)` (runs in place after the unlock: share, other apps, QR) or `LockCamera.inApp(ctx, page)`
+  (carries on in MainActivity: settings, older photos, presets, LUT import). NEW `startActivity` / clipboard / delete actions on the camera screen need one of them.
+- Ways in: tile (`startActivityAndCollapse`), `STILL_IMAGE_CAMERA_SECURE`, and a launcher start while locked (`toLockCamera`, for side-button "open app"; only when RealCam is not already running: Android holds onNewIntent back until the unlock). IMAGE_CAPTURE_SECURE is
+  left out: Android 11+ only gives it to preinstalled cameras. Never forward to MainActivity without an unlock.
+- Tests: `LockCameraTest` (Robolectric, activities left open: no GL to release), `v33LockViewer`, `v33LockSettings`.
+- Emulator: `am force-stop` while the preview runs can hang the emulator's GPU (eglSwapBuffers, "Failed to find ColorBuffer"): restart the emulator. It has no HEVC encoder.
 
 ## 1.3.0 처음 설정 (first-run setup)
 - `ui/SetupWizard.kt` (`SetupWizard`, shown by `IntroOverlay` for `IntroKind.GUIDE`): 12 steps, tags `setup_<step>` (welcome, look, perm, modes,

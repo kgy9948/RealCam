@@ -1,6 +1,7 @@
 package dev.procam.ui
 
 
+import dev.procam.LockCamera
 import dev.procam.tx
 import dev.procam.txf
 import android.content.Context
@@ -73,6 +74,7 @@ import java.util.Locale
 
 /** The gallery button: the phone's gallery app, or the latest RealCam shot (in RealCam's viewer or another app). */
 fun onGalleryButton(ctx: Context, vm: CameraViewModel) {
+    if (vm.lockMode) { vm.viewerOpen = true; return }   // over the lock screen: this session's shots, in RealCam's own viewer
     when (vm.assist.galleryTap) {
         GalleryTap.APP -> openGalleryApp(ctx, vm)
         GalleryTap.LATEST -> when {
@@ -84,7 +86,7 @@ fun onGalleryButton(ctx: Context, vm: CameraViewModel) {
 }
 
 /** Gallery app: the system's gallery choice, then the phone maker's / Google's gallery, then any picture viewer. */
-fun openGalleryApp(ctx: Context, vm: CameraViewModel) {
+fun openGalleryApp(ctx: Context, vm: CameraViewModel) = LockCamera.guard(ctx) {
     val tries = listOf(
         { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY) },
         { ctx.packageManager.getLaunchIntentForPackage("com.sec.android.gallery3d") },
@@ -93,12 +95,12 @@ fun openGalleryApp(ctx: Context, vm: CameraViewModel) {
     )
     for (make in tries) {
         val i = try { make() } catch (_: Throwable) { null } ?: continue
-        try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Throwable) {}
+        try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return@guard } catch (_: Throwable) {}
     }
     vm.toast(tx("갤러리 앱을 열 수 없습니다"))
 }
 
-fun openExternally(ctx: Context, vm: CameraViewModel, uri: Uri) {
+fun openExternally(ctx: Context, vm: CameraViewModel, uri: Uri) = LockCamera.guard(ctx) {
     try {
         val type = ctx.contentResolver.getType(uri) ?: "image/*"
         ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
@@ -122,12 +124,14 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<RealCamMedia.Item>?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) { items = sample ?: withContext(Dispatchers.IO) { RealCamMedia.list(ctx) } }
+    val shots = vm.lockShots
+    LaunchedEffect(reload, shots) { items = sample ?: withContext(Dispatchers.IO) { if (vm.lockMode) RealCamMedia.items(ctx, shots) else RealCamMedia.list(ctx) } }
+    var playing by remember { mutableStateOf<Uri?>(null) }
     var index by remember { mutableIntStateOf(0) }
     var chrome by remember { mutableStateOf(true) }
     var confirmDelete by remember { mutableStateOf(false) }
     val close = { vm.viewerOpen = false }
-    BackHandler { if (confirmDelete) confirmDelete = false else close() }
+    BackHandler { if (playing != null) playing = null else if (confirmDelete) confirmDelete = false else close() }
     val askDelete = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         reload++; vm.refreshLatest()
     }
@@ -139,8 +143,12 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
 
     fun delete(item: RealCamMedia.Item) {
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { try { ctx.contentResolver.delete(item.uri, null, null) > 0 } catch (_: SecurityException) { false } catch (_: Throwable) { false } }
+            val ok = withContext(Dispatchers.IO) { try {
+                if (android.provider.DocumentsContract.isDocumentUri(ctx, item.uri)) android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, item.uri)
+                else ctx.contentResolver.delete(item.uri, null, null) > 0
+            } catch (_: SecurityException) { false } catch (_: Throwable) { false } }
             if (ok) { reload++; vm.refreshLatest(); vm.toast(tx("삭제했습니다")) }
+            else if (vm.lockMode) vm.toast(tx("삭제할 수 없습니다"))
             else try {
                 // not RealCam's own file (e.g. from an earlier install): the system asks
                 val req = MediaStore.createDeleteRequest(ctx.contentResolver, listOf(item.uri))
@@ -152,6 +160,15 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
     Box(Modifier.fillMaxSize().background(bg).testTag("photoViewer").pointerInput(Unit) { detectTapGestures { } }) {
         when {
             list == null -> Unit
+            list.isEmpty() && vm.lockMode -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(tx("이번에 찍은 사진이 없습니다"), color = viewerInk(fam, p), fontSize = 15.sp)
+                Spacer(Modifier.height(14.dp))
+                Text(tx("잠금 해제하고 모두 보기"), color = p.chipSelInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(p.chipSel).clickable { LockCamera.inApp(ctx, LockCamera.GALLERY) {} }
+                        .testTag("lockAll").padding(horizontal = 18.dp, vertical = 10.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(tx("닫기"), color = viewerInk(fam, p), fontSize = 14.sp, modifier = Modifier.clickable { close() }.padding(10.dp))
+            }
             list.isEmpty() -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tx("RealCam 폴더에 사진이 없습니다"), color = viewerInk(fam, p), fontSize = 15.sp)
                 Spacer(Modifier.height(14.dp))
@@ -171,8 +188,9 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
                 )
                 Column(Modifier.fillMaxSize()) {
                     if (chrome) ViewerTop(fam, i, list.size, item, actions)
+                    if (chrome && vm.lockMode) LockStrip(viewerInk(fam, p)) { LockCamera.inApp(ctx, LockCamera.GALLERY) {} }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SwipePhotos(list, i, { index = it }, { chrome = !chrome }) { openExternally(ctx, vm, it.uri) }
+                        SwipePhotos(list, i, { index = it }, { chrome = !chrome }) { if (vm.lockMode) playing = it.uri else openExternally(ctx, vm, it.uri) }
                         if (fam == SkinFamily.CAMERA && chrome) CameraPlaybackInfo(i, list.size, item, Modifier.align(Alignment.TopStart))
                     }
                     if (chrome) ViewerBottom(fam, list, i, { index = it }, actions)
@@ -182,8 +200,61 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
                     if (i >= list.size - 1) index = (list.size - 2).coerceAtLeast(0)
                     delete(item)
                 }
+                playing?.let { u -> ClipPlayer(u, onError = { playing = null; vm.toast(tx("이 동영상을 재생할 수 없습니다")) }) { playing = null } }
             }
         }
+    }
+}
+
+/** Over the lock screen: says why only these are listed, and offers the rest after an unlock. */
+@Composable
+private fun LockStrip(ink: Color, onAll: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(tx("이번에 찍은 것만 보입니다"), color = ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(tx("잠금 해제하고 모두 보기"), color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, ink.copy(alpha = 0.5f), RoundedCornerShape(50)).clickable(onClick = onAll)
+                .testTag("lockAll").padding(horizontal = 12.dp, vertical = 6.dp))
+    }
+}
+
+/** Plays a clip of this session inside RealCam (another player would need the phone unlocked). A tap or the end closes it. */
+@Composable
+private fun ClipPlayer(uri: Uri, onError: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val player = remember(uri) { android.media.MediaPlayer() }
+    var ratio by remember(uri) { mutableFloatStateOf(0f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(uri, owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) onClose() }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs); player.release() }
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black).testTag("clipPlayer").pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.Center) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier = if (ratio > 0f) Modifier.aspectRatio(ratio) else Modifier.fillMaxSize(),
+            factory = {
+                android.view.TextureView(ctx).apply {
+                    surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
+                        var surface: android.view.Surface? = null
+                        override fun onSurfaceTextureAvailable(st: android.graphics.SurfaceTexture, w: Int, h: Int) {
+                            val s = android.view.Surface(st); surface = s
+                            try {
+                                player.setSurface(s)
+                                player.setDataSource(ctx, uri)
+                                player.setOnVideoSizeChangedListener { _, vw, vh -> if (vw > 0 && vh > 0) ratio = vw / vh.toFloat() }
+                                player.setOnPreparedListener { it.start() }
+                                player.setOnCompletionListener { onClose() }
+                                player.setOnErrorListener { _, _, _ -> onError(); true }
+                                player.prepareAsync()
+                            } catch (_: Throwable) { onError() }
+                        }
+                        override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, w: Int, h: Int) {}
+                        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { surface?.release(); surface = null; return true }
+                        override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {}
+                    }
+                }
+            },
+        )
     }
 }
 

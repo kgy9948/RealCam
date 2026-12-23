@@ -589,6 +589,41 @@ private fun VideoPresetSection(vm: CameraViewModel) {
     }
 }
 
+/** 잠금 화면에서 쓰기: the switch, the tile, and how it opens on which phones. */
+@Composable
+private fun LockCameraSection(vm: CameraViewModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Header(tx("잠금 화면"))
+    Group {
+        Box(Modifier.testTag("lockCamera")) {
+            Toggle(tx("잠금 화면에서 쓰기"),
+                tx("휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)"),
+                vm.lockCamera, true) { vm.updateLockCamera(it) }
+        }
+        if (vm.lockCamera) {
+            Divider()
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag("lockGuide")) {
+                Text(tx("여는 방법"), color = Ink, fontSize = 15.sp)
+                listOf(
+                    tx("빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RealCam 타일을 누릅니다. 아래 단추로 타일을 추가하세요."),
+                    tx("전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RealCam으로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다."),
+                    tx("잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RealCam으로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RealCam과 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다."),
+                ).forEach { l ->
+                    Row(Modifier.padding(top = 6.dp)) {
+                        Text("•", color = Accent, fontSize = 12.sp, modifier = Modifier.padding(end = 8.dp))
+                        Text(keepAll(l), color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+                    }
+                }
+            }
+            ChipRow(Modifier.padding(start = 2.dp, bottom = 10.dp)) {
+                Chip(tx("빠른 설정에 타일 추가"), false) {
+                    dev.procam.LockCamera.addTile(ctx) { ok -> vm.toast(if (ok) tx("빠른 설정에 RealCam 타일이 있습니다") else tx("타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다")) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun AssistPage(vm: CameraViewModel) {
     val a = vm.assist
@@ -622,6 +657,7 @@ private fun AssistPage(vm: CameraViewModel) {
         Toggle(tx("발열 경고"), tx("휴대폰이 뜨거워지면 알려 주고, 시스템이 앱을 강제로 줄이기 직전(위험 단계)에는 녹화를 멈추고 파일을 안전하게 저장합니다"),
             a.heatWarn, true) { vm.updateAssist(a.copy(heatWarn = it)) }
     }
+    LockCameraSection(vm)
     Header(tx("노출 · 초점"))
     Group {
         Toggle(tx("포커스 피킹"), tx("초점이 맞은 윤곽을 색으로 표시"), a.peaking, true) { vm.updateAssist(a.copy(peaking = it)) }

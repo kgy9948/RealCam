@@ -1,5 +1,25 @@
 # RealCam 변경 사항
 
+## 1.5.0 (2026-12-22) — 잠금 화면에서 쓰기
+* **잠금 화면에서 쓰기**(설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 휴대폰 잠금은 그대로이고, Android가 카메라 앱에 제공하는 정식 방법만 씁니다.
+* **여는 방법**: 빠른 설정 타일(설정의 [빠른 설정에 타일 추가]) · 카메라 앱을 고를 수 있는 휴대폰의 전원 버튼 두 번과 잠금 화면 카메라 바로가기(처음 한 번 RealCam과 '항상' 선택). 제조사가 기본 카메라로 정해 둔 휴대폰에서는 바로가기를 바꿀 수 없습니다.
+* **잠긴 동안에는 이번에 찍은 것만** 보고, 재생하고, 지울 수 있습니다. 예전 사진 · 공유 · 다른 앱으로 열기 · 설정 · 프리셋 편집과 가져오기 · LUT 불러오기 · QR 링크는 잠금 해제를 먼저 묻고, RealConnect는 잠긴 동안 연결을 받지 않습니다.
+* 화면이 꺼지면 카메라가 닫히고 찍은 목록이 비워집니다(파일은 그대로). 녹화 중이었다면 그때까지의 영상을 저장합니다.
+* 카메라 권한이 아직 없으면 잠금을 해제하고 허용하도록 안내합니다.
+* 앱을 닫는 순간 저장 중이던 사진 · 영상이 사라질 수 있던 틈을 막았습니다.
+* 확인 범위: Android 에뮬레이터(PIN 설정)에서 배포용 APK로 확인했습니다. 갤럭시를 비롯한 실제 휴대폰에서는 아직 확인하지 못했습니다.
+
+---
+
+## 1.5.0 (2026-12-22) — Use on the lock screen
+* **Use on the lock screen** (Settings › Shooting assist › Lock screen, off by default): open RealCam and take photos and videos while the phone stays locked, using only what Android officially offers camera apps.
+* **Ways to open it**: a Quick Settings tile ([Add Quick Settings tile] in Settings) · on phones that let you choose the camera app, pressing power twice or the lock-screen camera shortcut (pick RealCam and 'Always' once). Where the maker has fixed the shortcut to its own camera, it cannot be changed.
+* **While locked you can view, play and delete only what you just shot.** Older photos, sharing, opening in other apps, settings, editing and importing presets, importing LUTs and QR links ask for the unlock first, and RealConnect accepts no connections.
+* When the screen turns off, the camera closes and the list is cleared (the files stay). A running recording is saved up to that point.
+* Without the camera permission it asks you to unlock and allow it.
+* Closed a gap where a photo or video still being saved could be lost as the app closed.
+* What was checked: the release APK on the Android emulator with a PIN. Not yet checked on a Galaxy or any other real phone.
+
 ## 1.4.0 (2026-12-22) — 전문가 녹화 도구 · 알림바 / 내비게이션 바 숨기기
 * **알림바 숨기기 · 내비게이션 바 숨기기**(설정 › 디자인 › 시스템 바): 이제 따로 켜고 끕니다. 기본은 지금까지처럼 둘 다 숨김입니다. 숨기면 그 자리를 미리보기와 조작부가 쓰고, 보이게 하면 단추가 바나 카메라 구멍에 가리지 않게 비켜납니다(세로 · 가로 · 뒤집힌 가로, 제스처 · 3버튼). 숨긴 바는 가장자리에서 쓸면 잠깐 나타나고, 다른 앱에 다녀와도 설정이 유지됩니다.
 * **프로 동영상 도구 줄**: 셔터 바로 위 조절판에 화면 보조 · LUT · 오디오 · 초점/줌 이동이 생겼습니다. 누를 때만 펼쳐지고 기본 화면은 그대로입니다.

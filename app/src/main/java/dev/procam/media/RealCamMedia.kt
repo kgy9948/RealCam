@@ -36,5 +36,18 @@ object RealCamMedia {
         return out.sortedByDescending { it.taken }
     }
 
+    /** Exactly [uris] (lock-screen camera), newest last-taken first; ones that no longer exist are left out. */
+    fun items(ctx: Context, uris: List<Uri>): List<Item> = uris.reversed().mapNotNull { u -> item(ctx, u) }
+
+    private fun item(ctx: Context, uri: Uri): Item? = try {
+        val doc = android.provider.DocumentsContract.isDocumentUri(ctx, uri)   // moved to the user's save folder
+        val video = ctx.contentResolver.getType(uri)?.startsWith("video/") == true
+        val cols = if (doc) arrayOf(android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME, android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+        else arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.WIDTH, MediaStore.MediaColumns.HEIGHT)
+        ctx.contentResolver.query(uri, cols, null, null, null)?.use { c ->
+            if (c.moveToFirst()) Item(uri, video, c.getString(0) ?: "", c.getLong(1), if (doc) 0 else c.getInt(2), if (doc) 0 else c.getInt(3)) else null
+        }
+    } catch (_: Throwable) { null }
+
     fun latest(ctx: Context): Item? = list(ctx, 1).firstOrNull()
 }

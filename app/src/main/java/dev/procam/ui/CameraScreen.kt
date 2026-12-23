@@ -240,7 +240,9 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
     // Aspect changes (4:3 ↔ 16:9 ↔ 1:1, photo ↔ video) glide instead of snapping; the veil hides the stream restart.
     val aspectAnim by animateFloatAsState(aspect, tween(300, easing = FastOutSlowInEasing), label = "aspect")
     val skin = Themes.skin
-    val onSettings = { showSettings = true; panel = Panel.NONE }
+    val ctx = LocalContext.current
+    val onSettings = { dev.procam.LockCamera.inApp(ctx, dev.procam.LockCamera.SETTINGS) { showSettings = true; panel = Panel.NONE } }
+    LaunchedEffect(vm.settingsAsked) { if (vm.settingsAsked) { vm.settingsAsked = false; showSettings = true; panel = Panel.NONE } }
     val onQuick = { panel = if (panel == Panel.QUICK) Panel.NONE else Panel.QUICK; lensPicker = false }
     val onFilter = { panel = if (panel == Panel.FILTER) Panel.NONE else Panel.FILTER }
     val qspec = quickSpec(vm, skin.quickExtras) { panel = Panel.FILTER }
@@ -288,7 +290,7 @@ private fun CameraScreenContent(vm: CameraViewModel, orientationOverride: Int?) 
                             lensPicker -> Unit
                             vm.editor != null -> Unit
                             bottomQuick -> Unit
-                            panel == Panel.FILTER -> FilterStrip(vm) { vm.openEditor() }
+                            panel == Panel.FILTER -> FilterStrip(vm) { dev.procam.LockCamera.inApp(ctx, null) { vm.openEditor() } }
                             vm.mode.isPro && !vm.mode.holdView -> ProPanel(vm, 0f, landscape = frame != 0)
                         }
                         Spacer(Modifier.height(6.dp))
@@ -1880,7 +1882,7 @@ private fun QrChip(vm: CameraViewModel, info: dev.procam.media.QrText.Info) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 6.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier.clip(RoundedCornerShape(50)).background(Color.White).testTag("qrChip")
-                .clickable {
+                .clickable { dev.procam.LockCamera.guard(ctx) {
                     val u = info.openUri
                     if (info.kind == dev.procam.media.QrText.Kind.REMOTE) {
                         dev.procam.RemoteViewerActivity.open(ctx, info.copyText)
@@ -1894,7 +1896,7 @@ private fun QrChip(vm: CameraViewModel, info: dev.procam.media.QrText.Info) {
                         vm.toast(tx("복사했습니다"))
                     }
                     vm.dismissQr()
-                }
+                } }
                 .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

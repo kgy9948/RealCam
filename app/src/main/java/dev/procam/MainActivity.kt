@@ -45,7 +45,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.procam.ui.CameraScreen
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
     companion object {
         /** Open the camera even when this device is set to start in RealConnect. */
         const val EXTRA_CAMERA = "dev.procam.CAMERA"
@@ -53,20 +53,26 @@ class MainActivity : ComponentActivity() {
         const val WINDOW_TURN_DELAY_MS = 500L
     }
 
-    private var vm: CameraViewModel? = null
+    protected var vm: CameraViewModel? = null
+        private set
+    /** The camera over the lock screen ([LockCameraActivity]). */
+    protected open val lockMode: Boolean get() = false
+    /** Page asked for by the lock-screen camera after the unlock ([LockCamera.EXTRA_OPEN]). */
+    private var pendingOpen by mutableStateOf<String?>(null)
     /** Text shared to RealCam (a preset / tweak code from a messenger) waiting for the view model. */
     private var pendingImport: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         dev.procam.camera.CameraEngine.installExtensionCrashGuard()
-        if (savedInstanceState == null) pendingImport = sharedText(intent)
+        if (savedInstanceState == null && !lockMode) { pendingImport = sharedText(intent); pendingOpen = intent.getStringExtra(LockCamera.EXTRA_OPEN) }
         // RealConnect 전용: this device is only a monitor / remote — open straight into RealConnect
-        if (savedInstanceState == null && pendingImport == null && !intent.getBooleanExtra(EXTRA_CAMERA, false) && Prefs(this).viewerOnly) {
+        if (!lockMode && savedInstanceState == null && pendingImport == null && !intent.getBooleanExtra(EXTRA_CAMERA, false) && Prefs(this).viewerOnly) {
             RemoteViewerActivity.open(this, null)
             finish()
             return
         }
+        if (savedInstanceState == null && !lockMode && toLockCamera(intent)) { finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // The window turns with the phone (screenshots come out the way it is held) while NaturalFrame keeps drawing the
         // app in the portrait frame: a seamless rotation means nothing visible jumps or cross-fades when it turns.
@@ -79,7 +85,7 @@ class MainActivity : ComponentActivity() {
         // Logo sting only on a real start (not after rotation / process restore), and only if not turned off.
         val playSplash = savedInstanceState == null && prefs.launchAnimation && prefs.setupResume < 0   // not when the setup restarted for its language
         // A fresh install (nothing seen, no old settings) gets the long intro; later starts the short aperture opening.
-        val firstRun = prefs.seenVersion == -1 && !prefs.hasOldData
+        val firstRun = !lockMode && prefs.seenVersion == -1 && !prefs.hasOldData
         setContent {
             val sysDark = androidx.compose.foundation.isSystemInDarkTheme()
             androidx.compose.runtime.LaunchedEffect(sysDark) { dev.procam.ui.Themes.systemDark = sysDark }
@@ -108,7 +114,8 @@ class MainActivity : ComponentActivity() {
                     onDispose { owner.lifecycle.removeObserver(obs) }
                 }
                 LaunchedEffect(Unit) {
-                    if (!granted || !hasPermission(Manifest.permission.RECORD_AUDIO)) {
+                    // over the lock screen Android shows no permission window: PermissionScreen asks to unlock instead
+                    if (!lockMode && (!granted || !hasPermission(Manifest.permission.RECORD_AUDIO))) {
                         launcher.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
                     }
                 }
@@ -116,9 +123,16 @@ class MainActivity : ComponentActivity() {
                 dev.procam.ui.NaturalFrame {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                     if (granted) {
-                        val model: CameraViewModel = viewModel()
+                        val model: CameraViewModel = if (lockMode) viewModel(initializer = { CameraViewModel(application, true) }) else viewModel()
                         vm = model
                         LaunchedEffect(model) { pendingImport?.let { model.importCode(it) }; pendingImport = null }
+                        LaunchedEffect(pendingOpen) {
+                            when (pendingOpen) {
+                                LockCamera.SETTINGS -> model.settingsAsked = true
+                                LockCamera.GALLERY -> dev.procam.ui.onGalleryButton(this@MainActivity, model)
+                            }
+                            pendingOpen = null
+                        }
                         // 실험실 2차: system / window labs follow the switches, the recording and the heat
                         LaunchedEffect(model) {
                             androidx.compose.runtime.snapshotFlow {
@@ -152,7 +166,9 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         CameraScreen(model)
-                        if (!splash) dev.procam.ui.IntroOverlay(model)
+                        if (!splash && !lockMode) dev.procam.ui.IntroOverlay(model)
+                    } else if (lockMode) {
+                        LockPermissionScreen { LockCamera.inApp(this@MainActivity, null) {} }
                     } else {
                         PermissionScreen(
                             blocked = blocked,
@@ -172,8 +188,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (lockMode || toLockCamera(intent)) return
+        intent.getStringExtra(LockCamera.EXTRA_OPEN)?.let { pendingOpen = it }
         val text = sharedText(intent) ?: return
         vm?.importCode(text) ?: run { pendingImport = text }
+    }
+
+    /**
+     * RealCam started like an app while the phone is locked (a side-button shortcut set to "open app"): this window would wait
+     * behind the lock screen, so the lock-screen camera opens instead, if the user turned it on.
+     */
+    private fun toLockCamera(i: Intent?): Boolean {
+        if (i?.action != Intent.ACTION_MAIN || !LockCamera.enabled(this)) return false
+        if (!getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return false
+        return try { startActivity(LockCamera.intent(this)); true } catch (_: Throwable) { false }
     }
 
     private fun sharedText(i: Intent?): String? =
@@ -322,8 +350,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         applyBars()
-        UpdateCheck.check(this)
-        UpdateInstall.onResume(this)
+        if (!lockMode) { UpdateCheck.check(this); UpdateInstall.onResume(this) }
         lastInput = android.os.SystemClock.uptimeMillis()
         idleHandler.removeCallbacks(idleCheck)
         idleHandler.postDelayed(idleCheck, 10_000)
@@ -373,6 +400,23 @@ private fun LifecycleBinding(model: CameraViewModel) {
         }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+}
+
+/** No camera permission yet and the phone is locked: unlock first, the full app then asks. */
+@Composable
+private fun LockPermissionScreen(onUnlock: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(dev.procam.ui.ScreenBg).padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("RealCam", color = dev.procam.ui.Ink, fontSize = 32.sp)
+        Spacer(Modifier.height(16.dp))
+        Text(tx("카메라 권한이 아직 없습니다.\n휴대폰 잠금을 해제한 뒤 권한을 허용하면 잠금 화면에서도 찍을 수 있습니다."),
+            color = dev.procam.ui.TextDim, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = onUnlock, modifier = Modifier.testTag("lockPermButton")) { Text(tx("잠금 해제하고 허용")) }
     }
 }
 

@@ -105,7 +105,7 @@ fun FilterStrip(vm: CameraViewModel, onEdit: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Box(
-                Modifier.size(32.dp).clip(CircleShape).clickable { vm.importCode(clipboard.getText()?.text); cat = FilterCategory.MINE },
+                Modifier.size(32.dp).clip(CircleShape).clickable { dev.procam.LockCamera.inApp(ctx, null) { vm.importCode(clipboard.getText()?.text); cat = FilterCategory.MINE } },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Outlined.ContentPaste, tx("가져오기"), tint = Ink, modifier = Modifier.size(18.dp)) }
         }
@@ -139,10 +139,12 @@ fun FilterStrip(vm: CameraViewModel, onEdit: () -> Unit) {
             ChipRow {
                 Chip(tx("편집"), false) { actionsFor = null; onEdit() }
                 Chip(tx("공유"), false) { vm.shareTextFor(act)?.let { shareText(ctx, it, tx("프리셋 공유")) } }
-                if (!isUser) Chip(tx("내 프리셋으로 복제"), false) { vm.duplicateToUser(act); cat = FilterCategory.MINE; actionsFor = null }
+                if (!isUser) Chip(tx("내 프리셋으로 복제"), false) { dev.procam.LockCamera.inApp(ctx, null) { vm.duplicateToUser(act); cat = FilterCategory.MINE; actionsFor = null } }
                 if (isUser || act == CameraViewModel.CUSTOM_ID) Chip(tx("삭제"), false) {
-                    if (act == CameraViewModel.CUSTOM_ID) vm.selectFilter(FilterPresets.ORIGINAL.id) else vm.deleteUserPreset(act)
-                    actionsFor = null
+                    dev.procam.LockCamera.inApp(ctx, null) {
+                        if (act == CameraViewModel.CUSTOM_ID) vm.selectFilter(FilterPresets.ORIGINAL.id) else vm.deleteUserPreset(act)
+                        actionsFor = null
+                    }
                 }
             }
         }

@@ -2162,4 +2162,54 @@ class UiSnapshotTest {
             }
         }
     }
+
+    /** 1.5.0 잠금 화면: the viewer over the lock screen lists this session only, in every theme family; the switch and its guide. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v33LockViewer() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        setup()   // registers the fake cameras
+        val vm = CameraViewModel(app, true)
+        vm.reloadLenses()
+        val now = System.currentTimeMillis()
+        val sample = (0 until 3).map { k ->
+            dev.procam.media.RealCamMedia.Item(android.net.Uri.parse("content://media/external/images/media/${100 + k}"), k == 1, "PC_20261222_1200${k}.jpg", now - k * 60_000L, 4000, 3000)
+        }
+        val withShots = androidx.compose.runtime.mutableStateOf(false)
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
+            androidx.compose.foundation.layout.Box { CameraScreen(vm, 0); if (withShots.value) dev.procam.ui.PhotoViewer(vm, sample) }
+        } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        check(vm.assist.galleryTap == dev.procam.camera.GalleryTap.APP && vm.lastUri == null && vm.lastThumb == null)
+        rule.onNodeWithTag("gallery").performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithTag("lockAll").fetchSemanticsNodes().isNotEmpty() }
+        check(vm.viewerOpen && vm.lockShots.isEmpty())
+        snap("v33_lock_empty")
+        rule.runOnUiThread { vm.viewerOpen = false; withShots.value = true }
+        for (skin in listOf(dev.procam.ui.Skin.STANDARD, dev.procam.ui.Skin.GALAXY, dev.procam.ui.Skin.MIRAGE, dev.procam.ui.Skin.FIND, dev.procam.ui.Skin.TILE)) {
+            rule.runOnUiThread { vm.setSkin(skin); vm.setShade(dev.procam.ui.Shade.DARK) }
+            snap("v33_lock_viewer_${skin.name.lowercase()}")
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v33LockSettings() {
+        val vm = setup()
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) { CameraScreen(vm, 0) } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        check(!vm.lockCamera) { "off by default" }
+        rule.runOnUiThread { vm.settingsAsked = true }
+        rule.onAllNodesWithText(tx("촬영 보조")).let { it[it.fetchSemanticsNodes().size - 1] }.performScrollTo().performClick()
+        rule.onNodeWithTag("lockCamera").performScrollTo()
+        snap("v33_lock_settings_off")
+        rule.runOnUiThread { vm.updateLockCamera(true) }
+        check(vm.lockCamera)
+        rule.onNodeWithText(tx("빠른 설정에 타일 추가")).performScrollTo()
+        snap("v33_lock_settings_on")
+        rule.runOnUiThread { vm.updateLockCamera(false) }
+        rule.onNodeWithTag("lockGuide").assertDoesNotExist()
+    }
 }

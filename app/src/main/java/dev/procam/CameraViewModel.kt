@@ -50,7 +50,11 @@ enum class IntroKind { GUIDE, WHATS_NEW }
 /** Live state of the look editor: [draft] is rendered in the viewfinder while it is open. */
 data class EditorState(val draft: FilterParams, val editingId: String?, val baseName: String)
 
-class CameraViewModel(app: Application) : AndroidViewModel(app) {
+class CameraViewModel @JvmOverloads constructor(
+    app: Application,
+    /** Behind [LockCameraActivity]: only this session's shots, no RealConnect, no intro sheets. */
+    val lockMode: Boolean = false,
+) : AndroidViewModel(app) {
     private val prefs = Prefs(app)
     private val main = Handler(Looper.getMainLooper())
 
@@ -101,12 +105,41 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     var viewerOpen by mutableStateOf(false)
     /** The newest photo / video in DCIM/RealCam for the gallery button: at start (nothing shot yet) and after a delete. */
     fun refreshLatest() {
+        if (lockMode) { refreshLockShots(); return }
         viewModelScope.launch {
             val item = withContext(Dispatchers.IO) { try { dev.procam.media.RealCamMedia.latest(getApplication()) } catch (_: Throwable) { null } }
             if (item == null) { lastUri = null; lastThumb = null }
             else if (item.uri != lastUri) { lastUri = item.uri; loadThumb(item.uri) }
         }
     }
+    /** Lock mode: what was taken since the camera was opened over the lock screen, oldest first. Nothing else is ever listed there. */
+    var lockShots by mutableStateOf<List<Uri>>(emptyList()); private set
+    private var lockOpen = false
+    private var lockSession = 0
+    private fun addLockShot(uri: Uri) { if (lockMode && lockOpen && uri !in lockShots) lockShots = lockShots + uri }
+    /** After a delete: the newest shot of this session that is still there. */
+    private fun refreshLockShots() {
+        val session = lockSession
+        viewModelScope.launch {
+            val left = withContext(Dispatchers.IO) { dev.procam.media.RealCamMedia.items(getApplication(), lockShots) }
+            if (session != lockSession) return@launch
+            val uris = left.map { it.uri }
+            lockShots = lockShots.filter { it in uris }
+            val last = lockShots.lastOrNull()
+            if (last == null) { lastUri = null; lastThumb = null } else if (last != lastUri) { lastUri = last; loadThumb(last) }
+        }
+    }
+    /** The lock-screen camera left the screen: forget its shots (the files stay). */
+    fun endLockSession() {
+        if (!lockMode) return
+        lockOpen = false; lockSession++
+        lockShots = emptyList(); lastUri = null; lastThumb = null; viewerOpen = false
+    }
+    /** Another part of the app wants the settings opened (the lock-screen camera, after the unlock). */
+    var settingsAsked by mutableStateOf(false)
+    /** 잠금 화면에서 쓰기. */
+    var lockCamera by mutableStateOf(LockCamera.enabled(app)); private set
+    fun updateLockCamera(on: Boolean) { LockCamera.setEnabled(getApplication(), on); lockCamera = LockCamera.enabled(getApplication()) }
     var message by mutableStateOf<String?>(null); private set
     var countdown by mutableIntStateOf(0); private set
     var shutterTick by mutableIntStateOf(0); private set
@@ -239,7 +272,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         return dev.procam.remote.RemoteProto.Link(hosts, remoteServer.port, remoteCode, android.os.Build.MODEL ?: "RealCam")
     }
     private fun syncRemote() {
-        if (remoteEnabled && resumed) { remote.start(remoteCode); remotePort = remoteServer.port } else { remote.stop(); remotePort = 0 }
+        if (remoteEnabled && resumed && !lockMode) { remote.start(remoteCode); remotePort = remoteServer.port } else { remote.stop(); remotePort = 0 }
     }
 
     private val engine: CameraEngine = CameraEngine(app, renderer, object : CameraEngine.Callbacks {
@@ -249,7 +282,8 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         override fun onShutter() { main.post { shutterTick++; onFilmShot() } }
         override fun onPhotoSaved(uri: Uri?, thumb: Bitmap?) {
             main.post {
-                if (uri != null) lastUri = movedTo[uri] ?: uri
+                if (lockMode && !lockOpen) return@post   // saved after the session ended: not shown any more
+                if (uri != null) { lastUri = movedTo[uri] ?: uri; addLockShot(movedTo[uri] ?: uri) }
                 if (uri != null && remoteServer.hasViewer) remote.onShotSaved(uri)
                 // RAW-only shots come without a decoded preview: ask the media store for one.
                 if (thumb != null) lastThumb = thumb else if (uri != null) loadThumb(uri)
@@ -263,7 +297,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
                 if (recording) { recordStart = System.currentTimeMillis(); pausedMs = 0L; pausedAt = 0L }
                 recordPaused = false
                 if (!recording) quickLocked = false
-                if (!recording && uri != null) { loadThumb(uri); lastUri = movedTo[uri] ?: uri }
+                if (!recording && uri != null && !(lockMode && !lockOpen)) { loadThumb(uri); lastUri = movedTo[uri] ?: uri; addLockShot(movedTo[uri] ?: uri) }
             }
         }
         override fun onRecordingPaused(paused: Boolean) {
@@ -517,15 +551,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         prefs.applyTheme()
         applySaveTarget()
         refreshLatest()
-        dev.procam.media.FolderSink.listener = { phone, copied, err ->
-            main.post {
-                if (copied != null && saveTarget == dev.procam.media.SaveTarget.FOLDER) {
-                    movedTo[phone] = copied
-                    if (lastUri == phone) lastUri = copied
-                }
-                if (err != null) toast(txf("선택한 폴더에 저장하지 못했습니다 ({0}) – 휴대폰에 보관했습니다", err))
-            }
-        }
+        hookFolderSink()
         engine.updateTweaks(effTweaks, assist.shutterSound)
         renderer.start()
         reloadLenses()
@@ -552,6 +578,20 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Copy results go to the camera in front (the lock-screen camera has a view model of its own). */
+    private fun hookFolderSink() {
+        dev.procam.media.FolderSink.listener = { phone, copied, err ->
+            main.post {
+                if (copied != null && saveTarget == dev.procam.media.SaveTarget.FOLDER) {
+                    movedTo[phone] = copied
+                    if (lastUri == phone) lastUri = copied
+                    if (phone in lockShots) lockShots = lockShots.map { if (it == phone) copied else it }
+                }
+                if (err != null) toast(txf("선택한 폴더에 저장하지 못했습니다 ({0}) – 휴대폰에 보관했습니다", err))
+            }
+        }
+    }
+
     fun reloadLenses() {
         var list = LensCatalog.load(getApplication(), assist.probeHiddenLenses, assist.usePhysicalLenses)
         // Fall back to the plain OS list if the extra probing (hidden ids / physical lenses) broke the scan.
@@ -566,6 +606,10 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- lifecycle
     fun onResume() {
         resumed = true
+        lockOpen = lockMode
+        hookFolderSink()
+        // counters the lock-screen camera may have moved on meanwhile
+        filmShots = prefs.filmShots; filmWound = prefs.filmWound; timecodeRunMs = prefs.timecodeRunMs
         // The camera service can be unavailable right after install / permission grant: scan again.
         if (lenses.isEmpty() || lens == null) reloadLenses()
         if (photo.location) locationTracker.start()
@@ -1062,13 +1106,13 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     fun updateLaunchAnimation(on: Boolean) { launchAnimation = on; prefs.launchAnimation = on }
 
     /** What to show over the camera once: the guide (fresh install) or the update notes (updated app). */
-    var intro by mutableStateOf(computeIntro()); private set
+    var intro by mutableStateOf(if (lockMode) null else computeIntro()); private set
     fun showIntro(kind: IntroKind) { intro = kind }
     fun dismissIntro() { intro = null; prefs.seenVersion = appVersionCode() }
     /** The first-run setup counts as seen as soon as it is shown (closing the app half-way does not bring it back). */
     fun markIntroSeen() { if (prefs.seenVersion < appVersionCode()) prefs.seenVersion = appVersionCode() }
     /** Setup page to open at once after its language step restarted RealCam (read once). */
-    private var setupResumeAt: Int = prefs.setupResume.also { if (it >= 0) prefs.setupResume = -1 }
+    private var setupResumeAt: Int = if (lockMode) -1 else prefs.setupResume.also { if (it >= 0) prefs.setupResume = -1 }
     fun takeSetupResume(): Int { val p = setupResumeAt; setupResumeAt = -1; return p.coerceAtLeast(0) }
     /** Language picked in the setup: remember the page, then RealCam starts over in the new language there. */
     fun rememberSetupPage(page: Int) { prefs.setupResume = page }
@@ -1827,6 +1871,7 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
     fun resetAll(restart: () -> Unit) {
         if (recording) return
         SystemLabs.restoreAll(getApplication())   // 실험실 시스템 값: put the phone's own values back before the switches are forgotten
+        LockCamera.setEnabled(getApplication(), false)
         prefs.clearAll()
         restart()
     }
@@ -2005,11 +2050,12 @@ class CameraViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- gallery thumbnail
     private fun loadThumb(uri: Uri) {
+        val session = lockSession
         viewModelScope.launch {
             val bmp = withContext(Dispatchers.IO) {
                 try { getApplication<Application>().contentResolver.loadThumbnail(uri, Size(256, 256), null) } catch (_: Throwable) { null }
             }
-            if (bmp != null) lastThumb = bmp
+            if (bmp != null && session == lockSession) lastThumb = bmp
         }
     }
 }

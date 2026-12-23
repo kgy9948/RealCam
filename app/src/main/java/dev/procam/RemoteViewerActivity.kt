@@ -81,7 +81,7 @@ class RemoteViewerActivity : ComponentActivity() {
     companion object {
         const val EXTRA_LINK = "dev.procam.remote.LINK"
 
-        fun open(ctx: Context, link: String?) {
+        fun open(ctx: Context, link: String?) = LockCamera.guard(ctx) {
             val i = Intent(ctx, RemoteViewerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (link != null) i.putExtra(EXTRA_LINK, link)
             if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

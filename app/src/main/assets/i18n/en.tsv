@@ -1562,3 +1562,22 @@ LUT 세기	LUT strength
 알림바 숨기기 · 내비게이션 바 숨기기를 따로 켜고 끕니다 (설정 › 디자인 › 시스템 바). 기본은 지금까지처럼 둘 다 숨김이고, 보이게 하면 단추가 바와 카메라 구멍을 피해 자리를 잡습니다	Hide the status bar and the navigation bar separately (Settings › Design › System bars). Both stay hidden by default; when shown, the buttons keep clear of the bars and the camera hole
 프로 동영상 셔터 위 도구 줄: 화면 보조(폴스 컬러 · 안전 영역 · 격자 5종 · 피킹 색 · 상태 표시) · LUT(.cube) · 오디오 미터와 녹음 음량 · 초점과 줌을 두 지점 사이로 부드럽게 이동	Tool row above the pro-video shutter: monitoring (false colour · safe area · five grids · peaking colours · status) · LUTs (.cube) · audio meter and recording level · smooth focus and zoom moves between two points
 셔터 각도, 슬로 모션(렌즈가 빠른 프레임을 열어 줄 때) · 타임랩스, 비트레이트 직접 입력, 타임코드. 새 기능은 모두 꺼진 채로 시작하고 기존 설정과 프리셋은 그대로입니다	Shutter angle, slow motion (where the lens opens fast frame rates) · time-lapse, custom bitrate and timecode. Everything new starts switched off; your settings and presets stay as they are
+잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다	Use on the lock screen (Settings › Shooting assist › Lock screen, off by default): open RealCam and take photos and videos while the phone stays locked. A Quick Settings tile opens it, and the settings page explains the other ways
+잠긴 동안에는 이번에 찍은 것만 보입니다. 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금 해제를 먼저 묻고, 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다	While locked you only see what you just shot. Older photos, sharing, settings, RealConnect and links ask for the unlock first; when the screen turns off, the camera closes and the list is cleared
+녹화를 마친 뒤 잠금을 해제해 주세요	Finish recording first, then unlock
+카메라 권한이 아직 없습니다.\n휴대폰 잠금을 해제한 뒤 권한을 허용하면 잠금 화면에서도 찍을 수 있습니다.	RealCam has no camera permission yet.\nUnlock the phone and allow it, and you can shoot from the lock screen too.
+잠금 해제하고 허용	Unlock and allow
+이번에 찍은 사진이 없습니다	Nothing shot this time yet
+잠금 해제하고 모두 보기	Unlock to see all
+이번에 찍은 것만 보입니다	Only what you just shot
+이 동영상을 재생할 수 없습니다	This video can't be played
+잠금 화면	Lock screen
+잠금 화면에서 쓰기	Use on the lock screen
+여는 방법	How to open it
+빠른 설정에 타일 추가	Add Quick Settings tile
+빠른 설정에 RealCam 타일이 있습니다	The RealCam tile is in Quick Settings
+타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다	Tile not added. You can also add it from the Quick Settings edit screen
+휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)	Open RealCam and take photos and videos while the phone stays locked. You only see what you just shot; older photos, sharing, settings, RealConnect and links need the unlock. When the screen turns off, the camera closes and the list is cleared (the files stay)
+빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RealCam 타일을 누릅니다. 아래 단추로 타일을 추가하세요.	Quick Settings tile: on the lock screen, swipe down from the top and tap the RealCam tile. Add the tile with the button below.
+전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RealCam으로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다.	Power (side) button twice: if your phone lets you pick the app it opens, change it to RealCam. On a Galaxy it is under Settings › Advanced features › Side button › Double press. Whether it opens straight over the lock screen depends on the phone.
+잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RealCam으로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RealCam과 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다.	Camera shortcut on the lock screen: where the maker has fixed it to its own camera, it cannot be changed to RealCam. On phones that ask which camera to use, unlock once and pick RealCam and 'Always'; after that, pressing power twice opens it straight over the lock screen too.

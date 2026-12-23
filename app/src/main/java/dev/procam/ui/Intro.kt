@@ -85,6 +85,13 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.5.0", "2026-12-22",
+        listOf(
+            tx("잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다"),
+            tx("잠긴 동안에는 이번에 찍은 것만 보입니다. 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금 해제를 먼저 묻고, 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다"),
+        ),
+    ),
+    ReleaseNote(
         "1.4.0", "2026-12-22",
         listOf(
             tx("알림바 숨기기 · 내비게이션 바 숨기기를 따로 켜고 끕니다 (설정 › 디자인 › 시스템 바). 기본은 지금까지처럼 둘 다 숨김이고, 보이게 하면 단추가 바와 카메라 구멍을 피해 자리를 잡습니다"),
