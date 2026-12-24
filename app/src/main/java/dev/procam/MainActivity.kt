@@ -63,7 +63,7 @@ open class MainActivity : ComponentActivity() {
     private var pendingImport: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState); AfterUpdate.korean = { tx("다시 시도") == "다시 시도" }; AfterUpdate.seen(this)
         dev.procam.camera.CameraEngine.installExtensionCrashGuard()
         if (savedInstanceState == null && !lockMode) { pendingImport = sharedText(intent); pendingOpen = intent.getStringExtra(LockCamera.EXTRA_OPEN) }
         // RealConnect 전용: this device is only a monitor / remote — open straight into RealConnect
@@ -331,7 +331,7 @@ open class MainActivity : ComponentActivity() {
         // recording / interval / timer / saving / a RealConnect viewer: never cut off, and count again from when it ends
         if (model.busyForAutoOff) { lastInput = now; return }
         if (now - lastInput >= minutes * 60_000L) {
-            android.widget.Toast.makeText(this, txf("{0}분 동안 조작이 없어 RealCam을 닫았습니다", minutes), android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, txf("{0}분 동안 조작이 없어 RawEye를 닫았습니다", minutes), android.widget.Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -411,7 +411,7 @@ private fun LockPermissionScreen(onUnlock: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("RealCam", color = dev.procam.ui.Ink, fontSize = 32.sp)
+        Text("RawEye", color = dev.procam.ui.Ink, fontSize = 32.sp)
         Spacer(Modifier.height(16.dp))
         Text(tx("카메라 권한이 아직 없습니다.\n휴대폰 잠금을 해제한 뒤 권한을 허용하면 잠금 화면에서도 찍을 수 있습니다."),
             color = dev.procam.ui.TextDim, textAlign = TextAlign.Center)
@@ -427,10 +427,10 @@ private fun PermissionScreen(blocked: Boolean, onRequest: () -> Unit, onViewer: 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("RealCam", color = dev.procam.ui.Ink, fontSize = 32.sp)
+        Text("RawEye", color = dev.procam.ui.Ink, fontSize = 32.sp)
         Spacer(Modifier.height(16.dp))
         Text(
-            tx("카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RealCam 폴더에만 저장됩니다."),
+            tx("카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RawEye 폴더에만 저장됩니다."),
             color = Color.LightGray, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))

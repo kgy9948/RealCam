@@ -33,7 +33,7 @@ class AudioMeter {
         key = k
         running = true
         val gen = ++generation
-        Thread({ loop(gen, input, mic) }, "RealCam-Meter").apply { isDaemon = true; start() }
+        Thread({ loop(gen, input, mic) }, "RawEye-Meter").apply { isDaemon = true; start() }
     }
 
     fun stop() { running = false; generation++; peakL = 0f; peakR = 0f }

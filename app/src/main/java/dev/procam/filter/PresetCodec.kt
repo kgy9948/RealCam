@@ -17,11 +17,11 @@ import java.util.zip.Inflater
  * Plain text survives every messenger (KakaoTalk, SMS, mail) and can be pasted back.
  */
 object ShareCode {
-    private val PATTERN = Regex("""(?:RealCam|ProCam):([a-z]+):1:([A-Za-z0-9_-]{8,})""")   // ProCam: codes from before the rename
+    private val PATTERN = Regex("""(?:RawEye|RealCam|ProCam):([a-z]+):1:([A-Za-z0-9_-]{8,})""")   // RealCam · ProCam: codes from before the renames
 
     fun wrap(kind: String, kv: Map<String, String>): String {
         val body = kv.entries.joinToString(";") { (k, v) -> "$k=${enc(v)}" }
-        return "RealCam:$kind:1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(deflate(body.toByteArray(Charsets.UTF_8)))
+        return "RawEye:$kind:1:" + Base64.getUrlEncoder().withoutPadding().encodeToString(deflate(body.toByteArray(Charsets.UTF_8)))
     }
 
     /** Finds the first share code anywhere in [text] (a whole chat message can be pasted). */
@@ -120,7 +120,7 @@ object PresetCodec {
         ShareCode.wrap(KIND, LinkedHashMap<String, String>().apply { put("name", name.take(40)); putAll(encodeParams(p)) })
 
     fun shareText(name: String, p: FilterParams): String =
-        txf("RealCam 필터 프리셋 「{0}」\n{1}\n\nRealCam → 필터 → 가져오기 에서 붙여넣거나, 이 메시지를 RealCam으로 공유하세요.", name, code(name, p))
+        txf("RawEye 필터 프리셋 「{0}」\n{1}\n\nRawEye → 필터 → 가져오기 에서 붙여넣거나, 이 메시지를 RawEye로 공유하세요.", name, code(name, p))
 
     /** Parses a preset share code found anywhere in [text]; returns null if there is none. */
     fun parse(text: String): UserPreset? {

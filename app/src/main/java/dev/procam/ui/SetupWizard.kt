@@ -84,7 +84,7 @@ internal fun SetupWizard(vm: CameraViewModel, bodyMax: Dp, sheetW: Dp) {
     val startAt = remember { vm.takeSetupResume() }
     var pageNow by remember { mutableIntStateOf(startAt) }
     val steps = listOf(
-        SetupStep(tx("RealCam에 오신 걸 환영해요"), "welcome") { WelcomeStep(vm) { pageNow } },
+        SetupStep(tx("RawEye에 오신 걸 환영해요"), "welcome") { WelcomeStep(vm) { pageNow } },
         SetupStep(tx("테마 · 밝기"), "look") { LookStep(vm) },
         SetupStep(tx("권한"), "perm") { PermissionStep(vm, resumes) },
         SetupStep(tx("촬영 모드 구성"), "modes") { ModesStep(vm) },
@@ -144,7 +144,7 @@ private fun WelcomeStep(vm: CameraViewModel, page: () -> Int) {
         tx("화면을 탭하면 초점·밝기, 길게 누르면 AE/AF 잠금"),
         tx("두 번 탭하면 전면 ↔ 후면, 두 손가락으로 벌리면 확대"),
     )
-    StepLabel("언어 · Language", tx("바꾸면 RealCam이 새 언어로 다시 시작하고 이 단계로 돌아옵니다."))
+    StepLabel("언어 · Language", tx("바꾸면 RawEye가 새 언어로 다시 시작하고 이 단계로 돌아옵니다."))
     var lang by remember { mutableIntStateOf(L.choice(ctx)) }
     ChipRow(Modifier.padding(start = 0.dp)) {
         listOf(L.FOLLOW to tx("휴대폰 설정"), L.KO to "한국어", L.EN to "English").forEach { (v, label) ->
@@ -173,9 +173,9 @@ private fun LookStep(vm: CameraViewModel) {
     Note(txf("촬영 화면의 구성과 설정 화면이 테마마다 달라요. 설정 › 디자인에서 카메라 · 클래식 · 데스크톱 계열까지 {0}가지 중에서 언제든 바꿀 수 있어요.", Skin.entries.size))
     Spacer(Modifier.height(12.dp))
     listOf(
-        Triple(Skin.STANDARD, tx("일반 · 스탠다드"), tx("RealCam 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에")),
-        Triple(Skin.SIMPLE, tx("라이트 · RealCam 심플"), tx("야간 · 사진 · 동영상만 · 큰 셔터 · 가장 단순하고 가벼운 화면")),
-        Triple(Skin.PRO, tx("프로 · RealCam PRO"), tx("노출 HUD · 미니 히스토그램 · 눈금 줌 · 항상 다크")),
+        Triple(Skin.STANDARD, tx("일반 · 스탠다드"), tx("RawEye 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에")),
+        Triple(Skin.SIMPLE, tx("라이트 · RawEye 심플"), tx("야간 · 사진 · 동영상만 · 큰 셔터 · 가장 단순하고 가벼운 화면")),
+        Triple(Skin.PRO, tx("프로 · RawEye PRO"), tx("노출 HUD · 미니 히스토그램 · 눈금 줌 · 항상 다크")),
     ).forEachIndexed { i, (skin, title, desc) ->
         if (i > 0) Spacer(Modifier.height(8.dp))
         ThemeCard(skin, title, desc, Themes.skin == skin) { vm.setSkin(skin) }
@@ -204,9 +204,9 @@ private fun PermissionStep(vm: CameraViewModel, resumes: Int) {
         if (res.values.any { it }) vm.updatePhoto(vm.photo.copy(location = true))
         else locBlocked = act?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == false
     }
-    Note(tx("RealCam은 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상은 휴대폰의 DCIM/RealCam(또는 고른 폴더)에만 저장되고 어디로도 보내지 않아요."))
+    Note(tx("RawEye는 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상은 휴대폰의 DCIM/RawEye(또는 고른 폴더)에만 저장되고 어디로도 보내지 않아요."))
     Spacer(Modifier.height(12.dp))
-    PermCard(tx("카메라"), tx("사진과 동영상을 찍습니다. RealCam을 쓰려면 꼭 필요해요."), true, "permCamera", null) {}
+    PermCard(tx("카메라"), tx("사진과 동영상을 찍습니다. RawEye를 쓰려면 꼭 필요해요."), true, "permCamera", null) {}
     Spacer(Modifier.height(8.dp))
     PermCard(
         tx("마이크"),
@@ -237,7 +237,7 @@ private fun ModesStep(vm: CameraViewModel) {
         vm.setExpertModes(false)
     }
     Spacer(Modifier.height(10.dp))
-    StyleCard(tx("전문 모드"), if (vm.expertModesLocked) tx("RealCam 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.")
+    StyleCard(tx("전문 모드"), if (vm.expertModesLocked) tx("RawEye 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.")
         else tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다."),
         vm.expertModes, enabled = !vm.expertModesLocked) {
         vm.setExpertModes(true)
@@ -266,7 +266,7 @@ private fun PhotoStep(vm: CameraViewModel) {
     val a = vm.assist
     val regional = remember { try { android.media.MediaActionSound.mustPlayShutterSound() } catch (_: Throwable) { false } }
     SetupSwitch(tx("셔터음 · 녹화음"),
-        if (regional) tx("이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RealCam이 소리를 재생하지 않습니다.")
+        if (regional) tx("이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RawEye가 소리를 재생하지 않습니다.")
         else tx("끄면 촬영·녹화 시작/종료 소리를 내지 않습니다"),
         a.shutterSound, "setupShutterSound") { vm.updateAssist(a.copy(shutterSound = it)) }
     if (a.shutterSound) {
@@ -314,12 +314,12 @@ private fun StorageStep(vm: CameraViewModel) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { vm.chooseSaveFolder(it) }
     LaunchedEffect(Unit) { vm.refreshStorage() }
     val free = vm.freeBytes
-    Note(tx("기본은 휴대폰의 DCIM/RealCam이라 갤러리에 바로 보여요. USB 메모리 · SD카드 · 폴더를 제공하는 클라우드 앱에 복사하거나 옮길 수도 있어요."))
+    Note(tx("기본은 휴대폰의 DCIM/RawEye라 갤러리에 바로 보여요. USB 메모리 · SD카드 · 폴더를 제공하는 클라우드 앱에 복사하거나 옮길 수도 있어요."))
     if (free >= 0) Note(txf("휴대폰 저장 공간 {0} 남음", StorageInfo.sizeText(free)), dim = true)
     StepLabel(tx("저장 위치"), when {
         vm.saveFolderName == null -> tx("폴더를 고르기 전에는 휴대폰에만 저장됩니다.")
-        vm.saveTarget == SaveTarget.PHONE -> tx("DCIM/RealCam에만 저장합니다 (갤러리에 바로 표시)")
-        vm.saveTarget == SaveTarget.BOTH -> tx("DCIM/RealCam에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다")
+        vm.saveTarget == SaveTarget.PHONE -> tx("DCIM/RawEye에만 저장합니다 (갤러리에 바로 표시)")
+        vm.saveTarget == SaveTarget.BOTH -> tx("DCIM/RawEye에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다")
         else -> tx("선택한 폴더로 옮깁니다. 복사가 확인되면 휴대폰 사본은 지웁니다 (실패하면 휴대폰에 남김)")
     })
     ChipRow { SaveTarget.entries.forEach { t -> Chip(t.label, vm.saveTarget == t, enabled = t == SaveTarget.PHONE || vm.saveFolderName != null) { vm.chooseSaveTarget(t) } } }
@@ -336,7 +336,7 @@ private fun StorageStep(vm: CameraViewModel) {
 private fun RemoteStep(vm: CameraViewModel) {
     val a = vm.assist
     SetupSwitch(tx("블루투스 리모컨 · 이어폰 버튼"),
-        tx("블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다."),
+        tx("블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다. 켜 두면 RawEye가 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다."),
         a.remoteKeys, "setupRemoteKeys") { vm.updateAssist(a.copy(remoteKeys = it)) }
     StepLabel(tx("볼륨 키"), tx("볼륨 키를 보내는 리모컨도 이 설정을 따릅니다. 위 · 아래를 따로 정하려면 설정 › 촬영 보조."))
     ChipRow {
@@ -345,7 +345,7 @@ private fun RemoteStep(vm: CameraViewModel) {
         }
     }
     StepLabel("RealConnect", null)
-    Note(tx("다른 휴대폰 · 태블릿의 RealCam을 이 카메라의 모니터와 리모컨으로 쓸 수 있어요 (같은 Wi-Fi · 핫스폿, 4자리 코드나 QR로 연결). 설정 › RealConnect에서 켭니다."))
+    Note(tx("다른 휴대폰 · 태블릿의 RawEye를 이 카메라의 모니터와 리모컨으로 쓸 수 있어요 (같은 Wi-Fi · 핫스폿, 4자리 코드나 QR로 연결). 설정 › RealConnect에서 켭니다."))
 }
 
 @Composable
@@ -379,7 +379,7 @@ private fun LabsStep(vm: CameraViewModel) {
     SetupSwitch("🧪 " + tx("흔들림이 멈추면 촬영"), tx("셔터를 누르면 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다."), l.steadyShot, "setupLabSteady") { vm.updateLab(vm.lab.copy(steadyShot = it)) }
     SetupSwitch("🧪 " + tx("소리로 촬영"), tx("사진 모드에서 박수 · 큰 소리로 셔터를 누릅니다(마이크 사용, 녹음하지 않음)."), l.soundShutter, "setupLabSound") { vm.updateLab(vm.lab.copy(soundShutter = it)) }
     SetupSwitch("🧪 " + tx("인터벌 중 화면 어둡게"), tx("인터벌 촬영 중 5초간 손대지 않으면 화면을 어둡게 합니다."), l.intervalDim, "setupLabDim") { vm.updateLab(vm.lab.copy(intervalDim = it)) }
-    SetupSwitch("🧪 " + tx("뷰파인더 최대 밝기"), tx("RealCam 창만 최대 밝기로(휴대폰 밝기 설정은 그대로). 배터리 · 발열이 늘어요."), l.maxBright, "setupLabBright") { vm.updateLab(vm.lab.copy(maxBright = it)) }
+    SetupSwitch("🧪 " + tx("뷰파인더 최대 밝기"), tx("RawEye 창만 최대 밝기로(휴대폰 밝기 설정은 그대로). 배터리 · 발열이 늘어요."), l.maxBright, "setupLabBright") { vm.updateLab(vm.lab.copy(maxBright = it)) }
     SetupSwitch("🧪 " + tx("녹화 중 성능 유지 · 발열 예보"), tx("긴 녹화에서 열 때문에 갑자기 느려지는 일을 줄이고, 성능 제한이 예상되면 알려 줍니다."), l.perfHold, "setupLabPerf") { vm.updateLab(vm.lab.copy(perfHold = it)) }
     StepLabel(tx("시스템 튜닝"), tx("휴대폰의 시스템 설정을 잠시 바꾸는 실험입니다. 켜면 먼저 경고가 열리고, 무엇을 바꾸는지 · 되돌리는 법 · 필요한 권한을 확인한 뒤에 켜집니다."))
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Chip.copy(alpha = 0.5f))) {

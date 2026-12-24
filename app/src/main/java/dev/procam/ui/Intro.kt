@@ -85,9 +85,17 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.6.0", "2026-12-25",
+        listOf(
+            tx("이름이 RawEye로 바뀌었습니다 (옛 이름 RealCam). 설정과 기록, 찍은 사진과 앨범, 필터와 프리셋 코드는 그대로 이어집니다."),
+            tx("새 아이콘 · 시작 화면 · 색: 심플 테마의 강조 색을 새 아이콘에 맞췄습니다. 다른 테마는 그대로입니다."),
+            tx("업데이트한 뒤 다시 켜기: 업데이트가 끝나면 앱을 다시 엽니다. 휴대폰이 막으면 알림으로 알려 줍니다 (설정에서 끌 수 있음)."),
+        ),
+    ),
+    ReleaseNote(
         "1.5.0", "2026-12-22",
         listOf(
-            tx("잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다"),
+            tx("잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다"),
             tx("잠긴 동안에는 이번에 찍은 것만 보입니다. 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금 해제를 먼저 묻고, 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다"),
         ),
     ),
@@ -111,7 +119,7 @@ val RELEASE_NOTES = listOf(
         listOf(
             tx("실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지"),
             tx("실험실 새 기능: 뷰파인더 최대 밝기 · 녹화 중 성능 유지 · 발열 예보"),
-            tx("실험실 › 모두 되돌리기: RealCam이 바꾼 시스템 값을 한 번에 원래대로"),
+            tx("실험실 › 모두 되돌리기: RawEye가 바꾼 시스템 값을 한 번에 원래대로"),
         ),
     ),
     ReleaseNote(
@@ -135,7 +143,7 @@ val RELEASE_NOTES = listOf(
         "1.0.5", "2026-12-09",
         listOf(
             tx("모드 다이얼을 빠르게 돌려 야간 · 스마트 모드를 지나칠 때 앱이 꺼지던 문제를 고쳤습니다 (제조사 AI 처리 세션)"),
-            tx("RealConnect: 두 기기의 RealCam 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다"),
+            tx("RealConnect: 두 기기의 RawEye 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다"),
             tx("RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)"),
         ),
     ),
@@ -154,21 +162,21 @@ val RELEASE_NOTES = listOf(
         "1.0.3", "2026-12-09",
         listOf(
             tx("엑스퍼트 테마의 디지털 줌: 35 · 50mm처럼 렌즈를 잘라 쓰는 줌은 화면을 넓은 화각 그대로 두고 흰 화각 프레임선(바깥은 어둡게, 모서리에 mm)으로 찍힐 범위를 보여 줍니다. 사진은 그 화각으로 찍히고, 망원 렌즈가 맡는 75mm는 그대로 확대됩니다"),
-            tx("RealCam PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)"),
-            tx("RealCam 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다"),
+            tx("RawEye PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)"),
+            tx("RawEye 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다"),
             tx("화각 키가 정확한 초점 거리로 갑니다 (50을 누르면 51mm가 되던 문제 수정)"),
         ),
     ),
     ReleaseNote(
         "1.0.2", "2026-12-08",
         listOf(
-            tx("업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RealCam · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다"),
+            tx("업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RawEye · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다"),
         ),
     ),
     ReleaseNote(
         "1.0.1", "2026-12-08",
         listOf(
-            tx("새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)"),
+            tx("새 버전 알림: GitHub에 새 RawEye가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)"),
         ),
     ),
     ReleaseNote(
@@ -176,27 +184,27 @@ val RELEASE_NOTES = listOf(
         listOf(
             tx("버전 표기를 1.0.0부터 새로 시작합니다. 설정과 프리셋은 그대로 이어집니다"),
             tx("AE/AF 잠금 버튼: 뷰파인더 왼쪽 버튼으로 초점·노출을 마지막에 누른 곳(처음엔 가운데)에 고정 / 해제 (설정 › 보조에서 끄기)"),
-            tx("RealCam 뷰어: 사진이 흐릿하고 깨져 보이던 문제 수정 (작은 미리보기 대신 화면 크기에 맞춘 원본으로 표시)"),
+            tx("RawEye 뷰어: 사진이 흐릿하고 깨져 보이던 문제 수정 (작은 미리보기 대신 화면 크기에 맞춘 원본으로 표시)"),
             tx("화면 회전 끊김 수정: 폰 방향을 더 빨리 알아채고, 버튼·패널이 머뭇거리거나 자리가 튀지 않고 이전 모습과 새 모습이 겹쳐지며 한 번에 쭉 돌아갑니다. 다 돈 뒤에 화면 전체가 따라 돕니다 (설정 › 디자인 › 창도 함께 회전으로 끌 수 있음)"),
-            tx("자동 종료: 3분 / 5분(기본) / 10분 동안 조작이 없으면 RealCam을 닫습니다. 동영상 녹화·인터벌·타이머·저장 중이나 RealConnect 뷰어 연결 중에는 닫지 않습니다 (설정 › 촬영 보조, 꺼짐 가능)"),
+            tx("자동 종료: 3분 / 5분(기본) / 10분 동안 조작이 없으면 RawEye를 닫습니다. 동영상 녹화·인터벌·타이머·저장 중이나 RealConnect 뷰어 연결 중에는 닫지 않습니다 (설정 › 촬영 보조, 꺼짐 가능)"),
             tx("권한을 두 번 거절한 뒤 '권한 허용'을 눌러도 아무 반응이 없던 문제: 이제 앱 설정 화면으로 안내합니다"),
             tx("English UI: 설정 › 디자인 › 언어에서 휴대폰 설정 / 한국어 / English (휴대폰이 한국어가 아니면 처음부터 English)"),
             tx("SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테마): 화면에는 촬영 정보만, 셔터를 꾹 누르는 동안만 실시간 화면, 떼면 촬영 · 누른 채 옆으로 밀면 취소. SLR은 P · Av · Tv · M, 스냅샷은 자동 + EV · 플래시. 줌 · 렌즈 선택 가능, 처음 켜면 조작법 안내"),
             tx("테마마다 다른 야간 모드 버튼과 밝기 · 그림자 슬라이더: 모양 · 자리(아래 · 옆 · 위) · 슬라이더 그림(눈금자 · LCD 칸 · LED · 썸휠 · 유리 캡슐 …)이 테마마다 다릅니다"),
             tx("원형 모드 다이얼(파인드 · 프리즘 · 메탈)에서 모드가 10개일 때 글자가 겹치던 문제 수정"),
             tx("테마 26종: 카메라 화면의 색·배치·버튼·줌·모드 선택·빠른 설정·셔터음·설정 화면이 테마마다 통째로 바뀝니다 (설정 › 디자인, 목록 / 격자 보기)"),
-            tx("RealCam UI: 스탠다드 · RealCam 심플(라이트) · RealCam PRO"),
+            tx("RawEye UI: 스탠다드 · RawEye 심플(라이트) · RawEye PRO"),
             tx("모바일 UI: 은하수 · 은하수 클래식 · 바나나 · 바나나 클래식 · 모던. 라이트 / 다크 / 휴대폰 설정 따라"),
             tx("카메라 UI(항상 다크): 미라지 · 버딕트 · 엑스퍼트(레인지파인더, 빨간 점·▶●◀ 노출계·FAV 메뉴) · 엑스퍼트 라이트(하이브리드 미러리스, Q.MENU 띠) · 미디엄 · 스냅 · 옐로 · 패널"),
             tx("클래식 UI: 실루엣 · 파인드 · 세라믹 · 프리즘 · 메탈 · 하프 · 인스턴트(요즘 즉석 카메라). 데스크톱 UI: 타일 · 터미널 · 글래스(리퀴드 글래스)"),
             tx("테마마다 다른 모드 다이얼: 휠 · 윗면 다이얼(돌려서) · 눈금(눌러서) · 드럼 · 유리 렌즈, 한 칸씩 걸리는 다이얼도 있습니다"),
             tx("화면 방향: 자동 회전 · 세로 고정 · 가로 고정 · 테마를 따라감(테마마다 세로/가로 지정) (설정 › 디자인)"),
-            tx("테마마다 다른 설정 화면 (탭 · 아이콘 레일 · 글자 탭 · LCD 메뉴 · 설명서 …). 설정 맨 위 버튼으로 RealCam 일반 설정 화면으로 볼 수도 있습니다"),
+            tx("테마마다 다른 설정 화면 (탭 · 아이콘 레일 · 글자 탭 · LCD 메뉴 · 설명서 …). 설정 맨 위 버튼으로 RawEye 일반 설정 화면으로 볼 수도 있습니다"),
             tx("처음 설치 때 설정 안내: 테마(일반 · 라이트 · 프로) · 촬영 모드 구성 · 셔터 꾹 누르기 · 물리 렌즈 직접 사용. 휴대폰을 가로로 들어도 맞춰 돌아갑니다"),
             tx("셔터 조이스틱: 화면 아래쪽으로도 짧게 밀면 끝까지 민 것으로 처리, 가로로 들면 방향도 맞춰집니다. 튀거나 제자리로 돌아오지 않던 문제 수정"),
             tx("숨겨진 카메라 ID 탐색은 기본으로 꺼짐 (설정 › 렌즈 · 제한 해제에서 켤 수 있음)"),
             tx("테마마다 다른 시작 애니메이션 (처음 설치했을 때는 렌즈 인트로)"),
-            tx("RealConnect(옛 원격 뷰파인더): 다른 휴대폰·태블릿의 RealCam으로 이 카메라 화면을 보고 셔터·녹화·모드·줌·ISO·셔터 스피드·WB·초점·비율·해상도·필터를 조작 (같은 Wi-Fi·핫스폿 안에서만, 4자리 코드 또는 QR로 연결, 설정 › RealConnect)"),
+            tx("RealConnect(옛 원격 뷰파인더): 다른 휴대폰·태블릿의 RawEye로 이 카메라 화면을 보고 셔터·녹화·모드·줌·ISO·셔터 스피드·WB·초점·비율·해상도·필터를 조작 (같은 Wi-Fi·핫스폿 안에서만, 4자리 코드 또는 QR로 연결, 설정 › RealConnect)"),
             tx("RealConnect DISP 버튼: 라이브 → 라이브 + 정보 → 촬영 정보(화면 없이 미러리스·DSLR 뒷면 LCD처럼 셔터·조리개·EV·ISO·WB·초점만, 눌러서 바로 조절) → 최근 사진 → 설정. 테마마다 모양이 다릅니다"),
             tx("RealConnect로만 쓸 때의 설정: 촬영 모드로 전환 · 연결된 기기(속도·연결 시간·다시 연결) · 화질(비트레이트)·프레임 · 촬영한 사진 이 기기에 저장(미리보기/원본) · 촬영 후 미리보기 · 데이터 절약 · 자동 다시 연결 · 화면 켜두기 · 테마. '앱을 열면 RealConnect로 시작'을 켜면 바로 뷰어로 열립니다"),
             tx("사진 꾸미기: 일반 · 워터마크(일반 정보 / 커스텀 문구, 한 줄·모서리 배지·날짜 스탬프·서명·반복 5종) · 스트랩(사진 아래 촬영 정보 띠, 화이트·블랙·필름 데이터·미니멀·사진 색 5종) · 프레임(액자처럼, 갤러리 매트·블랙·블러 배경·나무 액자·인스턴트 인화 5종). 설정 › 사진 또는 빠른 설정의 '꾸미기'"),
@@ -250,9 +258,9 @@ fun LaunchSplash(firstRun: Boolean = false, onDone: () -> Unit) {
         done()
     }
     val measurer = rememberTextMeasurer()
-    val brand = remember { Brush.verticalGradient(listOf(Color(0xFFFFD36B), Color(0xFFFF7A00), Color(0xFFE5243B))) }
+    val brand = remember { Brush.verticalGradient(listOf(Color(0xFFFFF9EC), Color(0xFFFFCB3D), Color(0xFFCF2B4E))) }
     val mark = remember(measurer) { measurer.measure("R", TextStyle(fontSize = 96.sp, fontWeight = FontWeight.Black)) }
-    val word = remember(measurer) { "RealCam".map { measurer.measure(it.toString(), TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)) } }
+    val word = remember(measurer) { "RawEye".map { measurer.measure(it.toString(), TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)) } }
     val tagline = remember(measurer) { measurer.measure(tx("찍힌 그대로"), TextStyle(fontSize = 14.sp, color = Color(0xFFB9B9C0), letterSpacing = 3.sp)) }
     val scale = remember(measurer) {
         listOf("∞", "10", "5", "3", "2", "1.5", "1m").map { measurer.measure(it, TextStyle(fontSize = 11.sp, color = Color(0xFFD8D8DE), fontWeight = FontWeight.Medium)) }
@@ -441,7 +449,7 @@ private fun WhatsNew(vm: CameraViewModel, bodyMax: androidx.compose.ui.unit.Dp, 
     ) {
         Column(Modifier.padding(horizontal = 22.dp)) {
             Text(tx("업데이트됨"), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Text("RealCam ${note.version}", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("RawEye ${note.version}", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             if (note.date.isNotEmpty()) Text(note.date, color = TextDim, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))

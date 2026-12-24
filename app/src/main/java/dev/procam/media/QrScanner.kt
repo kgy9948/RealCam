@@ -10,7 +10,7 @@ import java.util.concurrent.Executors
 
 /** Decodes QR codes from small grey preview frames on its own thread (ZXing, no Play services). */
 class QrScanner(private val onResult: (String) -> Unit) {
-    private val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-QR").apply { priority = Thread.MIN_PRIORITY } }
+    private val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-QR").apply { priority = Thread.MIN_PRIORITY } }
     private val reader = QRCodeReader()
     private val hints = mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE))
 
@@ -43,7 +43,7 @@ object QrText {
         val t = raw.trim()
         val lower = t.lowercase()
         dev.procam.remote.RemoteProto.Link.parse(t)?.let { l ->
-            return Info(Kind.REMOTE, "RealConnect · " + l.name.ifBlank { "RealCam" }, null, t)
+            return Info(Kind.REMOTE, "RealConnect · " + l.name.ifBlank { "RawEye" }, null, t)
         }
         return when {
             lower.startsWith("http://") || lower.startsWith("https://") -> {

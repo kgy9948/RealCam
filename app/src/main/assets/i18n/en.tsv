@@ -31,7 +31,7 @@ HDR 끔	HDR off
 이미 있는 녹화 프리셋 「{0}」	Recording preset "{0}" already exists
 「{0}」 녹화 프리셋을 가져왔습니다	Imported recording preset "{0}"
 트윅 설정을 가져왔습니다	Imported tweak settings
-RealCam 코드가 아닙니다	Not a RealCam code
+RawEye 코드가 아닙니다	Not a RawEye code
 플래시: {0}	Flash: {0}
 노출 보정 %+.1f	Exposure comp. %+.1f
 이 설정(AI 최대 등)에서는 연속 촬영을 할 수 없습니다	Burst isn't available with this setting (AI max etc.)
@@ -44,8 +44,8 @@ RealCam 코드가 아닙니다	Not a RealCam code
 광각	Wide
 망원	Tele
  (크롭)	 (crop)
-{0}분 동안 조작이 없어 RealCam을 닫았습니다	RealCam closed after {0} min without input
-카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RealCam 폴더에만 저장됩니다.	RealCam needs camera and microphone access.\nPhotos and videos are saved only to DCIM/RealCam on this device.
+{0}분 동안 조작이 없어 RawEye를 닫았습니다	RawEye closed after {0} min without input
+카메라와 마이크 권한이 필요합니다.\n사진·영상은 기기의 DCIM/RawEye 폴더에만 저장됩니다.	RawEye needs camera and microphone access.\nPhotos and videos are saved only to DCIM/RawEye on this device.
 권한 요청이 두 번 거절되어 더 이상 창이 뜨지 않습니다.\n설정 › 권한에서 카메라와 마이크를 허용해 주세요.	The permission request was declined twice, so it won't pop up again.\nAllow Camera and Microphone in Settings › Permissions.
 설정에서 권한 허용	Allow in Settings
 권한 허용	Allow access
@@ -98,8 +98,8 @@ AI 처리 촬영 실패	AI processing shot failed
 합성 실패	Merge failed
 메모리 부족 – 트윅에서 합성 프레임 수를 줄이세요	Out of memory – lower the merge frame count in Tweaks
 합성 저장 실패: {0}	Merged save failed: {0}
-RealCam 야간 ({0}프레임 합성)	RealCam Night ({0}-frame merge)
-RealCam ({0}프레임 합성)	RealCam ({0}-frame merge)
+RawEye 야간 ({0}프레임 합성)	RawEye Night ({0}-frame merge)
+RawEye ({0}프레임 합성)	RawEye ({0}-frame merge)
 자동	Auto
 야간	Night
 인물(보케)	Portrait (bokeh)
@@ -216,9 +216,9 @@ OIS만	OIS only
 갤러리 앱	Gallery app
 휴대폰의 갤러리 앱을 엽니다	Opens the phone's gallery app
 최근 사진	Latest photo
-RealCam으로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다	Opens the last photo (or video) taken with RealCam
-RealCam 뷰어	RealCam viewer
-테마 모양의 RealCam 뷰어로 DCIM/RealCam의 사진을 최신순으로 넘겨 봅니다	Flip through DCIM/RealCam photos, newest first, in a themed RealCam viewer
+RawEye로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다	Opens the last photo (or video) taken with RawEye
+RawEye 뷰어	RawEye viewer
+테마 모양의 RawEye 뷰어로 DCIM/RawEye의 사진을 최신순으로 넘겨 봅니다	Flip through DCIM/RawEye photos, newest first, in a themed RawEye viewer
 외부 앱	Other app
 갤러리 등 다른 앱으로 엽니다	Opens in the gallery or another app
 기기 기본	Device default
@@ -278,7 +278,7 @@ ISP 고품질 톤맵	ISP high-quality tone map
 가벼운 틱	Light tick
 묵직한 리프 셔터	Heavy leaf shutter
 리프 셔터 + 썸휠 감기	Leaf shutter + thumbwheel wind
-RealCam 트윅 설정\n{0}\n\nRealCam → 설정 → 트윅 → 가져오기 에서 붙여넣으세요.	RealCam tweak settings\n{0}\n\nPaste in RealCam → Settings → Tweaks → Import.
+RawEye 트윅 설정\n{0}\n\nRawEye → 설정 → 트윅 → 가져오기 에서 붙여넣으세요.	RawEye tweak settings\n{0}\n\nPaste in RawEye → Settings → Tweaks → Import.
 비트레이트 {0}	Bitrate {0}
 손떨림 {0}	Stabilization {0}
 유튜브	YouTube
@@ -286,8 +286,8 @@ RealCam 트윅 설정\n{0}\n\nRealCam → 설정 → 트윅 → 가져오기 에
 릴스 · 숏츠 · 틱톡	Reels · Shorts · TikTok
 세로로 들고 촬영하면 9:16 · 1080p · 강력 손떨림 보정	Hold it upright for 9:16 · 1080p · strong stabilization
 프리셋	Preset
-RealCam 녹화 프리셋 「{0}」\n{1}\n{2}\n\n	RealCam recording preset "{0}"\n{1}\n{2}\n\n
-RealCam → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오기	RealCam → Settings → Video → Recording presets → Paste to import
+RawEye 녹화 프리셋 「{0}」\n{1}\n{2}\n\n	RawEye recording preset "{0}"\n{1}\n{2}\n\n
+RawEye → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오기	RawEye → Settings → Video → Recording presets → Paste to import
 기본	Basic
 필름	Film
 흑백	B&W
@@ -328,7 +328,7 @@ RealCam → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오
 파랑만	Blue only
 보라만	Purple only
 분홍만	Pink only
-RealCam 필터 프리셋 「{0}」\n{1}\n\nRealCam → 필터 → 가져오기 에서 붙여넣거나, 이 메시지를 RealCam으로 공유하세요.	RealCam filter preset "{0}"\n{1}\n\nPaste it in RealCam → Filters → Import, or share this message to RealCam.
+RawEye 필터 프리셋 「{0}」\n{1}\n\nRawEye → 필터 → 가져오기 에서 붙여넣거나, 이 메시지를 RawEye로 공유하세요.	RawEye filter preset "{0}"\n{1}\n\nPaste it in RawEye → Filters → Import, or share this message to RawEye.
 가져온 프리셋	Imported preset
 휴대폰	Phone
 휴대폰 + 폴더	Phone + folder
@@ -345,11 +345,11 @@ RealCam 필터 프리셋 「{0}」\n{1}\n\nRealCam → 필터 → 가져오기 �
 {0}x{1}@{2} 인코더 없음	No encoder for {0}x{1}@{2}
 카메라에 연결할 수 없습니다. 같은 Wi-Fi(또는 핫스폿)에 있는지 확인하세요.	Can't connect to the camera. Check that both are on the same Wi-Fi (or hotspot).
 로컬 네트워크 주소가 아닙니다 ({0}). RealConnect는 같은 네트워크 안에서만 씁니다.	Not a local network address ({0}). RealConnect only works within the same network.
-상대 기기의 RealCam 버전이 달라 연결할 수 없습니다. 두 기기 모두 최신 버전으로 업데이트하세요.	The other device runs a different RealCam version. Update both to the latest version.
+상대 기기의 RawEye 버전이 달라 연결할 수 없습니다. 두 기기 모두 최신 버전으로 업데이트하세요.	The other device runs a different RawEye version. Update both to the latest version.
 카메라 확인에 실패했습니다. 코드를 다시 확인하세요.	Camera check failed. Check the code again.
 코드가 여러 번 틀려 1분 동안 연결이 막혔습니다.	Too many wrong codes – connecting is blocked for 1 minute.
 연결 코드가 맞지 않습니다.	The connection code doesn't match.
-카메라와의 연결이 끊겼습니다. 카메라 폰에서 RealCam이 켜져 있는지 확인하세요.	Lost the connection to the camera. Check that RealCam is open on the camera phone.
+카메라와의 연결이 끊겼습니다. 카메라 폰에서 RawEye가 켜져 있는지 확인하세요.	Lost the connection to the camera. Check that RawEye is open on the camera phone.
 인터벌 {0}	Interval {0}
 장	 shots
  · 다음 {0}초	 · next in {0}s
@@ -478,23 +478,23 @@ ID {0}을(를) 직접 쓰는 중이라 줌·렌즈 전환이 되지 않습니다
 분홍	Pink
 버전 표기를 1.0.0부터 새로 시작합니다. 설정과 프리셋은 그대로 이어집니다	Version numbers start over at 1.0.0. Your settings and presets carry over
 AE/AF 잠금 버튼: 뷰파인더 왼쪽 버튼으로 초점·노출을 마지막에 누른 곳(처음엔 가운데)에 고정 / 해제 (설정 › 보조에서 끄기)	AE/AF lock button: the button left of the viewfinder locks / unlocks focus and exposure where you last tapped (the centre at first) (turn off in Settings › Assist)
-RealCam 뷰어: 사진이 흐릿하고 깨져 보이던 문제 수정 (작은 미리보기 대신 화면 크기에 맞춘 원본으로 표시)	RealCam viewer: fixed photos looking blurry and broken (now shows the original fitted to the screen instead of a small preview)
+RawEye 뷰어: 사진이 흐릿하고 깨져 보이던 문제 수정 (작은 미리보기 대신 화면 크기에 맞춘 원본으로 표시)	RawEye viewer: fixed photos looking blurry and broken (now shows the original fitted to the screen instead of a small preview)
 화면 회전 끊김 수정: 폰 방향을 더 빨리 알아채고, 버튼·패널이 머뭇거리거나 자리가 튀지 않고 이전 모습과 새 모습이 겹쳐지며 한 번에 쭉 돌아갑니다. 다 돈 뒤에 화면 전체가 따라 돕니다 (설정 › 디자인 › 창도 함께 회전으로 끌 수 있음)	Smoother screen rotation: notices the phone's orientation sooner, and buttons and panels no longer hesitate or jump — the old and new look overlap and turn in one go. The whole screen follows once they have turned (can be turned off in Settings › Design › Turn the window too)
-자동 종료: 3분 / 5분(기본) / 10분 동안 조작이 없으면 RealCam을 닫습니다. 동영상 녹화·인터벌·타이머·저장 중이나 RealConnect 뷰어 연결 중에는 닫지 않습니다 (설정 › 촬영 보조, 꺼짐 가능)	Auto-off: closes RealCam after 3 / 5 (default) / 10 minutes without input. It stays open while recording video, running an interval or timer, saving, or connected as a RealConnect viewer (Settings › Shooting assist, can be turned off)
+자동 종료: 3분 / 5분(기본) / 10분 동안 조작이 없으면 RawEye를 닫습니다. 동영상 녹화·인터벌·타이머·저장 중이나 RealConnect 뷰어 연결 중에는 닫지 않습니다 (설정 › 촬영 보조, 꺼짐 가능)	Auto-off: closes RawEye after 3 / 5 (default) / 10 minutes without input. It stays open while recording video, running an interval or timer, saving, or connected as a RealConnect viewer (Settings › Shooting assist, can be turned off)
 권한을 두 번 거절한 뒤 '권한 허용'을 눌러도 아무 반응이 없던 문제: 이제 앱 설정 화면으로 안내합니다	Tapping 'Allow access' did nothing after the permission was declined twice: it now takes you to the app's settings page
 테마 26종: 카메라 화면의 색·배치·버튼·줌·모드 선택·빠른 설정·셔터음·설정 화면이 테마마다 통째로 바뀝니다 (설정 › 디자인, 목록 / 격자 보기)	26 themes: colours, layout, buttons, zoom, mode picker, quick settings, shutter sound and settings screens all change with the theme (Settings › Design, list / grid view)
-RealCam UI: 스탠다드 · RealCam 심플(라이트) · RealCam PRO	RealCam UI: Standard · RealCam Simple (light) · RealCam PRO
+RawEye UI: 스탠다드 · RawEye 심플(라이트) · RawEye PRO	RawEye UI: Standard · RawEye Simple (light) · RawEye PRO
 모바일 UI: 은하수 · 은하수 클래식 · 바나나 · 바나나 클래식 · 모던. 라이트 / 다크 / 휴대폰 설정 따라	Mobile UI: Milky Way · Milky Way Classic · Banana · Banana Classic · Modern. Light / dark / follow phone
 카메라 UI(항상 다크): 미라지 · 버딕트 · 엑스퍼트(레인지파인더, 빨간 점·▶●◀ 노출계·FAV 메뉴) · 엑스퍼트 라이트(하이브리드 미러리스, Q.MENU 띠) · 미디엄 · 스냅 · 옐로 · 패널	Camera UI (always dark): Mirage · Verdict · Expert (rangefinder, red dot, ▶●◀ meter, FAV menu) · Expert Light (hybrid mirrorless, Q.MENU strip) · Medium · Snap · Yellow · Panel
 클래식 UI: 실루엣 · 파인드 · 세라믹 · 프리즘 · 메탈 · 하프 · 인스턴트(요즘 즉석 카메라). 데스크톱 UI: 타일 · 터미널 · 글래스(리퀴드 글래스)	Classic UI: Silhouette · Find · Ceramic · Prism · Metal · Half · Instant (today's instant camera). Desktop UI: Tile · Terminal · Glass (liquid glass)
 테마마다 다른 모드 다이얼: 휠 · 윗면 다이얼(돌려서) · 눈금(눌러서) · 드럼 · 유리 렌즈, 한 칸씩 걸리는 다이얼도 있습니다	A different mode dial per theme: wheel · top dial (turn) · scale (press) · drum · glass lens, some with click stops
 화면 방향: 자동 회전 · 세로 고정 · 가로 고정 · 테마를 따라감(테마마다 세로/가로 지정) (설정 › 디자인)	Screen orientation: auto-rotate · portrait lock · landscape lock · follow theme (each theme picks portrait / landscape) (Settings › Design)
-테마마다 다른 설정 화면 (탭 · 아이콘 레일 · 글자 탭 · LCD 메뉴 · 설명서 …). 설정 맨 위 버튼으로 RealCam 일반 설정 화면으로 볼 수도 있습니다	A different settings screen per theme (tabs · icon rail · text tabs · LCD menu · manual …). The button at the top of Settings shows the plain RealCam settings screen instead
+테마마다 다른 설정 화면 (탭 · 아이콘 레일 · 글자 탭 · LCD 메뉴 · 설명서 …). 설정 맨 위 버튼으로 RawEye 일반 설정 화면으로 볼 수도 있습니다	A different settings screen per theme (tabs · icon rail · text tabs · LCD menu · manual …). The button at the top of Settings shows the plain RawEye settings screen instead
 처음 설치 때 설정 안내: 테마(일반 · 라이트 · 프로) · 촬영 모드 구성 · 셔터 꾹 누르기 · 물리 렌즈 직접 사용. 휴대폰을 가로로 들어도 맞춰 돌아갑니다	Setup guide on first install: theme (basic · light · pro) · shooting modes · shutter long-press · physical lenses. It turns along when you hold the phone sideways
 셔터 조이스틱: 화면 아래쪽으로도 짧게 밀면 끝까지 민 것으로 처리, 가로로 들면 방향도 맞춰집니다. 튀거나 제자리로 돌아오지 않던 문제 수정	Shutter joystick: a short push towards the bottom of the screen counts as a full push, and directions follow when held sideways. Fixed it jumping or not springing back
 숨겨진 카메라 ID 탐색은 기본으로 꺼짐 (설정 › 렌즈 · 제한 해제에서 켤 수 있음)	Hidden camera ID search is off by default (turn on in Settings › Lenses · Unlock)
 테마마다 다른 시작 애니메이션 (처음 설치했을 때는 렌즈 인트로)	A different opening animation per theme (lens intro on first install)
-RealConnect(옛 원격 뷰파인더): 다른 휴대폰·태블릿의 RealCam으로 이 카메라 화면을 보고 셔터·녹화·모드·줌·ISO·셔터 스피드·WB·초점·비율·해상도·필터를 조작 (같은 Wi-Fi·핫스폿 안에서만, 4자리 코드 또는 QR로 연결, 설정 › RealConnect)	RealConnect (formerly remote viewfinder): see this camera's screen on RealCam on another phone or tablet and control shutter, recording, mode, zoom, ISO, shutter speed, WB, focus, aspect ratio, resolution and filters (same Wi-Fi / hotspot only, connect with a 4-digit code or QR, Settings › RealConnect)
+RealConnect(옛 원격 뷰파인더): 다른 휴대폰·태블릿의 RawEye로 이 카메라 화면을 보고 셔터·녹화·모드·줌·ISO·셔터 스피드·WB·초점·비율·해상도·필터를 조작 (같은 Wi-Fi·핫스폿 안에서만, 4자리 코드 또는 QR로 연결, 설정 › RealConnect)	RealConnect (formerly remote viewfinder): see this camera's screen on RawEye on another phone or tablet and control shutter, recording, mode, zoom, ISO, shutter speed, WB, focus, aspect ratio, resolution and filters (same Wi-Fi / hotspot only, connect with a 4-digit code or QR, Settings › RealConnect)
 RealConnect DISP 버튼: 라이브 → 라이브 + 정보 → 촬영 정보(화면 없이 미러리스·DSLR 뒷면 LCD처럼 셔터·조리개·EV·ISO·WB·초점만, 눌러서 바로 조절) → 최근 사진 → 설정. 테마마다 모양이 다릅니다	RealConnect DISP button: Live → Live + info → Shot info (no picture, just shutter, aperture, EV, ISO, WB and focus like the rear LCD of a mirrorless or DSLR, tap to adjust) → Recent photos → Settings. Looks different per theme
 RealConnect로만 쓸 때의 설정: 촬영 모드로 전환 · 연결된 기기(속도·연결 시간·다시 연결) · 화질(비트레이트)·프레임 · 촬영한 사진 이 기기에 저장(미리보기/원본) · 촬영 후 미리보기 · 데이터 절약 · 자동 다시 연결 · 화면 켜두기 · 테마. '앱을 열면 RealConnect로 시작'을 켜면 바로 뷰어로 열립니다	Settings when used only for RealConnect: switch to shooting mode · connected device (speed, connected time, reconnect) · quality (bitrate) and frame rate · save shots on this device (preview / original) · review after shooting · data saver · auto reconnect · keep screen on · theme. Turn on 'Start in RealConnect' to open straight into the viewer
 사진 꾸미기: 일반 · 워터마크(일반 정보 / 커스텀 문구, 한 줄·모서리 배지·날짜 스탬프·서명·반복 5종) · 스트랩(사진 아래 촬영 정보 띠, 화이트·블랙·필름 데이터·미니멀·사진 색 5종) · 프레임(액자처럼, 갤러리 매트·블랙·블러 배경·나무 액자·인스턴트 인화 5종). 설정 › 사진 또는 빠른 설정의 '꾸미기'	Photo marks: none · watermark (basic info / custom text; one line, corner badge, date stamp, signature, tiled) · strap (a strip of shot info under the photo; white, black, film data, minimal, photo colour) · frame (like a picture frame; gallery mat, black, blurred backdrop, wood frame, instant print). Settings › Photo or 'Marks' in quick settings
@@ -512,7 +512,7 @@ P·Av·Tv와 프로 모드의 ISO/셔터 AUTO가 장면 밝기를 계속 따라�
 동영상: 해상도 · 비율 · 프레임을 따로 고릅니다	Video: resolution · aspect ratio · frame rate are chosen separately
 렌즈·비율 전환 때 화면이 튀지 않게, 화면 회전 애니메이션도 더 자연스럽게	No jumps when switching lenses or aspect ratio, and smoother rotation animation
 찍힌 그대로	As it was shot
-RealCam에 오신 걸 환영해요	Welcome to RealCam
+RawEye에 오신 걸 환영해요	Welcome to RawEye
 처음 몇 가지만 골라 주세요. 모두 나중에 설정에서 바꿀 수 있어요	Pick just a few things first. You can change all of them later in Settings
 화면을 탭하면 초점·밝기, 길게 누르면 AE/AF 잠금	Tap the screen for focus & brightness, long-press for AE/AF lock
 두 번 탭하면 전면 ↔ 후면, 두 손가락으로 벌리면 확대	Double-tap for front ↔ back, pinch out to zoom
@@ -520,10 +520,10 @@ RealCam에 오신 걸 환영해요	Welcome to RealCam
 테마	Theme
 촬영 화면의 구성과 설정 화면이 테마마다 달라요. 설정 › 디자인에서 카메라 · 클래식 · 데스크톱 계열까지 {0}가지 중에서 언제든 바꿀 수 있어요.	Each theme has its own camera layout and settings screen. Switch any time in Settings › Design among {0} themes, including camera, classic and desktop styles.
 일반 · 스탠다드	Basic · Standard
-RealCam 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에	RealCam's default layout · summary pill top bar · every feature on screen
-라이트 · RealCam 심플	Light · RealCam Simple
+RawEye 기본 구성 · 요약 알약 상단바 · 필요한 기능이 모두 화면에	RawEye's default layout · summary pill top bar · every feature on screen
+라이트 · RawEye 심플	Light · RawEye Simple
 야간 · 사진 · 동영상만 · 큰 셔터 · 가장 단순하고 가벼운 화면	Night · Photo · Video only · big shutter · the simplest, lightest screen
-프로 · RealCam PRO	Pro · RealCam PRO
+프로 · RawEye PRO	Pro · RawEye PRO
 노출 HUD · 미니 히스토그램 · 눈금 줌 · 항상 다크	Exposure HUD · mini histogram · scale zoom · always dark
 촬영 모드 구성	Shooting modes
 나중에 설정 맨 위 '촬영 모드 구성'에서 바꿀 수 있어요.	You can change this later under 'Shooting modes' at the top of Settings.
@@ -601,15 +601,15 @@ AWB 잠금	AWB lock
 재생	Playback
 필름 보관함	Film archive
 새로 고침	Refresh
-카메라 폰의 RealCam 폴더(DCIM/RealCam)에 사진이 없습니다	No photos in the camera phone's RealCam folder (DCIM/RealCam)
-다른 휴대폰의 RealCam 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.	See and control RealCam on another phone from this device. On the camera phone turn on Settings › RealConnect › Allow RealConnect, and put both devices on the same Wi-Fi (or the camera phone's hotspot).
+카메라 폰의 RawEye 폴더(DCIM/RawEye)에 사진이 없습니다	No photos in the camera phone's RawEye folder (DCIM/RawEye)
+다른 휴대폰의 RawEye 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.	See and control RawEye on another phone from this device. On the camera phone turn on Settings › RealConnect › Allow RealConnect, and put both devices on the same Wi-Fi (or the camera phone's hotspot).
 연결 중…	Connecting…
 최근 연결	Recent connections
 다시 연결	Reconnect
 같은 네트워크의 카메라	Cameras on this network
-찾는 중… 카메라 폰에서 RealCam을 켜 두세요.	Searching… keep RealCam open on the camera phone.
+찾는 중… 카메라 폰에서 RawEye를 켜 두세요.	Searching… keep RawEye open on the camera phone.
 QR 코드로 연결	Connect with a QR code
-카메라 폰의 설정 › RealConnect에 나오는 QR 코드를 이 기기의 RealCam 카메라로 비추고, 화면에 뜨는 '연결'을 누르세요.	Point this device's RealCam camera at the QR code in the camera phone's Settings › RealConnect, then tap 'Connect' on screen.
+카메라 폰의 설정 › RealConnect에 나오는 QR 코드를 이 기기의 RawEye 카메라로 비추고, 화면에 뜨는 '연결'을 누르세요.	Point this device's RawEye camera at the QR code in the camera phone's Settings › RealConnect, then tap 'Connect' on screen.
 카메라로 QR 비추기	Scan QR with the camera
 주소로 직접 연결	Connect by address
 주소 (예: 192.168.0.10)	Address (e.g. 192.168.0.10)
@@ -623,7 +623,7 @@ RealConnect 설정	RealConnect settings
 뒤로	Back
 촬영 모드	Shooting mode
 촬영 모드로 전환	Switch to shooting mode
-이 기기의 카메라로 RealCam을 씁니다 (처음이면 카메라 권한을 묻습니다)	Use RealCam with this device's camera (asks for camera access the first time)
+이 기기의 카메라로 RawEye를 씁니다 (처음이면 카메라 권한을 묻습니다)	Use RawEye with this device's camera (asks for camera access the first time)
 앱을 열면 RealConnect로 시작	Start in RealConnect when the app opens
 이 기기를 다른 폰의 모니터 · 리모컨으로만 쓸 때	When this device is only a monitor and remote for another phone
 연결된 기기	Connected device
@@ -649,7 +649,7 @@ DISP 촬영 정보 · 최근 사진에서는 프리뷰를 받지 않아 배터�
 Wi-Fi가 잠깐 끊겨도 2초 뒤 최대 5번 다시 연결합니다	If Wi-Fi drops briefly, reconnects after 2 s, up to 5 times
 화면 켜짐 유지	Keep screen on
 RealConnect를 쓰는 동안 이 기기의 화면이 꺼지지 않게 합니다	Keeps this device's screen on while using RealConnect
-DISP 버튼 · 촬영 정보 · 최근 사진이 테마에 맞춰 바뀝니다 (이 기기의 RealCam 테마도 함께 바뀝니다)	The DISP button, shot info and recent photos follow the theme (this device's RealCam theme changes too)
+DISP 버튼 · 촬영 정보 · 최근 사진이 테마에 맞춰 바뀝니다 (이 기기의 RawEye 테마도 함께 바뀝니다)	The DISP button, shot info and recent photos follow the theme (this device's RawEye theme changes too)
 프리뷰를 받는 중…	Getting the preview…
 프리뷰가 멈췄습니다 · 카메라 폰 화면이 켜져 있는지 확인하세요	The preview stopped · check that the camera phone's screen is on
  일시정지	 paused
@@ -678,7 +678,7 @@ WB · 초점 방식은 프로 계열 모드에서 바꿀 수 있습니다. 지�
 제{0}장  {1}	Chapter {0}  {1}
 설정  ›  {0}	Settings  ›  {0}
   {0} 스타일 설정으로 보기	  View as {0}-style settings
-  RealCam 일반 설정으로 보기…	  View as plain RealCam settings…
+  RawEye 일반 설정으로 보기…	  View as plain RawEye settings…
 차례	Contents
 SET UP  ·  설정	SET UP
 작은 사용 설명서	Pocket manual
@@ -711,7 +711,7 @@ SET UP  ·  설정	SET UP
 연결 대기 중 · 코드 {0}	Waiting for connection · code {0}
 다크	Dark
  · 시작 애니메이션	 · intro
-휴대폰 (DCIM/RealCam)	Phone (DCIM/RealCam)
+휴대폰 (DCIM/RawEye)	Phone (DCIM/RawEye)
 스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상 · 프로 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다 (돌리면 설명 카드 → 그대로 두거나 화면 탭).	Smart · Basic · Program (P) · Aperture priority (Av) · Shutter priority (Tv) · Pro (M) + Night · Video · Pro video. Turn a mode dial to switch, like a mirrorless or DSLR camera (turning shows an info card → leave it or tap the screen).
 야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밉니다.	Night · Photo · Video · Pro · Pro video. Tap the mode bar above the shutter or swipe it sideways, like a phone's own camera.
  (녹화 중에는 바꿀 수 없습니다)	 (can't be changed while recording)
@@ -726,7 +726,7 @@ JPEG 품질	JPEG quality
 처리	Processing
 이 렌즈: 삼성 카메라 확장 '{0}'로 촬영 (여러 장 합성 + AI 노이즈 제거·디테일). 야간 모드는 '야간' 확장	This lens: shoots with Samsung camera extension '{0}' (multi-frame merge + AI noise reduction and detail). Night mode: 'Night' extension
 을 씁니다.	 in use.
-이 없어 RealCam 야간 합성을 씁니다.	 not available, so RealCam's night merge is used.
+이 없어 RawEye 야간 합성을 씁니다.	 not available, so RawEye's night merge is used.
  셔터 후 처리에 1–3초 걸립니다.	 Processing takes 1–3 s after the shutter.
 이 렌즈는 제조사 AI 처리를 앱에 열어 주지 않습니다 → ISP 노이즈 제거·샤프닝·렌즈 보정을 최고 단계로, 합성 사진은 프레임마다 ISP 노이즈 제거 후 합성합니다.	This lens doesn't open the maker's AI processing to apps → ISP noise reduction, sharpening and lens correction at the highest level; merged photos are denoised by the ISP per frame before merging.
 RAW가 켜져 있으면 제조사 AI 처리를 쓸 수 없습니다(JPEG만 지원) → ISP 최고 단계로 처리합니다.	The maker's AI processing can't be used while RAW is on (JPEG only) → processed at the ISP's highest level.
@@ -760,8 +760,8 @@ QR 코드 인식	QR code scanning
 비우면 촬영 날짜	Empty = date taken
 기기 이름	Device name
 비우면 {0}	Empty = {0}
-RealCam 글자	RealCam wordmark
-띠·액자에 작은 RealCam 글자를 넣습니다	Adds a small RealCam wordmark to the strap or frame
+RawEye 글자	RawEye wordmark
+띠·액자에 작은 RawEye 글자를 넣습니다	Adds a small RawEye wordmark to the strap or frame
 날짜·시간	Date & time
 촬영 날짜와 시각을 함께 적습니다	Also writes the date and time taken
 JPEG 사진에만 적용됩니다 (RAW·동영상은 그대로). 꾸민 사진은 똑바로 세운 방향으로 저장되고, 2600만 화소보다 큰 사진(초고해상도 등)은 가로·세로를 1/2 또는 1/4로 줄여 꾸밉니다.	Applies to JPEG photos only (RAW and video unchanged). Marked photos are saved upright, and photos over 26 MP (ultra-high-res etc.) are scaled to 1/2 or 1/4 per side before marking.
@@ -809,7 +809,7 @@ RGB + 휘도 · 클리핑 경고	RGB + luminance · clipping warning
 AE/AF 잠금 버튼	AE/AF lock button
 화면 왼쪽 버튼으로 마지막에 탭한 곳(처음엔 가운데)에 초점·노출을 고정합니다. 화면을 길게 눌러도 잠깁니다	The button on the left of the screen locks focus and exposure where you last tapped (the centre at first). A long press on the screen locks too
 자동 종료	Auto-off
-아무 조작이 없으면 RealCam을 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다	Closes RealCam when nothing happens, to save battery. It stays open while recording video, running an interval or timer, saving, or with a RealConnect viewer connected
+아무 조작이 없으면 RawEye를 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다	Closes RawEye when nothing happens, to save battery. It stays open while recording video, running an interval or timer, saving, or with a RealConnect viewer connected
 꺼짐	Off
 {0}분	{0} min
  (기본)	 (default)
@@ -836,7 +836,7 @@ AE/AF 잠금 버튼	AE/AF lock button
 셔터 위로 밀기	Slide shutter up
 화면 쪽. 밀어서 줌은 위로 갈수록 확대, 내리면 축소.	Towards the screen. Slide to zoom: further up zooms in, down zooms out.
 셔터음 · 녹화음	Shutter · recording sounds
-이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RealCam이 소리를 재생하지 않습니다.	This device's region recommends a shutter sound (local rules). Off = RealCam plays no sound.
+이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RawEye가 소리를 재생하지 않습니다.	This device's region recommends a shutter sound (local rules). Off = RawEye plays no sound.
 끄면 촬영·녹화 시작/종료 소리를 내지 않습니다	Off = no sound when shooting or starting/stopping recording
 테마별 셔터음	Theme shutter sounds
 지금 스킨: {0} · {1}. 끄면 휴대폰 기본 셔터음.	Current skin: {0} · {1}. Off = the phone's default shutter sound.
@@ -913,7 +913,7 @@ OS 목록에 없는 카메라 ID 0–63을 직접 조회	Queries camera IDs 0–
 라이트 / 다크	Light / dark
 카메라 계열 테마는 항상 다크입니다 (어두운 곳에서 눈부심 없이 쓰는 실제 카메라 화면처럼).	Camera-style themes are always dark (like a real camera screen, no glare in the dark).
 '시스템 따라'는 휴대폰이 다크 모드면 다크, 아니면 라이트를 씁니다.	'Follow system' uses dark when the phone is in dark mode, light otherwise.
-테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RealCam 일반 설정 화면을 볼 수도 있습니다.	Each theme changes not just colours but the camera layout (top bar, zoom, mode picker, shutter, quick menu), the opening animation, shutter sound and the settings frame. The button at the top of Settings shows the plain RealCam settings screen.
+테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RawEye 일반 설정 화면을 볼 수도 있습니다.	Each theme changes not just colours but the camera layout (top bar, zoom, mode picker, shutter, quick menu), the opening animation, shutter sound and the settings frame. The button at the top of Settings shows the plain RawEye settings screen.
 테마 보기	Theme view
 목록	List
 화면 방향	Screen orientation
@@ -922,7 +922,7 @@ OS 목록에 없는 카메라 ID 0–63을 직접 조회	Queries camera IDs 0–
 창도 함께 회전	Turn the window too
 켜면 시스템 캡처·화면 녹화가 폰을 든 방향으로 저장됩니다(버튼이 다 돈 뒤 화면 전체가 한 번 더 돕니다). 끄면 창은 세로에 고정되고 앱 안에서만 돌아 회전이 더 매끄럽지만, 가로로 든 캡처는 옆으로 누워 저장됩니다.	On: system screenshots and screen recordings are saved the way the phone is held (the whole screen turns once more after the buttons finish). Off: the window stays portrait and only the app turns, which is smoother, but sideways screenshots are saved lying on their side.
 '{0}' 테마의 방향	Orientation of the '{0}' theme
-테마마다 따로 기억합니다. 카메라·클래식 테마는 가로, 휴대폰·RealCam·PC 테마와 하프는 세로가 기본입니다.	Remembered per theme. Camera and classic themes default to landscape; phone, RealCam and PC themes and Half to portrait.
+테마마다 따로 기억합니다. 카메라·클래식 테마는 가로, 휴대폰·RawEye·PC 테마와 하프는 세로가 기본입니다.	Remembered per theme. Camera and classic themes default to landscape; phone, RawEye and PC themes and Half to portrait.
 세로	Portrait
 가로	Landscape
 시작	Start
@@ -932,7 +932,7 @@ OS 목록에 없는 카메라 ID 0–63을 직접 조회	Queries camera IDs 0–
 뷰파인더 위에 그려지는 배율 바·수평계·히스토그램은 사진 위에서 잘 보이도록 모든 테마에서 어두운 유리 스타일을 유지합니다.	The zoom bar, level and histogram drawn over the viewfinder keep a dark glass style in every theme so they stay readable over the picture.
 이 폰을 카메라로	This phone as the camera
 RealConnect 허용	Allow RealConnect
-같은 Wi-Fi(또는 이 폰의 핫스폿)에 있는 다른 휴대폰·태블릿의 RealCam이 이 카메라 화면을 보고 촬영·설정을 조작할 수 있습니다. RealCam이 화면에 켜져 있는 동안만 연결을 받습니다.	RealCam on another phone or tablet on the same Wi-Fi (or this phone's hotspot) can see this camera's screen and control shooting and settings. Connections are accepted only while RealCam is on screen.
+같은 Wi-Fi(또는 이 폰의 핫스폿)에 있는 다른 휴대폰·태블릿의 RawEye가 이 카메라 화면을 보고 촬영·설정을 조작할 수 있습니다. RawEye가 화면에 켜져 있는 동안만 연결을 받습니다.	RawEye on another phone or tablet on the same Wi-Fi (or this phone's hotspot) can see this camera's screen and control shooting and settings. Connections are accepted only while RawEye is on screen.
 연결 QR 코드	Connection QR code
 연결 코드	Connection code
 연결됨: {0}	Connected: {0}
@@ -940,29 +940,29 @@ Wi-Fi 또는 핫스폿에 연결되어 있지 않습니다	Not connected to Wi-F
 대기 중 · {0}:{1}	Waiting · {0}:{1}
 코드 · 연결	Code · connection
 새 코드 만들기	New code
-뷰어 기기에서 RealCam → 설정 → RealConnect → '카메라 폰에 연결'을 누르면 같은 네트워크의 카메라가 목록에 뜹니다. 고른 뒤 위 4자리 코드를 넣으세요. 또는 뷰어 기기의 RealCam 카메라로 위 QR 코드를 비추고 '연결'을 누르면 바로 붙습니다.	On the viewer device, tap RealCam → Settings → RealConnect → 'Connect to a camera phone' and cameras on the same network are listed. Pick one and enter the 4-digit code above. Or point the viewer's RealCam camera at the QR code above and tap 'Connect' to join at once.
+뷰어 기기에서 RawEye → 설정 → RealConnect → '카메라 폰에 연결'을 누르면 같은 네트워크의 카메라가 목록에 뜹니다. 고른 뒤 위 4자리 코드를 넣으세요. 또는 뷰어 기기의 RawEye 카메라로 위 QR 코드를 비추고 '연결'을 누르면 바로 붙습니다.	On the viewer device, tap RawEye → Settings → RealConnect → 'Connect to a camera phone' and cameras on the same network are listed. Pick one and enter the 4-digit code above. Or point the viewer's RawEye camera at the QR code above and tap 'Connect' to join at once.
 이 기기를 뷰파인더로	This device as a viewfinder
 카메라 폰에 연결	Connect to a camera phone
-다른 폰의 RealCam 화면을 이 기기에서 보고 셔터·모드·줌·ISO·셔터 스피드·WB·초점 등을 조작합니다. 태블릿은 가로로도 쓸 수 있습니다.	See RealCam on another phone from this device and control shutter, mode, zoom, ISO, shutter speed, WB, focus and more. Tablets work in landscape too.
+다른 폰의 RawEye 화면을 이 기기에서 보고 셔터·모드·줌·ISO·셔터 스피드·WB·초점 등을 조작합니다. 태블릿은 가로로도 쓸 수 있습니다.	See RawEye on another phone from this device and control shutter, mode, zoom, ISO, shutter speed, WB, focus and more. Tablets work in landscape too.
 보안: 로컬 네트워크(사설 주소)에서 오는 연결만 받고, 코드는 네트워크로 보내지 않고 확인만 합니다(틀리면 5번 뒤 1분 차단). 화면 영상과 조작 명령은 암호화하지 않으므로 카페·공항 같은 공용 Wi-Fi에서는 쓰지 말고, 집 Wi-Fi나 이 폰의 핫스폿에서 쓰세요. 연결된 동안에는 배터리와 발열이 늘어납니다.	Security: only connections from the local network (private addresses) are accepted, and the code is only checked, never sent over the network (blocked for 1 min after 5 wrong tries). The screen video and controls are not encrypted, so don't use it on public Wi-Fi like cafés or airports — use home Wi-Fi or this phone's hotspot. Battery use and heat go up while connected.
 촬영 설정 초기화	Reset shooting settings
 사진·동영상·트윅·필터·노출 값(ISO·셔터·조리개·가상 조리개)을 처음 상태로. 프리셋과 앱 설정(테마·보조 기능·저장 위치)은 그대로.	Photo, video, tweak, filter and exposure values (ISO · shutter · aperture · virtual aperture) back to the start. Presets and app settings (theme · assist · save location) stay.
 프리셋 초기화	Reset presets
 직접 만든 필터 프리셋을 지우고 녹화 프리셋을 기본(유튜브 · 릴스/숏츠/틱톡)으로 되돌립니다.	Deletes your own filter presets and returns recording presets to the defaults (YouTube · Reels/Shorts/TikTok).
 모든 설정 초기화	Reset all settings
-RealCam을 처음 설치한 상태로 되돌리고 앱을 다시 시작합니다 (처음 설정 화면이 다시 나옵니다). 찍은 사진·동영상은 지워지지 않습니다.	Returns RealCam to a fresh install and restarts the app (the setup screens come back). Your photos and videos are not deleted.
+RawEye를 처음 설치한 상태로 되돌리고 앱을 다시 시작합니다 (처음 설정 화면이 다시 나옵니다). 찍은 사진·동영상은 지워지지 않습니다.	Returns RawEye to a fresh install and restarts the app (the setup screens come back). Your photos and videos are not deleted.
 모두 초기화	Reset all
 기기 카메라 정보	Device camera info
 되돌릴 수 없습니다. 진행할까요?	This can't be undone. Continue?
 갤러리 버튼	Gallery button
 누르면	Tap
 사진 열기	Open photos
-길게 누르면 마지막 사진을 다른 앱·클라우드로 보냅니다. RealCam 뷰어는 테마마다 모양이 다르고, 이 휴대폰에 RealCam이 저장한 사진(DCIM/RealCam)을 보여 줍니다.	A long press sends the last photo to another app or the cloud. The RealCam viewer looks different per theme and shows the photos RealCam saved on this phone (DCIM/RealCam).
+길게 누르면 마지막 사진을 다른 앱·클라우드로 보냅니다. RawEye 뷰어는 테마마다 모양이 다르고, 이 휴대폰에 RawEye가 저장한 사진(DCIM/RawEye)를 보여 줍니다.	A long press sends the last photo to another app or the cloud. The RawEye viewer looks different per theme and shows the photos RawEye saved on this phone (DCIM/RawEye).
 저장할 곳	Save to
 저장 위치	Save location
-먼저 아래에서 폴더를 고르세요. 그 전에는 휴대폰(DCIM/RealCam)에만 저장됩니다.	Choose a folder below first. Until then, saves go only to the phone (DCIM/RealCam).
-DCIM/RealCam에만 저장합니다 (갤러리에 바로 표시)	Saves only to DCIM/RealCam (shows in the gallery right away)
-DCIM/RealCam에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다	Saves to DCIM/RealCam and copies the same file to the chosen folder
+먼저 아래에서 폴더를 고르세요. 그 전에는 휴대폰(DCIM/RawEye)에만 저장됩니다.	Choose a folder below first. Until then, saves go only to the phone (DCIM/RawEye).
+DCIM/RawEye에만 저장합니다 (갤러리에 바로 표시)	Saves only to DCIM/RawEye (shows in the gallery right away)
+DCIM/RawEye에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다	Saves to DCIM/RawEye and copies the same file to the chosen folder
 선택한 폴더로 옮깁니다. 복사가 확인되면 휴대폰 사본은 지웁니다 (실패하면 휴대폰에 남김)	Moves to the chosen folder. Once the copy is confirmed the phone copy is deleted (kept on the phone if it fails)
 폴더 선택 화면을 열 수 없습니다	Can't open the folder picker
 폴더 선택	Choose folder
@@ -973,9 +973,9 @@ USB 메모리, SD카드, 폴더를 제공하는 클라우드 앱	USB drives, SD 
 클라우드	Cloud
 방금 찍은 사진·영상 보내기	Send the latest photo / video
 Google Drive, OneDrive, Dropbox 등 '보내기'를 받는 앱에 바로 저장 · 촬영 화면에서 갤러리 버튼을 길게 눌러도 됩니다	Saves straight to apps that accept 'Share', like Google Drive, OneDrive or Dropbox · or long-press the gallery button on the camera screen
-자동 백업: RealCam은 DCIM/RealCam에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요.	Auto backup: RealCam saves to DCIM/RealCam, so turn on backup of that folder in apps like Google Photos (device folder backup) or Samsung Cloud / OneDrive gallery sync and shots upload as you take them. For clouds that don't appear in the folder picker, like Google Drive, use this or 'Share'.
+자동 백업: RawEye는 DCIM/RawEye에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요.	Auto backup: RawEye saves to DCIM/RawEye, so turn on backup of that folder in apps like Google Photos (device folder backup) or Samsung Cloud / OneDrive gallery sync and shots upload as you take them. For clouds that don't appear in the folder picker, like Google Drive, use this or 'Share'.
 처리 강도	Processing strength
-RealCam 합성	RealCam merge
+RawEye 합성	RawEye merge
 꾸미기	Marks
 손으로 들면 최대 1/4초 × 15장(약 3초), 폰을 내려놓거나 삼각대에 올리면 자이로가 감지해 최대 1초 × 15장으로 찍습니다.	Handheld: up to 1/4 s × 15 frames (about 3 s). Put the phone down or on a tripod and the gyro notices, shooting up to 1 s × 15 frames.
 직접 설정	Custom
@@ -986,7 +986,7 @@ RealCam 합성	RealCam merge
 비트레이트·톤(Log)은 프로 동영상 모드에서 고릅니다.	Bitrate and tone (Log) are chosen in Pro video mode.
 합성	Merge
 화소	Pixels
-스마트 촬영 모드: AI 처리·합성(8장 이상)·JPEG를 RealCam이 정합니다. 직접 고르려면 P·Av·Tv·M을 쓰세요.	Smart mode: RealCam picks AI processing, merging (8+ frames) and JPEG. To choose yourself, use P · Av · Tv · M.
+스마트 촬영 모드: AI 처리·합성(8장 이상)·JPEG를 RawEye가 정합니다. 직접 고르려면 P·Av·Tv·M을 쓰세요.	Smart mode: RawEye picks AI processing, merging (8+ frames) and JPEG. To choose yourself, use P · Av · Tv · M.
 일반 촬영 모드: 기기 표준 처리 + 합성. 처리 방식(자연스럽게·AI 최대)은 P·Av·Tv·M에서 고릅니다.	Basic mode: device standard processing + merging. Pick the processing (Natural · AI max) in P · Av · Tv · M.
 → {0} (눌러서 고르기)	→ {0} (tap to choose)
   설정 패널	  Settings panel
@@ -1013,7 +1013,7 @@ M월 d일 HH:mm	M/d HH:mm
 과다	Over
 적정	Correct
 부족	Under
-RealCam 고유 디자인 · 기본과 프로	RealCam's own design · basic and pro
+RawEye 고유 디자인 · 기본과 프로	RawEye's own design · basic and pro
 모바일	Mobile
 휴대폰 카메라 앱 구성 · 라이트/다크	Phone camera app layout · light/dark
 카메라	Camera
@@ -1022,8 +1022,8 @@ RealCam 고유 디자인 · 기본과 프로	RealCam's own design · basic and p
 필름 카메라 구성 · 갈색(베이지·세피아) 팔레트 · 라이트/다크	Film camera layout · brown (beige · sepia) palette · light/dark
 데스크톱 운영체제 창 구성 · 라이트/다크	Desktop OS window layout · light/dark
 스탠다드	Standard
-RealCam 고유 구성 · 요약 알약 상단바 · 앰버 포인트	RealCam's own layout · summary pill top bar · amber accent
-RealCam 심플	RealCam Simple
+RawEye 고유 구성 · 요약 알약 상단바 · 앰버 포인트	RawEye's own layout · summary pill top bar · amber accent
+RawEye 심플	RawEye Simple
 꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면	Only the essentials · three modes: Night · Photo · Video · top bar with just flash and settings · big shutter · light screen
 노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · 앰버·시안 포인트 · 항상 다크	Exposure HUD top bar · mini histogram · scale zoom · tap mode bar · amber and cyan accents · always dark
 은하수	Milky Way
@@ -1074,12 +1074,12 @@ DSLR 라이브뷰 · Q 빠른 제어 · 노출 레벨 눈금 · W/T 줌 버튼 �
 리퀴드 글래스 데스크톱 · 떠 있는 유리 캡슐 · 창 신호등 · 유리 독 셔터 · 반투명 사이드바 설정	Liquid glass desktop · floating glass capsules · window traffic lights · glass dock shutter · translucent sidebar settings
 시스템 따라	Follow system
 라이트	Light
-아직 RealCam으로 찍은 사진이 없어 갤러리 앱을 엽니다	No RealCam photos yet, opening the gallery app
+아직 RawEye로 찍은 사진이 없어 갤러리 앱을 엽니다	No RawEye photos yet, opening the gallery app
 갤러리 앱을 열 수 없습니다	Can't open the gallery app
 이 사진을 열 앱이 없어 갤러리 앱을 엽니다	No app can open this photo, opening the gallery app
 삭제했습니다	Deleted
 삭제할 수 없습니다	Can't delete
-RealCam 폴더에 사진이 없습니다	No photos in the RealCam folder
+RawEye 폴더에 사진이 없습니다	No photos in the RawEye folder
 갤러리 앱 열기	Open gallery app
 동영상 재생	Play video
 사진 — {0}	Photo — {0}
@@ -1105,7 +1105,7 @@ JPEG 최대: {0} · 초고해상도: {1} · RAW: {2}	JPEG max: {0} · Ultra-high
 보라	Purple
 분홍	Pink
 앱 언어	App language
-바꾸면 RealCam이 다시 시작됩니다.	RealCam restarts when you change it.
+바꾸면 RawEye가 다시 시작됩니다.	RawEye restarts when you change it.
 휴대폰 설정	Phone setting
 SLR 모드	SLR mode
 옛 SLR처럼 화면에는 촬영 정보만 보이고, 셔터를 꾹 누르는 동안만 실시간 화면이 보입니다. 손을 떼면 찍히고, 누른 채 옆으로 밀면 취소. 노출은 P · Av · Tv · M 중에서 고릅니다.	Like an old SLR: the screen shows only shooting info, and the live picture appears only while you hold the shutter. Let go to shoot; slide sideways while holding to cancel. Exposure: choose P · Av · Tv · M.
@@ -1135,18 +1135,18 @@ SLR 모드(카메라 테마 · 전문 모드)와 스냅샷 모드(클래식 테�
 원형 모드 다이얼(파인드 · 프리즘 · 메탈)에서 모드가 10개일 때 글자가 겹치던 문제 수정	Round mode dial (Find · Prism · Metal): labels no longer overlap with 10 modes
 업데이트	Updates
 새 버전 알림	New version alert
-GitHub의 RealCam 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다.	Checks RealCam's GitHub releases every 6 hours and puts a red dot on the settings button when a new version is out. Nothing about the app or device is sent.
+GitHub의 RawEye 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다.	Checks RawEye's GitHub releases every 6 hours and puts a red dot on the settings button when a new version is out. Nothing about the app or device is sent.
 지금 {0} · 새 버전 {1}	Now {0} · new version {1}
 지금 {0} · 최신 버전입니다	Now {0} · up to date
 지금 {0}	Now {0}
 지금 확인	Check now
-RealCam {0} 업데이트	RealCam {0} update
-새 버전 알림: GitHub에 새 RealCam이 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)	New version alert: when a new RealCam is out on GitHub, the settings button gets a red dot and the top of Settings says so (turn off in Settings › Info; nothing about the device is sent)
+RawEye {0} 업데이트	RawEye {0} update
+새 버전 알림: GitHub에 새 RawEye가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내가 뜹니다 (설정 › 정보에서 끄기, 기기 정보는 보내지 않음)	New version alert: when a new RawEye is out on GitHub, the settings button gets a red dot and the top of Settings says so (turn off in Settings › Info; nothing about the device is sent)
 설치 허용 화면을 열지 못했습니다	Couldn't open the install permission screen
 내려받지 못했습니다. 인터넷 연결을 확인하세요	Download failed. Check your internet connection
 설치를 시작하지 못했습니다	Couldn't start the install
 받은 파일이 올바른 APK가 아닙니다	The downloaded file isn't a valid APK
-받은 파일이 RealCam이 아닙니다	The downloaded file isn't RealCam
+받은 파일이 RawEye가 아닙니다	The downloaded file isn't RawEye
 이미 같거나 더 새 버전이 설치되어 있습니다	The same or a newer version is already installed
 서명이 지금 앱과 달라 설치할 수 없습니다	Signed with a different key than this app, so it can't be installed
 설치 화면을 열지 못했습니다	Couldn't open the install screen
@@ -1160,20 +1160,20 @@ RealCam {0} 업데이트	RealCam {0} update
 다시 시도	Retry
 지금 {0} · 설치를 누르면 받아서 바로 설치합니다	You have {0} · tap Install to download and install it
 지금 {0} · 설치를 누르면 GitHub에서 받을 수 있습니다	You have {0} · tap Install to get it on GitHub
-설정에서 'RealCam 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다	Turn on "Allow from this source" for RealCam, then come back and the install continues
+설정에서 'RawEye 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다	Turn on "Allow from this source" for RawEye, then come back and the install continues
 새 APK 받는 중 · {0} / {1} MB	Downloading the new APK · {0} / {1} MB
 새 APK 받는 중	Downloading the new APK
-받은 파일 확인 중 (RealCam · 같은 서명)	Checking the file (RealCam · same signature)
-설치 화면에서 '업데이트'를 누르세요. 끝나면 RealCam을 다시 여세요	Tap "Update" on the install screen, then open RealCam again
-업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RealCam · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다	Install button for updates: Install in the new-version notice downloads the APK in the app, checks it (RealCam · same signature) and opens Android's install screen. The first time you need to turn on "Allow from this source"
-RealCam 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.	Not available with the RealCam Simple theme. Pick another theme to choose it.
-RealCam 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).	The RealCam Simple theme only uses Basic modes (night · photo · video). Expert modes can be picked with other themes (your choice is kept).
+받은 파일 확인 중 (RawEye · 같은 서명)	Checking the file (RawEye · same signature)
+설치 화면에서 '업데이트'를 누르세요. 끝나면 RawEye를 다시 여세요	Tap "Update" on the install screen, then open RawEye again
+업데이트 설치 버튼: 새 버전 안내의 [설치]를 누르면 앱 안에서 APK를 받아 확인(RawEye · 같은 서명)한 뒤 Android 설치 화면을 엽니다. 처음 한 번은 '이 출처 허용'을 켜야 합니다	Install button for updates: Install in the new-version notice downloads the APK in the app, checks it (RawEye · same signature) and opens Android's install screen. The first time you need to turn on "Allow from this source"
+RawEye 심플 테마에서는 쓸 수 없습니다. 다른 테마를 고르면 선택할 수 있어요.	Not available with the RawEye Simple theme. Pick another theme to choose it.
+RawEye 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).	The RawEye Simple theme only uses Basic modes (night · photo · video). Expert modes can be picked with other themes (your choice is kept).
 화각 프레임 	Frame line 
 노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크	Exposure HUD top bar · mini histogram · scale zoom · tap mode bar · SLR mode · amber and cyan accents · always dark
 레인지파인더 하이엔드 · 빨간 점 · 흰 글씨 정보 줄 · 디지털 줌은 넓은 화면 위 28·35·50·75 화각 프레임선 · 노출계 ▶●◀ · FAV 즐겨찾기 메뉴	High-end rangefinder · red dot · white info line · digital zoom as 28·35·50·75 frame lines over the full view · ▶●◀ meter · FAV menu
 엑스퍼트 테마의 디지털 줌: 35 · 50mm처럼 렌즈를 잘라 쓰는 줌은 화면을 넓은 화각 그대로 두고 흰 화각 프레임선(바깥은 어둡게, 모서리에 mm)으로 찍힐 범위를 보여 줍니다. 사진은 그 화각으로 찍히고, 망원 렌즈가 맡는 75mm는 그대로 확대됩니다	Expert theme digital zoom: crop zooms such as 35 · 50mm keep the screen at the full view and show a white frame line (outside dimmed, mm in the corner) for what the photo will hold. The photo is taken at that focal length; 75mm, which the telephoto lens covers, still zooms the picture
-RealCam PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)	SLR mode is now available on the RealCam PRO theme too (Expert modes)
-RealCam 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다	Expert modes cannot be picked on the RealCam Simple theme. Switch to another theme and your choice comes back
+RawEye PRO 테마에서도 SLR 모드를 쓸 수 있습니다 (전문 모드)	SLR mode is now available on the RawEye PRO theme too (Expert modes)
+RawEye 심플 테마에서는 전문 모드를 고를 수 없습니다. 다른 테마로 바꾸면 고른 구성이 그대로 돌아옵니다	Expert modes cannot be picked on the RawEye Simple theme. Switch to another theme and your choice comes back
 화각 키가 정확한 초점 거리로 갑니다 (50을 누르면 51mm가 되던 문제 수정)	Focal length keys land on the exact focal length (fixed 50 going to 51mm)
 새 필름 · {0}장	New film · {0} shots
 필름을 갈아주세요	Please change the film
@@ -1225,7 +1225,7 @@ ADV 스위치를 끝까지 미세요	Push the ADV switch to the end
 스냅샷 모드 강제 사용	Force Snapshot mode
 스냅샷이 없는 테마에도 스냅샷 모드(촬영 정보만 보이다가 셔터를 누르고 있는 동안만 화면이 보이는 자동 노출 모드)를 넣습니다. 일반·전문 세트 모두. 카메라 테마 계열은 스냅샷을 쓸 수 없습니다.	Adds Snapshot mode (automatic exposure; the screen shows shooting info and the live picture only while you hold the shutter) to themes without it, in both mode sets. Camera-family themes cannot use Snapshot.
 SLR 모드 강제 사용	Force SLR mode
-SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RealCam 심플은 전문 세트가 없어 쓸 수 없습니다.	Adds SLR mode (P · Av · Tv · M) to the Expert set of themes without it. Classic-family themes cannot use SLR, and RealCam Simple has no Expert set.
+SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RawEye 심플은 전문 세트가 없어 쓸 수 없습니다.	Adds SLR mode (P · Av · Tv · M) to the Expert set of themes without it. Classic-family themes cannot use SLR, and RawEye Simple has no Expert set.
 지금 테마 '{0}': 	Current theme '{0}': 
 스냅샷 	Snapshot 
 기본 포함	built in
@@ -1276,14 +1276,14 @@ SLR 불가 (전문 세트 없음)	no SLR (no Expert set)
 새 테마: 미라지 클래식 · 아틀리에 (Claude Edition)	New themes: Mirage Classic and Atelier (Claude Edition)
 '기본' 탭이 있는 설정 화면에도 새 버전 안내가 나오고, SLR · 스냅샷 정보 화면의 ISO가 더 이상 잘리지 않습니다	Settings screens with a Basic tab show the new-version notice too, and ISO no longer gets cut off on the SLR / Snapshot info screen
 모드 다이얼을 빠르게 돌려 야간 · 스마트 모드를 지나칠 때 앱이 꺼지던 문제를 고쳤습니다 (제조사 AI 처리 세션)	Fixed a crash when turning the mode dial quickly past Night or Smart (the maker's AI processing session)
-{0}의 RealCam({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on {0} ({1}) is older than on this phone ({2}). Get the latest version there in Settings › About › Update.
+{0}의 RawEye({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RawEye on {0} ({1}) is older than on this phone ({2}). Get the latest version there in Settings › About › Update.
 1.0.4 이하	1.0.4 or older
-이 휴대폰의 RealCam({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.	RealCam on this phone ({0}) is older than on {1} ({2}). Get the latest version in Settings › About › Update.
-카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on the camera phone ({0}) is older than on this device ({1}). Get the latest version there in Settings › About › Update.
-이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.	RealCam on this device ({0}) is older than on the camera phone ({1}). Update to the latest version.
-카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RealCam on the camera phone ({0}) is too old to connect to this device ({1}). Get the latest version there in Settings › About › Update.
-이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RealCam을 최신 버전으로 업데이트하세요.	RealCam on this device ({0}) is too old to connect to the camera phone ({1}). Update RealCam on this device to the latest version.
-RealConnect: 두 기기의 RealCam 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다	RealConnect tells you which device to update when the two run different RealCam versions
+이 휴대폰의 RawEye({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.	RawEye on this phone ({0}) is older than on {1} ({2}). Get the latest version in Settings › About › Update.
+카메라 폰의 RawEye({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RawEye on the camera phone ({0}) is older than on this device ({1}). Get the latest version there in Settings › About › Update.
+이 기기의 RawEye({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.	RawEye on this device ({0}) is older than on the camera phone ({1}). Update to the latest version.
+카메라 폰의 RawEye({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.	RawEye on the camera phone ({0}) is too old to connect to this device ({1}). Get the latest version there in Settings › About › Update.
+이 기기의 RawEye({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RawEye를 최신 버전으로 업데이트하세요.	RawEye on this device ({0}) is too old to connect to the camera phone ({1}). Update RawEye on this device to the latest version.
+RealConnect: 두 기기의 RawEye 버전이 다르면 어느 기기를 업데이트해야 하는지 알려 줍니다	RealConnect tells you which device to update when the two run different RawEye versions
 실험실 · {0}	Labs · {0}
 정보 · 업데이트	About · Update
 실험 중인 기능입니다. 모두 처음에 꺼져 있고 이 기기(뷰어)에서만 동작합니다. 받은 프리뷰로 계산하므로 실제 사진보다 거칠 수 있고, 카메라 폰의 사진에는 영향이 없습니다.	Experimental features. All start off and run only on this device (the viewer). They work from the received preview, so they can be rougher than the real photo, and they never change the camera phone's photos.
@@ -1314,7 +1314,7 @@ RealConnect: 두 기기의 RealCam 버전이 다르면 어느 기기를 업데�
 6시간마다 GitHub의 최신 릴리스를 확인합니다. 기기 정보는 보내지 않습니다	Checks GitHub's latest release every 6 hours. No device information is sent
 연결된 카메라	Connected camera
 이 기기와 같은 버전입니다	Same version as this device
-RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요.	RealConnect works best when both devices run the same RealCam version. If they differ, update the older one.
+RealConnect는 두 기기의 RawEye 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요.	RealConnect works best when both devices run the same RawEye version. If they differ, update the older one.
 ■ 인터벌 {0}장	■ Interval {0}
 인터벌 {0}초	Interval {0}s
 RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌 촬영 (모두 기본 꺼짐)	RealConnect viewer settings get [Labs] and [About · Update] tabs: focus peaking, zebra, histogram, grid, mirror view, pinch zoom, vibrate on disconnect, remote interval shooting (all off by default)
@@ -1326,7 +1326,7 @@ RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커
 마이크를 열 수 없어 소리로 촬영을 쓸 수 없습니다	The microphone could not be opened, so Sound shutter cannot be used
 발열 경고	Heat warning
 블루투스 리모컨 · 이어폰 버튼	Bluetooth remotes · earphone buttons
-블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings (remotes that send volume keys follow the volume key setting above). A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RealCam is in front.
+블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RawEye가 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings (remotes that send volume keys follow the volume key setting above). A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RawEye is in front.
 사진 모드에서 박수 · 큰 소리가 나면 셔터를 누릅니다(3초에 한 번). 듣는 동안 마이크를 쓰므로 상단에 마이크 표시가 켜지고 배터리를 조금 더 씁니다. 소리는 녹음 · 저장하지 않습니다. 시끄러운 곳에서는 잘못 찍힐 수 있습니다.	In the photo modes a clap or loud sound presses the shutter (at most once every 3 s). It listens with the microphone, so the mic indicator lights up and it uses a little more battery. Nothing is recorded or saved. In noisy places it may fire by mistake.
 새 실험	New experiments
 셔터를 누르면 자이로 센서로 휴대폰이 멈추기를 기다렸다가(최대 3초) 찍습니다. 손떨림 사진이 줄어듭니다. 기다리는 동안 셔터를 다시 누르면 취소. 볼륨 키 · 리모컨 촬영에도 적용되고, 타이머 · 인터벌 · 동영상은 제외.	After the shutter is pressed, waits (up to 3 s) until the gyroscope says the phone is still, then shoots: fewer shaky photos. Press the shutter again while waiting to cancel. Also applies to volume key and remote shots; not to the timer, interval or video.
@@ -1365,15 +1365,15 @@ RealConnect 뷰어 설정에 [실험실] · [정보 · 업데이트] 탭: 포커
 촬영자 · 저작권 정보를 JPEG의 EXIF에 넣을 수 있습니다(설정 › 사진)	Artist and copyright can be written into the EXIF of JPEGs (Settings › Photo)
 실험실 새 기능 (모두 기본 꺼짐): 흔들림이 멈추면 촬영 · 소리로 촬영 · 인터벌 중 화면 어둡게	New in Labs (all off by default): shoot when steady · sound shutter · dim screen during interval
 30초 안에 발열로 성능이 제한될 수 있습니다. 녹화가 끊기기 전에 잠시 식혀 주세요	The phone may slow down from heat within 30 seconds. Let it cool for a moment before the recording stutters
-RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다.	If RealCam is force-closed the values can stay at 0 (put back the next time RealCam opens or closes). Meanwhile other apps also switch windows without animation. Always turn this off before uninstalling RealCam: once removed, the app cannot put them back.
-RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요.	While RealCam is on screen, system window and transition animations are off, so the gallery, share sheet, permission dialogs and keyboard open at once. Your values come back when you leave. ⚠ Changes system settings · needs an adb grant from a PC.
-RealCam이 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다.	While RealCam is on screen, only its window runs at full brightness, so framing and focus stay visible in sunlight. The phone's brightness setting is not changed and returns when you leave. Uses more battery and heat; when the phone gets hot (severe), it drops back to normal brightness by itself.
-Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.	Sets Settings.Global › window_animation_scale (window animation scale) · transition_animation_scale (transition animation scale) to 0 only while RealCam is on screen. Now: {0} · {1}. The previous values are saved and written back exactly when you leave RealCam or turn this off.
+RawEye가 강제 종료되면 0으로 남을 수 있습니다(다음에 RawEye를 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RawEye를 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다.	If RawEye is force-closed the values can stay at 0 (put back the next time RawEye opens or closes). Meanwhile other apps also switch windows without animation. Always turn this off before uninstalling RawEye: once removed, the app cannot put them back.
+RawEye가 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요.	While RawEye is on screen, system window and transition animations are off, so the gallery, share sheet, permission dialogs and keyboard open at once. Your values come back when you leave. ⚠ Changes system settings · needs an adb grant from a PC.
+RawEye가 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다.	While RawEye is on screen, only its window runs at full brightness, so framing and focus stay visible in sunlight. The phone's brightness setting is not changed and returns when you leave. Uses more battery and heat; when the phone gets hot (severe), it drops back to normal brightness by itself.
+Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RawEye가 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RawEye를 나가거나 이 기능을 끄면 그대로 되돌립니다.	Sets Settings.Global › window_animation_scale (window animation scale) · transition_animation_scale (transition animation scale) to 0 only while RawEye is on screen. Now: {0} · {1}. The previous values are saved and written back exactly when you leave RawEye or turn this off.
 권한 화면 열기	Open permission screen
 녹화 중 방해 금지	Do Not Disturb while recording
 녹화 중 성능 유지 · 발열 예보	Sustained performance · heat forecast while recording
-녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다.	You may miss notifications and calls that arrive during a recording (except your exceptions). If RealCam is force-closed while recording, Do Not Disturb can stay on (put back the next time RealCam opens or closes). If you change Do Not Disturb yourself during a recording, your choice is kept and not reverted.
-녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다.	Automatically when the recording stops · turn this switch off · Labs › Revert all · turn Do Not Disturb off in the quick settings panel. Take the permission back by turning RealCam off under Settings › Notifications › Do Not Disturb access.
+녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RawEye가 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RawEye를 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다.	You may miss notifications and calls that arrive during a recording (except your exceptions). If RawEye is force-closed while recording, Do Not Disturb can stay on (put back the next time RawEye opens or closes). If you change Do Not Disturb yourself during a recording, your choice is kept and not reverted.
+녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RawEye를 끄면 거둡니다.	Automatically when the recording stops · turn this switch off · Labs › Revert all · turn Do Not Disturb off in the quick settings panel. Take the permission back by turning RawEye off under Settings › Notifications › Do Not Disturb access.
 녹화하는 동안 Android에 '지속 성능 모드'를 요청해 CPU · GPU를 최고 속도 대신 오래 버틸 수 있는 속도로 고정합니다. 긴 녹화에서 열 때문에 갑자기 느려지며 프레임이 끊기는 일이 줄어듭니다. 10초마다 발열 예보를 보고 30초 안에 성능 제한이 예상되면 알려 줍니다. 녹화가 끝나거나 앱을 나가면 저절로 풀리고, 바뀌어 남는 설정은 없습니다.	While recording, asks Android for 'sustained performance mode', holding the CPU and GPU at a speed they can keep up instead of peak speed, so long recordings are less likely to slow down suddenly from heat and drop frames. Every 10 s it reads the thermal forecast and warns when throttling is expected within 30 s. Released by itself when the recording ends or you leave; no setting stays changed.
 녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요.	Turns on Do Not Disturb (priority only) just while recording, so notification sounds, vibration and pop-ups stay out of the video and its sound. Back to normal when the recording ends. ⚠ Changes system settings · needs Do Not Disturb access.
 되돌리기	Revert
@@ -1383,13 +1383,13 @@ Settings.Global › window_animation_scale(창 애니메이션 배율) · transi
 모두 되돌리기	Revert all
 바꾸는 값	What changes
 방해 금지 (원래: 모두 허용, 녹화가 끝나면 되돌림)	Do Not Disturb (was: allow all, restored when the recording ends)
-방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.	To change Do Not Disturb, RealCam needs Do Not Disturb access. Open the system screen with the button below, allow RealCam and come back.
+방해 금지를 바꾸려면 RawEye에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RawEye를 허용하고 돌아오세요.	To change Do Not Disturb, RawEye needs Do Not Disturb access. Open the system screen with the button below, allow RawEye and come back.
 뷰파인더 최대 밝기	Max viewfinder brightness
 생길 수 있는 문제	Possible problems
 시스템 값을 모두 원래대로 되돌렸습니다	All system values are back to what they were
 시스템 설정을 바꾸는 실험입니다	This experiment changes system settings
 시스템 튜닝	System tuning
-시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RealCam이 저장해 둔 원래 값을 그대로 써 넣습니다.	Turns the system tuning, brightness and performance experiments off and writes back the original values RealCam saved.
+시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RawEye가 저장해 둔 원래 값을 그대로 써 넣습니다.	Turns the system tuning, brightness and performance experiments off and writes back the original values RawEye saved.
 알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.	Switches the notification policy (NotificationManager) Do Not Disturb filter from 'allow all' (INTERRUPTION_FILTER_ALL) to 'priority only' (INTERRUPTION_FILTER_PRIORITY) only while recording. Your Do Not Disturb exceptions (starred contacts, alarms…) still apply. If Do Not Disturb is already on, nothing is touched. The previous state is saved and put back when the recording stops.
 애니메이션 배율 (원래 값 {0} · {1} 보관 중)	animation scales (originals {0} · {1} saved)
 이 기능은 보안 설정 쓰기 권한(WRITE_SECURE_SETTINGS)이 필요하고, Android는 이 권한을 앱 화면에서 줄 수 없습니다. USB 디버깅을 켠 휴대폰을 PC에 연결해 아래 명령을 한 번 실행한 뒤 다시 켜 주세요. 권한을 거두려면 grant 대신 revoke.	This needs the permission to write secure settings (WRITE_SECURE_SETTINGS), which Android cannot grant from an app screen. Connect the phone with USB debugging on to a PC, run the command below once, then turn this on again. To take it back, use revoke instead of grant.
@@ -1398,24 +1398,24 @@ Settings.Global › window_animation_scale(창 애니메이션 배율) · transi
 이 휴대폰은 지속 성능 모드를 지원하지 않아 발열 예보만 동작합니다	This phone does not support sustained performance mode; only the heat forecast works
 이해했고 켭니다	I understand, turn on
 일부 값을 되돌리지 못했습니다. 실험실의 안내대로 직접 되돌려 주세요	Some values could not be put back. Undo them by hand as described in Labs
-지금 RealCam이 바꿔 둔 시스템 값: {0}	System values RealCam has changed now: {0}
-지금 RealCam이 바꿔 둔 시스템 값: 없음	System values RealCam has changed now: none
+지금 RawEye가 바꿔 둔 시스템 값: {0}	System values RawEye has changed now: {0}
+지금 RawEye가 바꿔 둔 시스템 값: 없음	System values RawEye has changed now: none
 필요한 권한	Permission needed
 화면 전환 애니메이션 끄기	Turn off screen transition animations
-휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RealCam을 지우기 전에는 아래 '모두 되돌리기'를 누르세요.	Experiments that change phone system settings for a while to help shooting. Turning one on shows what it changes; the previous values are saved and written back exactly when it is turned off. Press 'Revert all' below before uninstalling RealCam.
+휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RawEye를 지우기 전에는 아래 '모두 되돌리기'를 누르세요.	Experiments that change phone system settings for a while to help shooting. Turning one on shows what it changes; the previous values are saved and written back exactly when it is turned off. Press 'Revert all' below before uninstalling RawEye.
 실험실 › 시스템 튜닝 (모두 기본 꺼짐, 켤 때 경고 · 원래 값 백업): 화면 전환 애니메이션 끄기 · 녹화 중 방해 금지	Labs › System tuning (all off by default, warning when turned on, original values backed up): turn off screen transition animations · Do Not Disturb while recording
 실험실 새 기능: 뷰파인더 최대 밝기 · 녹화 중 성능 유지 · 발열 예보	New in Labs: max viewfinder brightness · sustained performance · heat forecast while recording
-실험실 › 모두 되돌리기: RealCam이 바꾼 시스템 값을 한 번에 원래대로	Labs › Revert all: every system value RealCam changed back at once
+실험실 › 모두 되돌리기: RawEye가 바꾼 시스템 값을 한 번에 원래대로	Labs › Revert all: every system value RawEye changed back at once
 60fps는 움직임이 부드럽고, 30fps는 파일이 작고 어두운 곳에 강해요.	60 fps moves more smoothly; 30 fps makes smaller files and copes better with low light.
-RealCam 창만 최대 밝기로(휴대폰 밝기 설정은 그대로). 배터리 · 발열이 늘어요.	Only RealCam's window at full brightness (the phone's brightness setting is untouched). Uses more battery and heat.
-RealCam은 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상은 휴대폰의 DCIM/RealCam(또는 고른 폴더)에만 저장되고 어디로도 보내지 않아요.	RealCam uses these permissions on this device only. Photos and videos are saved only to DCIM/RealCam on the phone (or the folder you pick) and are not sent anywhere.
+RawEye 창만 최대 밝기로(휴대폰 밝기 설정은 그대로). 배터리 · 발열이 늘어요.	Only RawEye's window at full brightness (the phone's brightness setting is untouched). Uses more battery and heat.
+RawEye는 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상은 휴대폰의 DCIM/RawEye(또는 고른 폴더)에만 저장되고 어디로도 보내지 않아요.	RawEye uses these permissions on this device only. Photos and videos are saved only to DCIM/RawEye on the phone (or the folder you pick) and are not sent anywhere.
 {0}개 켜짐	{0} on
 고른 폴더 없음	No folder picked
 권한	Permissions
-기본은 휴대폰의 DCIM/RealCam이라 갤러리에 바로 보여요. USB 메모리 · SD카드 · 폴더를 제공하는 클라우드 앱에 복사하거나 옮길 수도 있어요.	By default photos go to DCIM/RealCam on the phone and show up in the gallery at once. They can also be copied or moved to a USB stick, an SD card or a cloud app that offers folders.
+기본은 휴대폰의 DCIM/RawEye라 갤러리에 바로 보여요. USB 메모리 · SD카드 · 폴더를 제공하는 클라우드 앱에 복사하거나 옮길 수도 있어요.	By default photos go to DCIM/RawEye on the phone and show up in the gallery at once. They can also be copied or moved to a USB stick, an SD card or a cloud app that offers folders.
 긴 녹화에서 열 때문에 갑자기 느려지는 일을 줄이고, 성능 제한이 예상되면 알려 줍니다.	Fewer sudden heat slow-downs in long recordings, and a warning when throttling is expected.
 논리 카메라 안의 초광각 · 망원 센서를 따로 열어 렌즈 목록에서 직접 고를 수 있어요. 설정 › 실험실 › 제한 해제에서 바꿀 수 있어요.	The ultra-wide and telephoto sensors inside the logical camera can be opened on their own and picked straight from the lens list. Change it later in Settings › Labs › Unlock.
-다른 휴대폰 · 태블릿의 RealCam을 이 카메라의 모니터와 리모컨으로 쓸 수 있어요 (같은 Wi-Fi · 핫스폿, 4자리 코드나 QR로 연결). 설정 › RealConnect에서 켭니다.	RealCam on another phone or tablet can be this camera's monitor and remote (same Wi-Fi or hotspot, connect with a 4-digit code or QR). Turn it on in Settings › RealConnect.
+다른 휴대폰 · 태블릿의 RawEye를 이 카메라의 모니터와 리모컨으로 쓸 수 있어요 (같은 Wi-Fi · 핫스폿, 4자리 코드나 QR로 연결). 설정 › RealConnect에서 켭니다.	RawEye on another phone or tablet can be this camera's monitor and remote (same Wi-Fi or hotspot, connect with a 4-digit code or QR). Turn it on in Settings › RealConnect.
 동영상 모드의 기본 화질이에요. 코덱 · 비트레이트 · 10-bit HDR · 손떨림 보정 · 녹화 프리셋은 설정 › 동영상에서.	The video mode's default quality. Codec, bitrate, 10-bit HDR, stabilization and recording presets are in Settings › Video.
 동영상 화질	Video quality
 동영상의 소리를 녹음합니다. 실험실의 '소리로 촬영'도 마이크로 듣습니다(녹음 · 저장하지 않음). 허용하지 않아도 사진은 찍을 수 있어요.	Records the sound of videos. The 'Sound shutter' lab also listens with the mic (nothing is recorded or saved). Photos work without it.
@@ -1427,16 +1427,16 @@ RealCam은 아래 권한을 이 기기 안에서만 씁니다. 사진 · 영상�
 모두 나중에 설정에서 바꿀 수 있고, 이 안내는 설정 › 처음 설정 다시로 언제든 다시 열 수 있어요	Everything can be changed later in Settings, and this setup opens again any time from Settings › Run setup again
 모두 설정에서 언제든 바꿀 수 있어요. 이 안내는 설정 › 디자인 › 시작 또는 설정 › 정보의 '처음 설정 다시'로 다시 열 수 있어요.	Everything can be changed in Settings at any time. Open this setup again with 'Run setup again' in Settings › Design › Start or Settings › About.
 모두 처음에는 꺼져 있어요. 그대로 두고 넘어가도 됩니다.	All of them start off. You can leave them as they are.
-바꾸면 RealCam이 새 언어로 다시 시작하고 이 단계로 돌아옵니다.	Changing it restarts RealCam in the new language and comes back to this step.
+바꾸면 RawEye가 새 언어로 다시 시작하고 이 단계로 돌아옵니다.	Changing it restarts RawEye in the new language and comes back to this step.
 보정용 DNG 원본과 JPEG를 함께 저장합니다. 파일이 크고, 필터 · 꾸미기는 JPEG에만 들어갑니다.	Saves a DNG original for editing together with a JPEG. Files are large; filters and photo marks go into the JPEG only.
 볼륨 키	Volume keys
 볼륨 키를 보내는 리모컨도 이 설정을 따릅니다. 위 · 아래를 따로 정하려면 설정 › 촬영 보조.	Remotes that send volume keys follow this too. To set up and down separately, go to Settings › Assist.
-블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings. A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RealCam is in front.
+블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다. 반셔터(초점) 키는 초점 · 노출을 잠급니다. 켜 두면 RawEye가 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다.	Bluetooth shutter remotes, selfie sticks and the play/pause button of earphones take photos and start/stop recordings. A half-press (focus) key locks focus and exposure. While on, the music play button is the shutter whenever RawEye is in front.
 사진 · 동영상에 위치 저장	Save location in photos and videos
 사진 모드에서 박수 · 큰 소리로 셔터를 누릅니다(마이크 사용, 녹음하지 않음).	A clap or loud sound presses the shutter in the photo modes (uses the mic, nothing is recorded).
 사진 형식	Photo format
 사진 형식 · 셔터음	Photo format · shutter sound
-사진과 동영상을 찍습니다. RealCam을 쓰려면 꼭 필요해요.	Takes photos and videos. RealCam needs it.
+사진과 동영상을 찍습니다. RawEye를 쓰려면 꼭 필요해요.	Takes photos and videos. RawEye needs it.
 사진을 어떤 파일로 저장할지 고릅니다. 화면비 · 화질 · 초고해상도는 설정 › 사진에서.	Choose the file type photos are saved as. Aspect ratio, quality and full-resolution mode are in Settings › Photo.
 설정에서 허용	Allow in Settings
 센서 그대로의 DNG만 저장합니다. 보정 앱에서 현상해야 하고, 필터 · 꾸미기는 들어가지 않습니다.	Saves only the sensor's DNG. It needs developing in an editing app; filters and photo marks are not applied.
@@ -1513,7 +1513,7 @@ LUT 없음	No LUT
 파일 선택 화면을 열 수 없습니다	The file picker could not be opened
 녹화에 입히기	Bake into clip
 이 LUT 삭제	Delete this LUT
-.cube 파일을 불러와 동영상 화면에 색을 입혀 봅니다. Log로 찍을 때는 'RealCam Log → Rec.709'로 보통 화면처럼 볼 수 있습니다.	Import a .cube file to preview its colours in the video modes. When filming in Log, 'RealCam Log → Rec.709' shows a normal-looking picture.
+.cube 파일을 불러와 동영상 화면에 색을 입혀 봅니다. Log로 찍을 때는 'RawEye Log → Rec.709'로 보통 화면처럼 볼 수 있습니다.	Import a .cube file to preview its colours in the video modes. When filming in Log, 'RawEye Log → Rec.709' shows a normal-looking picture.
 10-bit HDR과 슬로 모션에는 LUT를 입힐 수 없어 화면에만 보입니다.	A LUT cannot be baked into 10-bit HDR or slow motion, so it only shows on screen.
 보이는 색 그대로 녹화합니다.	Records the colours you see.
 화면에만 입히고, 녹화 파일은 원래 색으로 남깁니다.	Only on screen; the recorded file keeps its original colours.
@@ -1562,10 +1562,10 @@ LUT 세기	LUT strength
 알림바 숨기기 · 내비게이션 바 숨기기를 따로 켜고 끕니다 (설정 › 디자인 › 시스템 바). 기본은 지금까지처럼 둘 다 숨김이고, 보이게 하면 단추가 바와 카메라 구멍을 피해 자리를 잡습니다	Hide the status bar and the navigation bar separately (Settings › Design › System bars). Both stay hidden by default; when shown, the buttons keep clear of the bars and the camera hole
 프로 동영상 셔터 위 도구 줄: 화면 보조(폴스 컬러 · 안전 영역 · 격자 5종 · 피킹 색 · 상태 표시) · LUT(.cube) · 오디오 미터와 녹음 음량 · 초점과 줌을 두 지점 사이로 부드럽게 이동	Tool row above the pro-video shutter: monitoring (false colour · safe area · five grids · peaking colours · status) · LUTs (.cube) · audio meter and recording level · smooth focus and zoom moves between two points
 셔터 각도, 슬로 모션(렌즈가 빠른 프레임을 열어 줄 때) · 타임랩스, 비트레이트 직접 입력, 타임코드. 새 기능은 모두 꺼진 채로 시작하고 기존 설정과 프리셋은 그대로입니다	Shutter angle, slow motion (where the lens opens fast frame rates) · time-lapse, custom bitrate and timecode. Everything new starts switched off; your settings and presets stay as they are
-잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다	Use on the lock screen (Settings › Shooting assist › Lock screen, off by default): open RealCam and take photos and videos while the phone stays locked. A Quick Settings tile opens it, and the settings page explains the other ways
+잠금 화면에서 쓰기 (설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 빠른 설정 타일로 열 수 있고, 여는 방법은 설정에 안내가 있습니다	Use on the lock screen (Settings › Shooting assist › Lock screen, off by default): open RawEye and take photos and videos while the phone stays locked. A Quick Settings tile opens it, and the settings page explains the other ways
 잠긴 동안에는 이번에 찍은 것만 보입니다. 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금 해제를 먼저 묻고, 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다	While locked you only see what you just shot. Older photos, sharing, settings, RealConnect and links ask for the unlock first; when the screen turns off, the camera closes and the list is cleared
 녹화를 마친 뒤 잠금을 해제해 주세요	Finish recording first, then unlock
-카메라 권한이 아직 없습니다.\n휴대폰 잠금을 해제한 뒤 권한을 허용하면 잠금 화면에서도 찍을 수 있습니다.	RealCam has no camera permission yet.\nUnlock the phone and allow it, and you can shoot from the lock screen too.
+카메라 권한이 아직 없습니다.\n휴대폰 잠금을 해제한 뒤 권한을 허용하면 잠금 화면에서도 찍을 수 있습니다.	RawEye has no camera permission yet.\nUnlock the phone and allow it, and you can shoot from the lock screen too.
 잠금 해제하고 허용	Unlock and allow
 이번에 찍은 사진이 없습니다	Nothing shot this time yet
 잠금 해제하고 모두 보기	Unlock to see all
@@ -1575,9 +1575,14 @@ LUT 세기	LUT strength
 잠금 화면에서 쓰기	Use on the lock screen
 여는 방법	How to open it
 빠른 설정에 타일 추가	Add Quick Settings tile
-빠른 설정에 RealCam 타일이 있습니다	The RealCam tile is in Quick Settings
+빠른 설정에 RawEye 타일이 있습니다	The RawEye tile is in Quick Settings
 타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다	Tile not added. You can also add it from the Quick Settings edit screen
-휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)	Open RealCam and take photos and videos while the phone stays locked. You only see what you just shot; older photos, sharing, settings, RealConnect and links need the unlock. When the screen turns off, the camera closes and the list is cleared (the files stay)
-빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RealCam 타일을 누릅니다. 아래 단추로 타일을 추가하세요.	Quick Settings tile: on the lock screen, swipe down from the top and tap the RealCam tile. Add the tile with the button below.
-전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RealCam으로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다.	Power (side) button twice: if your phone lets you pick the app it opens, change it to RealCam. On a Galaxy it is under Settings › Advanced features › Side button › Double press. Whether it opens straight over the lock screen depends on the phone.
-잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RealCam으로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RealCam과 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다.	Camera shortcut on the lock screen: where the maker has fixed it to its own camera, it cannot be changed to RealCam. On phones that ask which camera to use, unlock once and pick RealCam and 'Always'; after that, pressing power twice opens it straight over the lock screen too.
+휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)	Open RawEye and take photos and videos while the phone stays locked. You only see what you just shot; older photos, sharing, settings, RealConnect and links need the unlock. When the screen turns off, the camera closes and the list is cleared (the files stay)
+빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RawEye 타일을 누릅니다. 아래 단추로 타일을 추가하세요.	Quick Settings tile: on the lock screen, swipe down from the top and tap the RawEye tile. Add the tile with the button below.
+전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RawEye로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다.	Power (side) button twice: if your phone lets you pick the app it opens, change it to RawEye. On a Galaxy it is under Settings › Advanced features › Side button › Double press. Whether it opens straight over the lock screen depends on the phone.
+잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RawEye로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RawEye와 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다.	Camera shortcut on the lock screen: where the maker has fixed it to its own camera, it cannot be changed to RawEye. On phones that ask which camera to use, unlock once and pick RawEye and 'Always'; after that, pressing power twice opens it straight over the lock screen too.
+업데이트한 뒤 다시 켜기	Reopen after updating
+새 버전을 설치한 뒤 RawEye 를 다시 엽니다. 막히면 알림으로 알려 줍니다	Opens RawEye again after a new version is installed. You get a notification if Android blocks it
+이름이 RawEye로 바뀌었습니다 (옛 이름 RealCam). 설정과 기록, 찍은 사진과 앨범, 필터와 프리셋 코드는 그대로 이어집니다.	RealCam is now called RawEye. Your settings and history, your photos and album, and filter and preset codes carry over.
+새 아이콘 · 시작 화면 · 색: 심플 테마의 강조 색을 새 아이콘에 맞췄습니다. 다른 테마는 그대로입니다.	New icon, start animation and colour: the highlights of the Simple theme now match the new icon. The other themes are unchanged.
+업데이트한 뒤 다시 켜기: 업데이트가 끝나면 앱을 다시 엽니다. 휴대폰이 막으면 알림으로 알려 줍니다 (설정에서 끌 수 있음).	Reopen after updating: the app opens again when an update is finished. If the phone blocks that, you get a notification (can be turned off in settings).

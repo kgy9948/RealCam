@@ -801,9 +801,9 @@ internal fun ConnectGallery(model: RemoteViewerModel, st: ConnectStyle, modifier
             // header
             Row(Modifier.fillMaxWidth().padding(start = 58.dp, end = 180.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val title = when (st.family) {
-                    SkinFamily.CAMERA -> "▶ " + st.t(tx("재생")) + "  DCIM/RealCam"
+                    SkinFamily.CAMERA -> "▶ " + st.t(tx("재생")) + "  DCIM/RawEye"
                     SkinFamily.CLASSIC -> tx("필름 보관함")
-                    SkinFamily.PC -> if (st.skin == Skin.TERMINAL) "\$ ls ~/DCIM/RealCam" else "📁 DCIM › RealCam"
+                    SkinFamily.PC -> if (st.skin == Skin.TERMINAL) "\$ ls ~/DCIM/RawEye" else "📁 DCIM › RawEye"
                     else -> tx("최근 사진")
                 }
                 Text(title, color = st.ink, fontSize = 15.sp, fontFamily = st.font, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
@@ -813,7 +813,7 @@ internal fun ConnectGallery(model: RemoteViewerModel, st: ConnectStyle, modifier
             }
             when {
                 model.galleryLoading && model.gallery.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = st.accent) }
-                model.gallery.isEmpty() -> Text(keepAll(tx("카메라 폰의 RealCam 폴더(DCIM/RealCam)에 사진이 없습니다")), color = st.dim, fontSize = 13.sp,
+                model.gallery.isEmpty() -> Text(keepAll(tx("카메라 폰의 RawEye 폴더(DCIM/RawEye)에 사진이 없습니다")), color = st.dim, fontSize = 13.sp,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(32.dp))
                 else -> GalleryGrid(model, st)
             }

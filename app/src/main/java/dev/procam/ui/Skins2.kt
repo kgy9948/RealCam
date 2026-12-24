@@ -306,7 +306,7 @@ private fun TerminalTop(vm: CameraViewModel, rot: Float, quickOpen: Boolean, onS
                 .clickable(onClick = onQuick).semantics { contentDescription = tx("빠른 설정") }.padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("RealCam", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text("RawEye", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(" ▾", color = Color.White, fontSize = 11.sp)
         }
         Text(clock, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.align(Alignment.Center))
@@ -679,7 +679,7 @@ fun DrawScope.skin2Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
                     path.close()
                     drawPath(path, pal.accent, alpha = a, style = Stroke(5f))
                 }
-                word(tm, "RealCam PRO", TextStyle(color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
+                word(tm, "RawEye PRO", TextStyle(color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
                     c + Offset(0f, hr * 0.7f), a)
             }
         }
@@ -698,7 +698,7 @@ fun DrawScope.skin2Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
             drawCircle(Brush.radialGradient(listOf(pal.accent.copy(alpha = 0.6f), Color.Transparent), sc, sr * 2.4f), sr * 2.4f, sc, alpha = fade * tw)
             drawPath(star, Color.White, alpha = fade * tw)
             val nameA = sg(ms, 380f, 640f) * fade
-            word(tm, "RealCam", TextStyle(color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light, letterSpacing = 4.sp,
+            word(tm, "RawEye", TextStyle(color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light, letterSpacing = 4.sp,
                 shadow = androidx.compose.ui.graphics.Shadow(pal.accent, Offset.Zero, 24f)), c + Offset(0f, size.minDimension * 0.08f), nameA)
         }
         Skin.BANANA_CLASSIC -> {
@@ -742,7 +742,7 @@ fun DrawScope.skin2Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
                 val x0 = 0f; val x1 = size.width * ray
                 drawLine(pal.accent.copy(alpha = 0.9f * a), Offset(x0, y), Offset(minOf(x1, c.x), y), 4f)
                 if (x1 > c.x) drawLine(pal.accent.copy(alpha = 0.9f * a), Offset(c.x, y), Offset(c.x, y - (x1 - c.x)), 4f)
-                word(tm, "RealCam", TextStyle(color = Color(0xFFEDE2D0), fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
+                word(tm, "RawEye", TextStyle(color = Color(0xFFEDE2D0), fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, letterSpacing = 3.sp),
                     c + Offset(0f, w * 0.75f), a * sg(ms, 100f, 400f))
             }
         }
@@ -758,13 +758,13 @@ fun DrawScope.skin2Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
                 val rad = Math.toRadians(ang.toDouble())
                 drawCircle(pal.accent, 3.dp.toPx(), c + Offset((r * cos(rad)).toFloat(), (r * sin(rad)).toFloat()), alpha = fade * sg(ms, k * 80f, k * 80f + 120f))
             }
-            word(tm, "RealCam", TextStyle(color = pal.ink, fontSize = 18.sp), c + Offset(0f, r + 34.dp.toPx()), fade * sg(ms, 200f, 450f))
+            word(tm, "RawEye", TextStyle(color = pal.ink, fontSize = 18.sp), c + Offset(0f, r + 34.dp.toPx()), fade * sg(ms, 200f, 450f))
         }
         Skin.TERMINAL -> {
             // aubergine boot screen: the name, five dots lighting orange one by one, then a fade to the camera
             val fade = 1f - sg(ms, 1050f, 1380f)
             drawRect(Color(0xFF2C001E), alpha = fade)
-            word(tm, "RealCam", TextStyle(color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light, letterSpacing = 1.sp), c - Offset(0f, 30f), fade * sg(ms, 0f, 260f))
+            word(tm, "RawEye", TextStyle(color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light, letterSpacing = 1.sp), c - Offset(0f, 30f), fade * sg(ms, 0f, 260f))
             for (k in 0 until 5) {
                 val lit = ms > 220f + k * 150f
                 drawCircle(if (lit) pal.accent else Color.White.copy(alpha = 0.35f), 4.dp.toPx(), c + Offset((k - 2) * 18.dp.toPx(), 22.dp.toPx()), alpha = fade)

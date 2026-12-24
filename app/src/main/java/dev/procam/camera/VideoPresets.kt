@@ -128,8 +128,8 @@ object VideoPresets {
     }
 
     fun shareText(p: VideoPreset): String =
-        txf("RealCam 녹화 프리셋 「{0}」\n{1}\n{2}\n\n", p.name, p.summary, ShareCode.wrap(KIND, encode(p))) +
-            tx("RealCam → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오기")
+        txf("RawEye 녹화 프리셋 「{0}」\n{1}\n{2}\n\n", p.name, p.summary, ShareCode.wrap(KIND, encode(p))) +
+            tx("RawEye → 설정 → 동영상 → 녹화 프리셋 → 붙여넣어 가져오기")
 
     /** A shared preset found anywhere in [text]; it gets a fresh id. */
     fun parse(text: String): VideoPreset? {

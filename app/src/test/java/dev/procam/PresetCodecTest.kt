@@ -69,11 +69,11 @@ class PresetCodecTest {
     fun colourPointAndOldProCamCodes() {
         val p = FilterParams(keep = 0.8f, keepHue = 225f, keepWidth = 30f)
         val text = PresetCodec.shareText("파랑", p)
-        assertTrue(text.contains("RealCam:preset:1:"))
+        assertTrue(text.contains("RawEye:preset:1:"))
         val back = PresetCodec.parse(text)!!.params
         assertEquals(0.8f, back.keep, 0.01f); assertEquals(225f, back.keepHue, 0.5f); assertEquals(30f, back.keepWidth, 0.5f)
         // codes shared before the rename still import
-        val old = text.substring(text.indexOf("RealCam:")).substringBefore("\n").replace("RealCam:", "ProCam:")
+        val old = text.substring(text.indexOf("RawEye:")).substringBefore("\n").replace("RawEye:", "RealCam:")
         assertEquals(225f, PresetCodec.parse(old)!!.params.keepHue, 0.5f)
     }
 }

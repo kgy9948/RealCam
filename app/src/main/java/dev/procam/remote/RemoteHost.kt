@@ -25,7 +25,7 @@ import kotlin.math.abs
  */
 class RemoteHost(private val vm: CameraViewModel, private val server: RemoteServer) {
     private val main = Handler(Looper.getMainLooper())
-    private val jpegExec = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-remote-jpeg").apply { priority = Thread.NORM_PRIORITY - 1 } }
+    private val jpegExec = Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-remote-jpeg").apply { priority = Thread.NORM_PRIORITY - 1 } }
     private val jpegOut = ByteArrayOutputStream(256 * 1024)
     private var lastState = ""
     private var stateLoop: Runnable? = null
@@ -52,7 +52,7 @@ class RemoteHost(private val vm: CameraViewModel, private val server: RemoteServ
     }
 
     fun start(code: String) {
-        server.start(code, android.os.Build.MODEL ?: "RealCam")
+        server.start(code, android.os.Build.MODEL ?: "RawEye")
     }
 
     fun stop() {
@@ -131,7 +131,7 @@ class RemoteHost(private val vm: CameraViewModel, private val server: RemoteServ
             val cr = ctx.contentResolver
             val name = try {
                 cr.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-            } catch (_: Throwable) { null } ?: "RealCam_${System.currentTimeMillis()}.jpg"
+            } catch (_: Throwable) { null } ?: "RawEye_${System.currentTimeMillis()}.jpg"
             var bytes: ByteArray? = null
             var full = false
             if (want == "full" && cr.getType(uri) == "image/jpeg") {

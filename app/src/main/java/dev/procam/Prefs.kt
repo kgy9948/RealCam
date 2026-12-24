@@ -115,7 +115,7 @@ class Prefs(ctx: Context) {
         get() = sp.getFloat("va.m", 0f)
         set(v) = sp.edit().putFloat("va.m", v).apply()
 
-    /** Settings shown in RealCam's own frame instead of the skin's (설정 › "RealCam 일반 설정으로 보기"). */
+    /** Settings shown in RealCam's own frame instead of the skin's (설정 › "RawEye 일반 설정으로 보기"). */
     var plainSettings: Boolean
         get() = sp.getBoolean("set.plain", false)
         set(v) = sp.edit().putBoolean("set.plain", v).apply()

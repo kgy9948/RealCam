@@ -154,7 +154,7 @@ fun lutNote(vm: CameraViewModel): String {
     val a = vm.assist
     val direct = vm.activeSpec?.video?.direct == true
     return when {
-        a.lut.isEmpty() -> tx(".cube 파일을 불러와 동영상 화면에 색을 입혀 봅니다. Log로 찍을 때는 'RealCam Log → Rec.709'로 보통 화면처럼 볼 수 있습니다.")
+        a.lut.isEmpty() -> tx(".cube 파일을 불러와 동영상 화면에 색을 입혀 봅니다. Log로 찍을 때는 'RawEye Log → Rec.709'로 보통 화면처럼 볼 수 있습니다.")
         a.lutInVideo && direct -> tx("10-bit HDR과 슬로 모션에는 LUT를 입힐 수 없어 화면에만 보입니다.")
         a.lutInVideo -> tx("보이는 색 그대로 녹화합니다.")
         else -> tx("화면에만 입히고, 녹화 파일은 원래 색으로 남깁니다.")

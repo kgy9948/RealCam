@@ -35,12 +35,12 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
     @Volatile var port = 0; private set
     @Volatile private var server: ServerSocket? = null
     @Volatile private var code = "0000"
-    @Volatile private var name = "RealCam"
+    @Volatile private var name = "RawEye"
     /** This phone's RealCam version, sent in HELLO. */
     private val appVersion: String = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
     private val lockout = RemoteProto.Lockout()
     private val client = AtomicReference<Client?>(null)
-    private val sendExec = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-remote-tx") }
+    private val sendExec = Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-remote-tx") }
     private val frameBusy = AtomicBoolean(false)
     private var nsdReg: NsdManager.RegistrationListener? = null
 
@@ -62,7 +62,7 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
         }
         server = s
         port = s.localPort
-        Thread({ acceptLoop(s) }, "RealCam-remote-accept").start()
+        Thread({ acceptLoop(s) }, "RawEye-remote-accept").start()
         registerNsd()
     }
 
@@ -89,7 +89,7 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
                 try { sock.close() } catch (_: Throwable) {}
                 continue
             }
-            Thread({ serve(sock) }, "RealCam-remote-rx").start()
+            Thread({ serve(sock) }, "RawEye-remote-rx").start()
         }
     }
 
@@ -172,7 +172,7 @@ class RemoteServer(private val ctx: Context, private val listener: Listener) {
     private fun registerNsd() {
         val nsd = ctx.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
         val info = NsdServiceInfo().apply {
-            serviceName = "RealCam $name".take(60)
+            serviceName = "RawEye $name".take(60)
             serviceType = RemoteProto.SERVICE_TYPE
             port = this@RemoteServer.port
         }

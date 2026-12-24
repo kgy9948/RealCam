@@ -1,6 +1,8 @@
 <div align="center">
 
-# 📷 RealCam
+# 📷 RawEye
+
+(옛 이름: RealCam · formerly RealCam)
 
 **AI 보정 없이 "찍힌 그대로" — Camera2를 직접 다루는 안드로이드 프로 카메라**
 *A Camera2 pro camera for Android that keeps photos honest: math, not scene AI*
@@ -8,7 +10,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.5.0-orange)
+![Version](https://img.shields.io/badge/version-1.6.0-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -16,7 +18,7 @@
 
 <img src="screenshots/v100_slr_info.png" width="23%"> <img src="screenshots/v100_theme_mirage.png" width="23%"> <img src="screenshots/v100_realconnect_panel.png" width="23%"> <img src="screenshots/v100_en_photo.png" width="23%">
 
-**[🌐 웹사이트](https://kgy9948.github.io/RealCam/)** · **[⬇ APK 다운로드](https://github.com/kgy9948/RealCam/releases/latest)**
+**[🌐 웹사이트](https://kgy9948.github.io/RawEye/)** · **[⬇ APK 다운로드](https://github.com/kgy9948/RawEye/releases/latest)**
 
 [기능](#-기능) · [스크린샷](#-스크린샷) · [설치](#-설치) · [사용법](#-사용법) · [직접 빌드](#-직접-빌드) · [변경 사항](CHANGELOG.md) · [English](#-english)
 
@@ -43,7 +45,7 @@
 | | |
 |---|---|
 | 🌐 **한국어 / English** | 설정 › 디자인 › 언어: 휴대폰 설정 따라 · 한국어 · English. 휴대폰이 한국어가 아니면 처음부터 English |
-| 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · RealCam PRO, 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
+| 🎞️ **SLR · 스냅샷 모드** | 화면에는 촬영 정보만, 셔터를 **꾹 누르는 동안만** 실시간 화면, 떼면 촬영, 누른 채 옆으로 밀면 취소. SLR(카메라 테마 · RawEye PRO, 전문 모드)은 P · Av · Tv · M, 스냅샷(클래식 테마)은 자동 + EV · 플래시. 줌 · 렌즈 선택 그대로, 처음 켜면 조작법 안내 |
 | 🎨 **테마 28종** | 색만이 아니라 배치 · 버튼 · 줌 · 모드 다이얼 · 빠른 설정 · 셔터음 · 설정 화면 · 시작 애니메이션이 테마마다 통째로 바뀝니다 |
 | 📡 **RealConnect** | 같은 Wi-Fi · 핫스폿의 다른 휴대폰 · 태블릿에서 이 카메라 화면을 보고 셔터 · 녹화 · 모드 · 줌 · ISO · 셔터 · WB · 초점 · 필터 조작 (4자리 코드 또는 QR). DISP로 라이브 / 정보 / 촬영 정보 / 최근 사진. 뷰어 **실험실**(포커스 피킹 · 지브라 · 히스토그램 · 격자 · 좌우 반전 · 두 손가락 줌 · 끊김 진동 · 원격 인터벌, 모두 기본 꺼짐)과 **정보 · 업데이트** 탭, 버전이 다르면 업데이트 안내 |
 | 🖼️ **사진 꾸미기** | 워터마크 5종 · 촬영 정보 스트랩 5종 · 프레임 5종을 저장할 때 JPEG에 넣습니다 (RAW는 그대로) |
@@ -62,8 +64,8 @@
 
 | 구분 | 내용 |
 |---|---|
-| 모드 | 일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마 · RealCam PRO의 SLR, RealCam 심플은 일반 모드만) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷 (실험실에서 다른 테마에도 스냅샷 · SLR 추가) |
-| 테마 | RealCam UI 4 · 모바일 UI 5 · 카메라 UI 9 · 클래식 UI 7 · 데스크톱 UI 3. 테마마다 다른 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈)과 설정 화면 |
+| 모드 | 일반: 야간 / 사진 / 동영상 / 프로 / 프로 동영상 · 전문: 스마트 / 일반 / P / Av / Tv / M (+ 카메라 테마 · RawEye PRO의 SLR, RawEye 심플은 일반 모드만) / 야간 / 동영상 / 프로 동영상 · 클래식 테마: 스냅샷 (실험실에서 다른 테마에도 스냅샷 · SLR 추가) |
+| 테마 | RawEye UI 4 · 모바일 UI 5 · 카메라 UI 9 · 클래식 UI 7 · 데스크톱 UI 3. 테마마다 다른 모드 다이얼(휠 · 윗면 다이얼 · 눈금 · 드럼 · 유리 렌즈)과 설정 화면 |
 | 가상 조리개 | f/1.4–f/16, 기기 안 피사체 분리 + 초점 거리 기반 배경 흐림(JPEG) |
 | 녹화 프리셋 | 유튜브 · 릴스/숏츠/틱톡용 기본 프리셋, 추가 · 공유 코드 · 삭제 |
 | 수동 제어 | ISO, 셔터(1/8000 ~ 30초, 동영상은 각도로도), EV, 화이트밸런스(프리셋 + 켈빈 2000–10000K + 틴트), 초점(C-AF/S-AF/MF), AE/AF 잠금 |
@@ -71,7 +73,7 @@
 | 사진 | JPEG / RAW+JPEG / RAW(DNG), 4:3 · 1:1 · 16:9, 초고해상도, JPEG 품질, 타이머, 플래시(밝기 조절은 지원 기기에서), 사진 꾸미기 |
 | 처리 | 자연스럽게(최소 NR, 샤프닝 OFF, 기본) / 표준 / AI 최대 |
 | 동영상 | 기기가 여는 모든 해상도 · 프레임(최대 8K / 120fps), HEVC · H.264 · AV1(하드웨어 인코더가 있을 때), 비트레이트 직접 입력, 10-bit HLG HDR, Log/플랫 톤, LUT, 슬로 모션(렌즈가 열어 줄 때) · 타임랩스, OIS · EIS · 강력 보정, 48kHz 스테레오 AAC · 녹음 음량, 타임코드 트랙 |
-| 저장 | 휴대폰(DCIM/RealCam) / 휴대폰 + 선택한 폴더 / 선택한 폴더만(USB · SD · 클라우드 앱 폴더), RealCam 뷰어 |
+| 저장 | 휴대폰(DCIM/RawEye) / 휴대폰 + 선택한 폴더 / 선택한 폴더만(USB · SD · 클라우드 앱 폴더), RawEye 뷰어 |
 | 필터 | 기본 · 필름 · 흑백 · 컬러 포인트 프리셋 + 룩 편집기, 내 프리셋 저장 · 공유 |
 | 합성 · 트윅 | 멀티프레임 정렬 · 평균, HDR, 고스트 제거, ISP 트윅, 노출 · 초점 브라케팅, 인터벌 촬영, 자동 ISO 상한 · 최저 셔터 |
 | 보조 | 격자 5종, 안전 영역, 화면비 가이드, 수평계 · 수직계, 히스토그램, 포커스 피킹(색 · 감도), 제브라, 폴스 컬러, 오디오 미터, 상태 표시(남은 공간 · 배터리 · 온도), 볼륨 키 단축키, 셔터 길게 누르기 / 밀기 동작, 렌즈 버튼(mm로 고르기), 자동 종료 |
@@ -96,14 +98,14 @@
 
 ## 📥 설치
 
-1. [Releases](https://github.com/kgy9948/RealCam/releases/latest)에서 `RealCam-<버전>.apk`를 받습니다.
+1. [Releases](https://github.com/kgy9948/RawEye/releases/latest)에서 `RawEye-<버전>.apk`를 받습니다.
 2. 휴대폰에서 열고 "출처를 알 수 없는 앱 설치"를 허용합니다.
-3. 카메라 · 마이크 권한을 허용합니다. 결과물은 `DCIM/RealCam`에 저장되고 갤러리에 바로 보입니다.
+3. 카메라 · 마이크 권한을 허용합니다. 결과물은 `DCIM/RawEye`에 저장되고 갤러리에 바로 보입니다.
 
 또는 PC에서:
 
 ```powershell
-adb install -r RealCam-1.5.0.apk
+adb install -r RawEye-1.6.0.apk
 ```
 
 > [!TIP]
@@ -121,7 +123,7 @@ adb install -r RealCam-1.5.0.apk
 | 테마 바꾸기 | 설정 → 디자인 (목록 / 격자 보기) |
 | 모드 세트 바꾸기 | 설정 맨 위 **촬영 모드 구성** → 일반 모드 / 전문 모드 |
 | SLR · 스냅샷 | 셔터를 꾹 누르면 실시간 화면 → 떼면 촬영, 누른 채 옆으로 밀면 취소(세로로 들면 좌 · 우, 가로로 들면 위 · 아래). 정보 칸을 누르고 ◀ ▶로 값 변경 |
-| RealConnect | 설정 → RealConnect, 두 기기 모두 RealCam · 같은 Wi-Fi, 코드 4자리 또는 QR |
+| RealConnect | 설정 → RealConnect, 두 기기 모두 RawEye · 같은 Wi-Fi, 코드 4자리 또는 QR |
 | 사진 꾸미기 | 설정 → 사진, 또는 빠른 설정의 **꾸미기** |
 | 배경 흐림 | 전문 모드 Av · M의 조리개 칸 (처음 한 번 모델 다운로드) |
 | 렌즈 직접 고르기 | 줌 버튼 끝의 렌즈 버튼 |
@@ -134,10 +136,10 @@ adb install -r RealCam-1.5.0.apk
 **필요한 것**: JDK 17+, Android SDK 35 (Android Studio 최신 버전이면 충분)
 
 ```powershell
-git clone https://github.com/kgy9948/RealCam.git
+git clone https://github.com/kgy9948/RawEye.git
 ```
 ```powershell
-cd RealCam
+cd RawEye
 ```
 ```powershell
 ./gradlew assembleRelease
@@ -179,7 +181,7 @@ I18n.kt  언어 선택 · tx / txf
 ## ⚠️ 알려진 한계
 
 * 펌웨어(카메라 HAL)가 막아 둔 기능은 일반 앱이 풀 수 없습니다. 이 앱은 **기기가 Camera2로 여는 범위 안에서** 모든 것을 끌어 씁니다.
-* 셔터음: Camera2 앱은 셔터음을 직접 재생하므로 RealCam에서 끌 수 있습니다. 무음 촬영은 타인의 동의 없는 촬영에 쓰면 안 됩니다.
+* 셔터음: Camera2 앱은 셔터음을 직접 재생하므로 RawEye에서 끌 수 있습니다. 무음 촬영은 타인의 동의 없는 촬영에 쓰면 안 됩니다.
 * 멀티프레임 합성은 JPEG(초고해상도 아님)에서 동작합니다. RAW / 초고해상도 / 플래시 촬영은 단일 프레임입니다.
 * 초고해상도 사진에는 메모리 문제로 필터가 적용되지 않습니다. 사진 꾸미기는 큰 사진을 줄여서 넣습니다.
 * 가상 조리개는 JPEG에만 적용됩니다. Google Play 서비스가 없는 기기에서는 쓸 수 없습니다.
@@ -193,7 +195,7 @@ I18n.kt  언어 선택 · tx / txf
 
 ## 🌐 English
 
-**RealCam** is a Camera2 camera app for Android (built and tested on the Galaxy S24 Ultra). The UI is available in **Korean and English**:
+**RawEye** is a Camera2 camera app for Android (built and tested on the Galaxy S24 Ultra). The UI is available in **Korean and English**:
 Settings › Design › Language (follows the phone by default; English from the start when the phone isn't set to Korean).
 By default it uses only well-defined math (multi-frame align + average, tone curves, colour matrices, film grain) and no scene AI;
 the preview, photos and videos share one GPU shader, so what you see is what is saved.
@@ -202,18 +204,18 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **Use on the lock screen** (1.5.0, off by default): shoot while the phone stays locked. Only what you just shot is visible; older photos, sharing and settings ask for the unlock first. Opens from a Quick Settings tile, or by pressing power twice on phones that let you choose the camera app. Turn it on in Settings › Shooting assist › Lock screen. Not yet checked on a real phone.
 - **Professional filming tools** (1.4.0): shutter angle, false colour, safe area, five grids, peaking colours, .cube LUTs (preview or baked in), left/right audio meter and recording level, timecode track, slow motion where the lens allows it, time-lapse, and smooth focus/zoom moves between two points. They open from one row above the pro-video shutter. Slow motion and AV1 have not been checked on a real phone yet.
 - **System bars** (1.4.0): hide the status bar and the navigation bar separately in Settings › Design; the layout uses the space or moves clear of the bars.
-- **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RealCam PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
+- **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RawEye PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
 - **Labs** (1.0.4, Settings › after Design, everything off by default): force Snapshot / SLR on themes without them (classic themes can't use SLR, camera themes can't use Snapshot); a film-camera experience on the classic themes (12 / 24 / 36-shot rolls, rewind the mode dial like a crank or swipe to change film, wind after every shot, wait for developing); 5 Labs filters; frame-line zoom and the lens unlock options.
 - **New themes** (1.0.4): Mirage Classic (early-mirrorless screen, soft keys, power-zoom bar, control wheel) and Atelier (Claude Edition: ivory paper and terracotta, pencil shutter sound).
 - **Frame-line zoom** (1.0.3, a Labs option since 1.0.4): on the Expert theme, 35 · 50 mm digital zoom keeps the full view on screen and draws a white frame (outside dimmed) for what the photo will hold; 75 mm, covered by the telephoto, zooms the picture as before.
 - **28 themes** that change the whole camera screen: layout, buttons, zoom, mode dial, quick panel, shutter sound, settings screen and launch animation.
-- **RealConnect**: view and control this camera from another phone or tablet running RealCam on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens, plus viewer Labs (focus peaking, zebra, histogram, grid, mirror, pinch zoom, remote interval) and a version check between the two devices.
+- **RealConnect**: view and control this camera from another phone or tablet running RawEye on the same Wi-Fi / hotspot (4-digit code or QR), with live, info-only and recent-photo screens, plus viewer Labs (focus peaking, zebra, histogram, grid, mirror, pinch zoom, remote interval) and a version check between the two devices.
 - **Photo marks**: watermarks, info straps and frames baked into the JPEG (RAW untouched).
 - **Full manual control**: ISO, shutter (1/8000–30 s), EV, Kelvin white balance from the sensor's own calibration, MF / AF, an AE/AF lock button.
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RealCam-1.5.0.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RawEye-1.6.0.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---

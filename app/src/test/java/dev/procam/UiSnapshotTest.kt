@@ -590,7 +590,7 @@ class UiSnapshotTest {
         }
         rule.runOnUiThread { vm.showIntro(IntroKind.WHATS_NEW) }
         snap("v16_16_whats_new")
-        rule.onNodeWithText("RealCam ${dev.procam.ui.RELEASE_NOTES.first().version}").assertExists()
+        rule.onNodeWithText("RawEye ${dev.procam.ui.RELEASE_NOTES.first().version}").assertExists()
         rule.onNodeWithText("확인").performClick()
         check(vm.intro == null) { "intro should close" }
     }
@@ -962,7 +962,7 @@ class UiSnapshotTest {
         // the gallery button set to 최근 사진 + RealCam 뷰어 opens the viewer
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.updateAssist(vm.assist.copy(galleryTap = dev.procam.camera.GalleryTap.LATEST)) }
         rule.onNodeWithTag("gallery").performClick()
-        check(vm.viewerOpen) { "gallery button opens the RealCam viewer" }
+        check(vm.viewerOpen) { "gallery button opens the RawEye viewer" }
         rule.runOnUiThread { vm.viewerOpen = false; vm.updateAssist(vm.assist.copy(galleryTap = dev.procam.camera.GalleryTap.APP)) }
     }
 
@@ -1449,9 +1449,9 @@ class UiSnapshotTest {
         rule.onNodeWithTag("markPreview").performScrollTo()
         snap("v20_settings_frame_blur")
         tap("워터마크"); tap("커스텀")
-        rule.onNodeWithTag("markCustom").performScrollTo().performTextInput("© RealCam 2026")
+        rule.onNodeWithTag("markCustom").performScrollTo().performTextInput("© RawEye 2026")
         rule.waitForIdle()
-        check(vm.mark.customText == "© RealCam 2026") { "custom text saved: ${vm.mark.customText}" }
+        check(vm.mark.customText == "© RawEye 2026") { "custom text saved: ${vm.mark.customText}" }
         tap("서명")
         rule.onNodeWithTag("markPreview").performScrollTo()
         snap("v20_settings_wm_custom")
@@ -1467,7 +1467,7 @@ class UiSnapshotTest {
         val port = dev.procam.camera.PhotoMarker.sample(800, 1200)
         val all = buildList {
             dev.procam.camera.WmStyle.entries.forEach { st -> dev.procam.camera.WmText.entries.forEach { t ->
-                add("wm_${st.name.lowercase()}_${t.name.lowercase()}" to dev.procam.camera.MarkSettings(kind = dev.procam.camera.MarkKind.WATERMARK, wmStyle = st, wmText = t, customText = "© RealCam 2026"))
+                add("wm_${st.name.lowercase()}_${t.name.lowercase()}" to dev.procam.camera.MarkSettings(kind = dev.procam.camera.MarkKind.WATERMARK, wmStyle = st, wmText = t, customText = "© RawEye 2026"))
             } }
             dev.procam.camera.StrapStyle.entries.forEach { add("strap_${it.name.lowercase()}" to dev.procam.camera.MarkSettings(kind = dev.procam.camera.MarkKind.STRAP, strap = it)) }
             dev.procam.camera.FrameStyle.entries.forEach { add("frame_${it.name.lowercase()}" to dev.procam.camera.MarkSettings(kind = dev.procam.camera.MarkKind.FRAME, frame = it)) }
@@ -1598,7 +1598,7 @@ class UiSnapshotTest {
         val snap = snapper()
         rule.runOnUiThread { UpdateCheck.current = "1.0.0"; UpdateCheck.latest = "1.0.0" }
         check(rule.onAllNodesWithTag("updateDot").fetchSemanticsNodes().isEmpty()) { "no dot when up to date" }
-        rule.runOnUiThread { UpdateCheck.latest = "1.0.1"; UpdateCheck.latestApk = "https://github.com/kgy9948/RealCam/releases/download/v1.0.1/RealCam-1.0.1.apk" }
+        rule.runOnUiThread { UpdateCheck.latest = "1.0.1"; UpdateCheck.latestApk = "https://github.com/kgy9948/RawEye/releases/download/v1.0.1/RawEye-1.0.1.apk" }
         for (skin in dev.procam.ui.Skin.values()) {
             rule.runOnUiThread { vm.setSkin(skin) }
             rule.mainClock.advanceTimeBy(5000)
@@ -1711,7 +1711,7 @@ class UiSnapshotTest {
         val snap = snapper()
         // ---- SLR only on camera themes with the 전문 set
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setExpertModes(true) }
-        check(CaptureMode.SLR !in vm.modes && CaptureMode.SNAP !in vm.modes) { "no hold modes on RealCam themes: ${vm.modes}" }
+        check(CaptureMode.SLR !in vm.modes && CaptureMode.SNAP !in vm.modes) { "no hold modes on RawEye themes: ${vm.modes}" }
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.MIRAGE) }
         check(CaptureMode.SLR in vm.modes && CaptureMode.SNAP !in vm.modes) { "SLR on camera themes: ${vm.modes}" }
         rule.runOnUiThread { vm.changeMode(CaptureMode.SLR) }
@@ -1882,7 +1882,7 @@ class UiSnapshotTest {
         // ---- defaults: every gimmick off, no forced modes
         check(vm.lab == dev.procam.camera.LabSettings()) { "lab defaults: ${vm.lab}" }
         rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setExpertModes(true) }
-        check(CaptureMode.SNAP !in vm.modes && CaptureMode.SLR !in vm.modes) { "no hold modes on RealCam by default: ${vm.modes}" }
+        check(CaptureMode.SNAP !in vm.modes && CaptureMode.SLR !in vm.modes) { "no hold modes on RawEye by default: ${vm.modes}" }
         // ---- forced 스냅샷 / SLR
         rule.runOnUiThread { vm.updateLab(vm.lab.copy(forceSnap = true, forceSlr = true)) }
         for (skin in skins) {

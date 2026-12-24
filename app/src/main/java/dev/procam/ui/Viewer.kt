@@ -72,15 +72,15 @@ import java.util.Locale
 
 // ------------------------------------------------------------------ gallery button
 
-/** The gallery button: the phone's gallery app, or the latest RealCam shot (in RealCam's viewer or another app). */
+/** The gallery button: the phone's gallery app, or the latest RawEye shot (in RawEye's viewer or another app). */
 fun onGalleryButton(ctx: Context, vm: CameraViewModel) {
-    if (vm.lockMode) { vm.viewerOpen = true; return }   // over the lock screen: this session's shots, in RealCam's own viewer
+    if (vm.lockMode) { vm.viewerOpen = true; return }   // over the lock screen: this session's shots, in RawEye's own viewer
     when (vm.assist.galleryTap) {
         GalleryTap.APP -> openGalleryApp(ctx, vm)
         GalleryTap.LATEST -> when {
             vm.assist.photoOpen == PhotoOpen.VIEWER -> vm.viewerOpen = true
             vm.lastUri != null -> openExternally(ctx, vm, vm.lastUri!!)
-            else -> { vm.toast(tx("아직 RealCam으로 찍은 사진이 없어 갤러리 앱을 엽니다")); openGalleryApp(ctx, vm) }
+            else -> { vm.toast(tx("아직 RawEye로 찍은 사진이 없어 갤러리 앱을 엽니다")); openGalleryApp(ctx, vm) }
         }
     }
 }
@@ -170,7 +170,7 @@ fun PhotoViewer(vm: CameraViewModel, sample: List<RealCamMedia.Item>? = null) {
                 Text(tx("닫기"), color = viewerInk(fam, p), fontSize = 14.sp, modifier = Modifier.clickable { close() }.padding(10.dp))
             }
             list.isEmpty() -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tx("RealCam 폴더에 사진이 없습니다"), color = viewerInk(fam, p), fontSize = 15.sp)
+                Text(tx("RawEye 폴더에 사진이 없습니다"), color = viewerInk(fam, p), fontSize = 15.sp)
                 Spacer(Modifier.height(14.dp))
                 Text(tx("갤러리 앱 열기"), color = p.chipSelInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(p.chipSel).clickable { openGalleryApp(ctx, vm) }.padding(horizontal = 18.dp, vertical = 10.dp))

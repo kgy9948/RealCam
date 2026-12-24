@@ -44,7 +44,7 @@ object TweakCodec {
     private inline fun <reified E : Enum<E>> enumOr(n: String?, def: E): E = enumValues<E>().firstOrNull { it.name == n } ?: def
 
     fun shareText(t: Tweaks): String =
-        txf("RealCam 트윅 설정\n{0}\n\nRealCam → 설정 → 트윅 → 가져오기 에서 붙여넣으세요.", ShareCode.wrap(KIND, encode(t)))
+        txf("RawEye 트윅 설정\n{0}\n\nRawEye → 설정 → 트윅 → 가져오기 에서 붙여넣으세요.", ShareCode.wrap(KIND, encode(t)))
 
     fun parse(text: String): Tweaks? {
         val (kind, kv) = ShareCode.unwrap(text) ?: return null

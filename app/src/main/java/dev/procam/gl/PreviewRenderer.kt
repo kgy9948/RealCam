@@ -34,7 +34,7 @@ class PreviewRenderer(private val callback: Callback) {
         fun onRemoteFrame(bmp: android.graphics.Bitmap) {}
     }
 
-    private val thread = HandlerThread("RealCam-GL").apply { start() }
+    private val thread = HandlerThread("RawEye-GL").apply { start() }
     val handler = Handler(thread.looper)
 
     private var egl: EglCore? = null

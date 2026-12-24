@@ -43,7 +43,7 @@ import dev.procam.CameraViewModel
 
 /**
  * How the settings screen is framed for each skin: navigation, top bar, section headers and cards.
- * The pages' content (choices, toggles, sliders) is the same everywhere; PLAIN is RealCam's own settings.
+ * The pages' content (choices, toggles, sliders) is the same everywhere; PLAIN is RawEye's own settings.
  */
 enum class SetFrame {
     PLAIN,       // RealCam: back arrow, list of pages
@@ -250,7 +250,7 @@ internal fun FrameBar(f: SetFrame, title: String?, chapter: Int, onBack: () -> U
     }
 }
 
-/** "RealCam 일반 설정으로 보기" (or back to the skin's own frame) at the top of settings. */
+/** "RawEye 일반 설정으로 보기" (or back to the skin's own frame) at the top of settings. */
 @Composable
 internal fun FrameSwitch(vm: CameraViewModel) {
     val skin = Themes.skin
@@ -262,7 +262,7 @@ internal fun FrameSwitch(vm: CameraViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Filled.SwapHoriz, null, tint = Accent, modifier = Modifier.size(18.dp))
-        Text(if (plain) txf("  {0} 스타일 설정으로 보기", skin.label) else tx("  RealCam 일반 설정으로 보기…"), color = Ink, fontSize = 13.sp,
+        Text(if (plain) txf("  {0} 스타일 설정으로 보기", skin.label) else tx("  RawEye 일반 설정으로 보기…"), color = Ink, fontSize = 13.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.ChevronRight, null, tint = TextDim, modifier = Modifier.size(18.dp))
     }

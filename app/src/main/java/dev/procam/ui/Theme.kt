@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.sp
  * Five families: RealCam's own, phone-app style, camera (mirrorless / DSLR) style, classic film-camera style, desktop PC style.
  */
 enum class SkinFamily(val label: String, val note: String) {
-    REALCAM("RealCam", tx("RealCam 고유 디자인 · 기본과 프로")),
+    REALCAM("RawEye", tx("RawEye 고유 디자인 · 기본과 프로")),
     MOBILE(tx("모바일"), tx("휴대폰 카메라 앱 구성 · 라이트/다크")),
     CAMERA(tx("카메라"), tx("미러리스 · DSLR 화면 구성 · 항상 다크")),
     CLASSIC(tx("클래식"), tx("필름 카메라 구성 · 갈색(베이지·세피아) 팔레트 · 라이트/다크")),
@@ -74,9 +74,9 @@ enum class SkinFamily(val label: String, val note: String) {
 }
 
 enum class Skin(val label: String, val family: SkinFamily, val note: String) {
-    STANDARD(tx("스탠다드"), SkinFamily.REALCAM, tx("RealCam 고유 구성 · 요약 알약 상단바 · 앰버 포인트")),
-    SIMPLE(tx("RealCam 심플"), SkinFamily.REALCAM, tx("꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면")),
-    PRO("RealCam PRO", SkinFamily.REALCAM, tx("노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크")),
+    STANDARD(tx("스탠다드"), SkinFamily.REALCAM, tx("RawEye 고유 구성 · 요약 알약 상단바 · 앰버 포인트")),
+    SIMPLE(tx("RawEye 심플"), SkinFamily.REALCAM, tx("꼭 필요한 것만 · 야간 · 사진 · 동영상 세 모드 · 플래시와 설정뿐인 상단 · 큰 셔터 · 가벼운 화면")),
+    PRO("RawEye PRO", SkinFamily.REALCAM, tx("노출 HUD 상단바 · 미니 히스토그램 · 눈금 줌 · 탭 모드 바 · SLR 모드 · 앰버·시안 포인트 · 항상 다크")),
     /** Claude Edition: designed whole by Claude (its look, bars, modes, menus, settings frame, start animation, sound). */
     ATELIER(tx("아틀리에"), SkinFamily.REALCAM, "Claude Edition · " + tx("아이보리 종이와 테라코타 · 손으로 그린 동그라미 모드 표시 · 스크랩북 사진 모서리 · 노트 메뉴 · 세리프 글씨 · 연필 셔터음")),
     GALAXY(tx("은하수"), SkinFamily.MOBILE, tx("아이콘 줄 상단바 · 동그란 줌 버튼 · 알약 모드 탭 · 펼치는 목록 메뉴 · 블루 포인트")),
@@ -217,12 +217,12 @@ data class Palette(
 fun paletteOf(s: Skin, dark: Boolean): Palette = when (s) {
     Skin.STANDARD -> if (!dark) Palette(
         screen = Color(0xFFF4F4F5), panel = Color(0xF2FFFFFF), card = Color(0xFFFFFFFF), sheet = Color(0xFFF4F4F5),
-        ink = Color(0xFF141416), dim = Color(0xFF63636A), accent = Color(0xFFA85F00), onAccent = Color.White,
+        ink = Color(0xFF141416), dim = Color(0xFF63636A), accent = Color(0xFFCF2B4E), onAccent = Color.White,
         hairline = Color(0x1F000000), chip = Color(0x12000000), chipSel = Color(0xFF141416), chipSelInk = Color.White,
         shutterRing = Color(0xFF141416), shutterFill = Color(0xFF141416), radius = 18,
     ) else Palette(
         screen = Color(0xFF0B0B0C), panel = Color(0xE6161618), card = Color(0xFF1C1C1F), sheet = Color(0xFF0B0B0C),
-        ink = Color.White, dim = Color(0xFF9A9AA0), accent = Color(0xFFFFC94D), onAccent = Color(0xFF111111),
+        ink = Color.White, dim = Color(0xFF9A9AA0), accent = Color(0xFFE2748B), onAccent = Color(0xFF101114),
         hairline = Color(0x1FFFFFFF), chip = Color(0x14FFFFFF), chipSel = Color.White, chipSelInk = Color.Black,
         shutterRing = Color.White, shutterFill = Color.White, radius = 18,
     )

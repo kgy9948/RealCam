@@ -144,7 +144,7 @@ private fun ConnectScreen(model: RemoteViewerModel, onClose: () -> Unit, onQrCam
                         modifier = if (dev.procam.UpdateCheck.available) Modifier.updateDot() else Modifier)
                 }
             }
-            Text(keepAll(tx("다른 휴대폰의 RealCam 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.")),
+            Text(keepAll(tx("다른 휴대폰의 RawEye 화면을 이 기기에서 보고 조작합니다. 카메라 폰에서 설정 › RealConnect › RealConnect 허용을 켜고, 두 기기를 같은 Wi-Fi(또는 카메라 폰의 핫스폿)에 연결하세요.")),
                 color = VDim, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
 
             model.error?.let { e ->
@@ -167,7 +167,7 @@ private fun ConnectScreen(model: RemoteViewerModel, onClose: () -> Unit, onQrCam
                 VHeader(tx("최근 연결"))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(VPanel).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(l.name.ifBlank { "RealCam" }, color = VInk, fontSize = 15.sp)
+                        Text(l.name.ifBlank { "RawEye" }, color = VInk, fontSize = 15.sp)
                         Text("${l.hosts.first()}:${l.port}", color = VDim, fontSize = 12.sp)
                     }
                     VChip(tx("다시 연결"), true) { model.connect(l.hosts, l.port, l.code, l.name) }
@@ -179,7 +179,7 @@ private fun ConnectScreen(model: RemoteViewerModel, onClose: () -> Unit, onQrCam
                 if (model.found.isEmpty()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = VDim, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                        Text(keepAll(tx("찾는 중… 카메라 폰에서 RealCam을 켜 두세요.")), color = VDim, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
+                        Text(keepAll(tx("찾는 중… 카메라 폰에서 RawEye를 켜 두세요.")), color = VDim, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
                     }
                 }
                 model.found.forEach { f ->
@@ -199,7 +199,7 @@ private fun ConnectScreen(model: RemoteViewerModel, onClose: () -> Unit, onQrCam
 
             VHeader(tx("QR 코드로 연결"))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(VPanel).padding(14.dp)) {
-                Text(keepAll(tx("카메라 폰의 설정 › RealConnect에 나오는 QR 코드를 이 기기의 RealCam 카메라로 비추고, 화면에 뜨는 '연결'을 누르세요.")),
+                Text(keepAll(tx("카메라 폰의 설정 › RealConnect에 나오는 QR 코드를 이 기기의 RawEye 카메라로 비추고, 화면에 뜨는 '연결'을 누르세요.")),
                     color = VDim, fontSize = 13.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(8.dp))
                 VChip(tx("카메라로 QR 비추기"), false) { onQrCamera() }
@@ -401,7 +401,7 @@ private fun ViewerSettings(model: RemoteViewerModel, onBack: () -> Unit, onCamer
                 Row(Modifier.fillMaxWidth().clickable { onCamera() }.padding(14.dp).testTag("rcCamera"), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(tx("촬영 모드로 전환"), color = VInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        Text(keepAll(tx("이 기기의 카메라로 RealCam을 씁니다 (처음이면 카메라 권한을 묻습니다)")), color = VDim, fontSize = 12.sp, lineHeight = 16.sp)
+                        Text(keepAll(tx("이 기기의 카메라로 RawEye를 씁니다 (처음이면 카메라 권한을 묻습니다)")), color = VDim, fontSize = 12.sp, lineHeight = 16.sp)
                     }
                     Text("›", color = VDim, fontSize = 20.sp)
                 }
@@ -423,7 +423,7 @@ private fun ViewerSettings(model: RemoteViewerModel, onBack: () -> Unit, onCamer
                     } else {
                         Text(if (model.reconnecting) tx("다시 연결하는 중…") else tx("연결된 카메라가 없습니다"), color = VInk, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
                         model.last?.let { l ->
-                            Text(txf("최근: {0} · {1}", l.name.ifBlank { "RealCam" }, l.hosts.first()), color = VDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text(txf("최근: {0} · {1}", l.name.ifBlank { "RawEye" }, l.hosts.first()), color = VDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 VChip(tx("다시 연결"), true) { model.connect(l.hosts, l.port, l.code, l.name); onBack() }
                                 VChip(tx("기록 지우기"), false) { model.forgetLast() }
@@ -456,7 +456,7 @@ private fun ViewerSettings(model: RemoteViewerModel, onBack: () -> Unit, onCamer
             }
 
             VHeader(tx("테마"))
-            VNote(tx("DISP 버튼 · 촬영 정보 · 최근 사진이 테마에 맞춰 바뀝니다 (이 기기의 RealCam 테마도 함께 바뀝니다)"))
+            VNote(tx("DISP 버튼 · 촬영 정보 · 최근 사진이 테마에 맞춰 바뀝니다 (이 기기의 RawEye 테마도 함께 바뀝니다)"))
             SkinFamily.entries.forEach { fam ->
                 val skins = Skin.entries.filter { it.family == fam }
                 if (skins.isEmpty()) return@forEach
@@ -520,7 +520,7 @@ private fun ViewerLabs(model: RemoteViewerModel) {
     Row { VChip(tx("실험실 모두 끄기"), false, tag = "rcLabsOff") { model.labsOff() } }
 }
 
-/** 정보 · 업데이트: this device's RealCam, the latest release, and the connected camera's version. */
+/** 정보 · 업데이트: this device's RawEye, the latest release, and the connected camera's version. */
 @Composable
 private fun ViewerAbout(model: RemoteViewerModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -530,7 +530,7 @@ private fun ViewerAbout(model: RemoteViewerModel) {
     VCard {
         Column(Modifier.fillMaxWidth().padding(14.dp).testTag("rcAbout")) {
             Text(tx("현재 버전"), color = VDim, fontSize = 12.sp)
-            Text("RealCam ${cur.ifBlank { "?" }}", color = VInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text("RawEye ${cur.ifBlank { "?" }}", color = VInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(when {
                 !dev.procam.UpdateCheck.enabled -> tx("새 버전 확인이 꺼져 있습니다")
                 latest == null -> tx("아직 최신 버전을 확인하지 못했습니다")
@@ -552,6 +552,10 @@ private fun ViewerAbout(model: RemoteViewerModel) {
         VToggle(tx("새 버전 자동 확인"), tx("6시간마다 GitHub의 최신 릴리스를 확인합니다. 기기 정보는 보내지 않습니다"), dev.procam.UpdateCheck.enabled, "rcUpdOn") {
             dev.procam.UpdateCheck.setEnabled(ctx, it)
         }
+        val again = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(dev.procam.AfterUpdate.on(ctx)) }
+        VToggle(tx("업데이트한 뒤 다시 켜기"), tx("새 버전을 설치한 뒤 RawEye 를 다시 엽니다. 막히면 알림으로 알려 줍니다"), again.value, "rcUpdReopen") {
+            again.value = it; dev.procam.AfterUpdate.setOn(ctx, it)
+        }
     }
     VHeader(tx("연결된 카메라"))
     VCard {
@@ -560,13 +564,13 @@ private fun ViewerAbout(model: RemoteViewerModel) {
             if (model.status != Status.CONNECTED || v == null) Text(tx("연결된 카메라가 없습니다"), color = VDim, fontSize = 13.sp)
             else {
                 Text(model.cameraName, color = VInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("RealCam " + v.ifBlank { tx("1.0.4 이하") }, color = VDim, fontSize = 13.sp)
+                Text("RawEye " + v.ifBlank { tx("1.0.4 이하") }, color = VDim, fontSize = 13.sp)
                 model.versionNote?.let { Text(keepAll(it), color = vAccent, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp)) }
                     ?: Text(tx("이 기기와 같은 버전입니다"), color = VDim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
     }
-    VNote(tx("RealConnect는 두 기기의 RealCam 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요."))
+    VNote(tx("RealConnect는 두 기기의 RawEye 버전이 같을 때 가장 잘 동작합니다. 버전이 다르면 이전 버전 쪽을 업데이트하세요."))
 }
 
 @Composable

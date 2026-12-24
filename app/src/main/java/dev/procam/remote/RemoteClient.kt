@@ -45,12 +45,12 @@ class RemoteClient(private val listener: Listener) {
     val framesIn = java.util.concurrent.atomic.AtomicLong(0)
     /** The camera address that answered. */
     @Volatile var connectedHost: String? = null; private set
-    private val tx = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-viewer-tx") }
+    private val tx = Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-viewer-tx") }
 
     /** Tries each host in turn; reports through the listener. */
     fun connect(hosts: List<String>, port: Int, code: String, myName: String) {
         closedByUs = false
-        Thread({ run(hosts, port, code, myName) }, "RealCam-viewer-rx").start()
+        Thread({ run(hosts, port, code, myName) }, "RawEye-viewer-rx").start()
     }
 
     private fun run(hosts: List<String>, port: Int, code: String, myName: String) {
@@ -81,9 +81,9 @@ class RemoteClient(private val listener: Listener) {
             val camApp = hj.optString("app")
             if (hj.optInt("v") != RemoteProto.VERSION) {
                 val camOlder = hj.optInt("v") < RemoteProto.VERSION
-                why = if (camOlder) txf("카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                why = if (camOlder) txf("카메라 폰의 RawEye({0})이 이 기기({1})보다 이전 버전이라 연결할 수 없습니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
                         camApp.ifBlank { tx("1.0.4 이하") }, appVersion)
-                    else txf("이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RealCam을 최신 버전으로 업데이트하세요.",
+                    else txf("이 기기의 RawEye({0})이 카메라 폰({1})보다 이전 버전이라 연결할 수 없습니다. 이 기기의 RawEye를 최신 버전으로 업데이트하세요.",
                         appVersion, camApp.ifBlank { "?" })
                 throw IllegalStateException()
             }
@@ -108,10 +108,10 @@ class RemoteClient(private val listener: Listener) {
                 else -> throw IllegalStateException()
             }
             out = o
-            listener.onConnected(hj.optString("name").ifBlank { "RealCam" })
+            listener.onConnected(hj.optString("name").ifBlank { "RawEye" })
             listener.onCameraVersion(camApp)
-            why = tx("카메라와의 연결이 끊겼습니다. 카메라 폰에서 RealCam이 켜져 있는지 확인하세요.")
-            Thread({ pinger(o) }, "RealCam-viewer-ping").start()
+            why = tx("카메라와의 연결이 끊겼습니다. 카메라 폰에서 RawEye가 켜져 있는지 확인하세요.")
+            Thread({ pinger(o) }, "RawEye-viewer-ping").start()
             val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
             while (true) {
                 val f = RemoteProto.read(inp)
@@ -200,7 +200,7 @@ class RemoteFinder(ctx: Context, private val onChange: (List<Found>) -> Unit) {
                 override fun onServiceResolved(i: NsdServiceInfo) {
                     val h = i.host
                     if (h != null && RemoteProto.isLocal(h)) {
-                        val name = i.serviceName.removePrefix("RealCam ").ifBlank { "RealCam" }
+                        val name = i.serviceName.removePrefix("RawEye ").removePrefix("RealCam ").ifBlank { "RawEye" }
                         synchronized(found) { found[i.serviceName] = Found(name, h.hostAddress ?: "", i.port) }
                         publish()
                     }

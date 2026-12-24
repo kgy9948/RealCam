@@ -207,15 +207,15 @@ object PhotoMarker {
         return out
     }
 
-    /** Small "RealCam" wordmark: "Real" bold + "Cam" light. Returns its width. */
+    /** Small "RawEye" wordmark: "Raw" bold + "Eye" light. Returns its width. */
     private fun wordmark(c: Canvas?, x: Float, baseline: Float, size: Float, color: Int, alignRight: Boolean = false): Float {
         // slanted by skew, not an italic face: Samsung's system font has no italic and would come out upright
         val a = paint(color, size, face(Typeface.SANS_SERIF, 800)).apply { textSkewX = -0.2f }
         val b = paint(color, size, face(Typeface.SANS_SERIF, 300)).apply { textSkewX = -0.2f; alpha = (Color.alpha(color) * 0.75f).toInt() }
-        val wa = a.measureText("Real"); val wb = b.measureText("Cam")
+        val wa = a.measureText("Raw"); val wb = b.measureText("Eye")
         val x0 = if (alignRight) x - wa - wb else x
-        c?.drawText("Real", x0, baseline, a)
-        c?.drawText("Cam", x0 + wa, baseline, b)
+        c?.drawText("Raw", x0, baseline, a)
+        c?.drawText("Eye", x0 + wa, baseline, b)
         return wa + wb
     }
 
@@ -226,7 +226,7 @@ object PhotoMarker {
         val w = bmp.width.toFloat(); val h = bmp.height.toFloat()
         val u = min(w, h) / 100f
         val custom = m.wmText == WmText.CUSTOM
-        val text = m.customText.trim().ifEmpty { "RealCam" }
+        val text = m.customText.trim().ifEmpty { "RawEye" }
         val name = model(m, info)
         val pad = 3.2f * u
         when (m.wmStyle) {
@@ -328,7 +328,7 @@ object PhotoMarker {
                 }
                 val amber = Color.rgb(255, 160, 52)
                 val left = "▸ " + listOfNotNull(info.mmText, info.fText, info.shutterText, info.isoText).joinToString("  ").ifEmpty { name }
-                val right = listOfNotNull(if (m.date) info.stampLine() else null, if (m.brand) "REALCAM" else name.uppercase(Locale.US)).joinToString("   ")
+                val right = listOfNotNull(if (m.date) info.stampLine() else null, if (m.brand) "RAWEYE" else name.uppercase(Locale.US)).joinToString("   ")
                 val pl = paint(amber, barH * 0.22f, MONO).apply { letterSpacing = 0.06f; setShadowLayer(barH * 0.04f, 0f, 0f, Color.argb(160, 255, 110, 0)) }
                 val pr = paint(amber, barH * 0.22f, MONO, Paint.Align.RIGHT).apply { letterSpacing = 0.06f; setShadowLayer(barH * 0.04f, 0f, 0f, Color.argb(160, 255, 110, 0)) }
                 val room = w - 3 * pad

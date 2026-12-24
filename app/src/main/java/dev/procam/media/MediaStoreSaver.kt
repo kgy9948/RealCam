@@ -10,7 +10,15 @@ import java.util.Locale
 
 /** Writes into DCIM/RealCam so photos and videos show up in Samsung Gallery immediately. */
 object MediaStoreSaver {
-    private const val FOLDER = "DCIM/RealCam"
+    /** Phones that used the app as RealCam go on with their album; new ones get DCIM/RawEye ([init]). */
+    const val OLD_FOLDER = "DCIM/RealCam"
+    const val NEW_FOLDER = "DCIM/RawEye"
+    @Volatile var FOLDER = NEW_FOLDER
+        private set
+    fun init(ctx: Context) {
+        val sp = ctx.getSharedPreferences("procam", Context.MODE_PRIVATE)
+        FOLDER = sp.getString("save.album", null) ?: (if (sp.all.isNotEmpty()) OLD_FOLDER else NEW_FOLDER).also { sp.edit().putString("save.album", it).apply() }
+    }
 
     fun baseName(): String =
         "PC_" + SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())

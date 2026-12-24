@@ -100,7 +100,7 @@ fun DrawScope.skinSplash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
             while (y < size.height) { drawLine(Color.White.copy(alpha = 0.06f), Offset(0f, y), Offset(size.width, y), 1f); y += 22f }
             val a = seg(ms, 0f, 260f) * (1f - seg(ms, 480f, 620f))
             if (a > 0f) {
-                val t = tm.measure("RealCam", TextStyle(color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp))
+                val t = tm.measure("RawEye", TextStyle(color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp))
                 drawText(t, topLeft = c - Offset(t.size.width / 2f, t.size.height / 2f), alpha = a)
                 val w = t.size.width * eo(seg(ms, 100f, 420f))
                 drawRect(pal.accent, Offset(c.x - w / 2, c.y + t.size.height / 2f + 8f), Size(w, 3f), alpha = a)

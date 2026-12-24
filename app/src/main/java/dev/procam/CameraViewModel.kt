@@ -245,10 +245,10 @@ class CameraViewModel @JvmOverloads constructor(
         return when {
             mine.isBlank() -> null
             dev.procam.remote.RemoteProto.olderApp(version, mine) ->
-                txf("{0}의 RealCam({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                txf("{0}의 RawEye({1})이 이 휴대폰({2})보다 이전 버전입니다. 그 기기에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
                     name, version.ifBlank { tx("1.0.4 이하") }, mine)
             dev.procam.remote.RemoteProto.olderApp(mine, version) ->
-                txf("이 휴대폰의 RealCam({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.", mine, name, version)
+                txf("이 휴대폰의 RawEye({0})이 {1}({2})보다 이전 버전입니다. 설정 › 정보 › 업데이트에서 최신 버전을 받으세요.", mine, name, version)
             else -> null
         }
     }
@@ -269,7 +269,7 @@ class CameraViewModel @JvmOverloads constructor(
         if (!remoteServer.running) return null
         val hosts = dev.procam.remote.RemoteServer.localAddresses()
         if (hosts.isEmpty()) return null
-        return dev.procam.remote.RemoteProto.Link(hosts, remoteServer.port, remoteCode, android.os.Build.MODEL ?: "RealCam")
+        return dev.procam.remote.RemoteProto.Link(hosts, remoteServer.port, remoteCode, android.os.Build.MODEL ?: "RawEye")
     }
     private fun syncRemote() {
         if (remoteEnabled && resumed && !lockMode) { remote.start(remoteCode); remotePort = remoteServer.port } else { remote.stop(); remotePort = 0 }
@@ -1364,7 +1364,7 @@ class CameraViewModel @JvmOverloads constructor(
             toast(tx("트윅 설정을 가져왔습니다"))
             return true
         }
-        toast(tx("RealCam 코드가 아닙니다"))
+        toast(tx("RawEye 코드가 아닙니다"))
         return false
     }
 

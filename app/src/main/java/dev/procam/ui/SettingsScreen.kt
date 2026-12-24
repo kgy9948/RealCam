@@ -238,7 +238,7 @@ internal fun pageSummary(vm: CameraViewModel, page: Page): String {
             else -> txf("연결 대기 중 · 코드 {0}", vm.remoteCode)
         }
         Page.DESIGN -> Themes.skin.label + " · " + (if (Themes.skin.darkOnly) tx("다크") else Themes.shade.label) + (if (vm.launchAnimation) tx(" · 시작 애니메이션") else "")
-        Page.STORAGE -> if (vm.saveTarget == dev.procam.media.SaveTarget.PHONE || vm.saveFolderName == null) tx("휴대폰 (DCIM/RealCam)")
+        Page.STORAGE -> if (vm.saveTarget == dev.procam.media.SaveTarget.PHONE || vm.saveFolderName == null) tx("휴대폰 (DCIM/RawEye)")
             else "${vm.saveTarget.label} · ${vm.saveFolderName}"
     }
 }
@@ -248,7 +248,7 @@ private fun Home(vm: CameraViewModel, frame: SetFrame, list: Boolean, open: (Pag
     val a = vm.assist
     // 일반/전문 mode set lives at the very top of settings (no switch button on the camera screen)
     Group {
-        Choice(tx("촬영 모드 구성"), if (vm.expertModesLocked) tx("RealCam 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).")
+        Choice(tx("촬영 모드 구성"), if (vm.expertModesLocked) tx("RawEye 심플 테마는 야간 · 사진 · 동영상만 쓰는 일반 모드 전용입니다. 전문 모드는 다른 테마에서 고를 수 있습니다 (고른 구성은 그대로 기억합니다).")
             else if (a.expertModes) tx("스마트 · 일반 · 프로그램(P) · 조리개 수동(Av) · 셔터 스피드 수동(Tv) · 프로(M) + 야간 · 동영상 · 프로 동영상. 미러리스 · DSLR 카메라처럼 모드 다이얼을 돌려 바꿉니다 (돌리면 설명 카드 → 그대로 두거나 화면 탭).")
             else tx("야간 · 사진 · 동영상 · 프로 · 프로 동영상. 휴대폰 기본 카메라처럼 셔터 위 모드 바를 탭하거나 좌우로 밉니다.") +
             if (vm.recording) tx(" (녹화 중에는 바꿀 수 없습니다)") else "") {
@@ -302,7 +302,7 @@ private fun PhotoPage(vm: CameraViewModel) {
         val ext = l?.let { vm.extensionFor(it, CaptureMode.PHOTO) }
         val note = if (p.processing != Processing.AI_MAX || l == null) null else when {
             ext != null -> txf("이 렌즈: 삼성 카메라 확장 '{0}'로 촬영 (여러 장 합성 + AI 노이즈 제거·디테일). 야간 모드는 '야간' 확장", ExtCaps.name(ext.ext)) +
-                (if (l.nightExtension != null) tx("을 씁니다.") else tx("이 없어 RealCam 야간 합성을 씁니다.")) + tx(" 셔터 후 처리에 1–3초 걸립니다.")
+                (if (l.nightExtension != null) tx("을 씁니다.") else tx("이 없어 RawEye 야간 합성을 씁니다.")) + tx(" 셔터 후 처리에 1–3초 걸립니다.")
             l.extensions.isEmpty() -> tx("이 렌즈는 제조사 AI 처리를 앱에 열어 주지 않습니다 → ISP 노이즈 제거·샤프닝·렌즈 보정을 최고 단계로, 합성 사진은 프레임마다 ISP 노이즈 제거 후 합성합니다.")
             p.format != PhotoFormat.JPEG -> tx("RAW가 켜져 있으면 제조사 AI 처리를 쓸 수 없습니다(JPEG만 지원) → ISP 최고 단계로 처리합니다.")
             p.hiRes -> tx("초고해상도에서는 제조사 AI 처리를 쓸 수 없습니다 → ISP 최고 단계로 처리합니다.")
@@ -387,7 +387,7 @@ private fun MarkSection(vm: CameraViewModel) {
             MarkText(tx("기기 이름"), txf("비우면 {0}", android.os.Build.MODEL), m.deviceName, "markDevice") { vm.updateMark(vm.mark.copy(deviceName = it)) }
             if (m.kind != MarkKind.WATERMARK) {
                 Divider()
-                Toggle(tx("RealCam 글자"), tx("띠·액자에 작은 RealCam 글자를 넣습니다"), m.brand, true) { vm.updateMark(m.copy(brand = it)) }
+                Toggle(tx("RawEye 글자"), tx("띠·액자에 작은 RawEye 글자를 넣습니다"), m.brand, true) { vm.updateMark(m.copy(brand = it)) }
             }
             Divider()
             Toggle(tx("날짜·시간"), tx("촬영 날짜와 시각을 함께 적습니다"), m.date, true) { vm.updateMark(m.copy(date = it)) }
@@ -597,7 +597,7 @@ private fun LockCameraSection(vm: CameraViewModel) {
     Group {
         Box(Modifier.testTag("lockCamera")) {
             Toggle(tx("잠금 화면에서 쓰기"),
-                tx("휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)"),
+                tx("휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)"),
                 vm.lockCamera, true) { vm.updateLockCamera(it) }
         }
         if (vm.lockCamera) {
@@ -605,9 +605,9 @@ private fun LockCameraSection(vm: CameraViewModel) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag("lockGuide")) {
                 Text(tx("여는 방법"), color = Ink, fontSize = 15.sp)
                 listOf(
-                    tx("빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RealCam 타일을 누릅니다. 아래 단추로 타일을 추가하세요."),
-                    tx("전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RealCam으로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다."),
-                    tx("잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RealCam으로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RealCam과 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다."),
+                    tx("빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RawEye 타일을 누릅니다. 아래 단추로 타일을 추가하세요."),
+                    tx("전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RawEye로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다."),
+                    tx("잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RawEye로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RawEye와 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다."),
                 ).forEach { l ->
                     Row(Modifier.padding(top = 6.dp)) {
                         Text("•", color = Accent, fontSize = 12.sp, modifier = Modifier.padding(end = 8.dp))
@@ -617,7 +617,7 @@ private fun LockCameraSection(vm: CameraViewModel) {
             }
             ChipRow(Modifier.padding(start = 2.dp, bottom = 10.dp)) {
                 Chip(tx("빠른 설정에 타일 추가"), false) {
-                    dev.procam.LockCamera.addTile(ctx) { ok -> vm.toast(if (ok) tx("빠른 설정에 RealCam 타일이 있습니다") else tx("타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다")) }
+                    dev.procam.LockCamera.addTile(ctx) { ok -> vm.toast(if (ok) tx("빠른 설정에 RawEye 타일이 있습니다") else tx("타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다")) }
                 }
             }
         }
@@ -648,7 +648,7 @@ private fun AssistPage(vm: CameraViewModel) {
         Divider()
         Toggle(tx("AE/AF 잠금 버튼"), tx("화면 왼쪽 버튼으로 마지막에 탭한 곳(처음엔 가운데)에 초점·노출을 고정합니다. 화면을 길게 눌러도 잠깁니다"), a.aeafButton, true) { vm.updateAssist(a.copy(aeafButton = it)) }
         Divider()
-        Choice(tx("자동 종료"), tx("아무 조작이 없으면 RealCam을 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다")) {
+        Choice(tx("자동 종료"), tx("아무 조작이 없으면 RawEye를 닫아 배터리를 아낍니다. 동영상 녹화·인터벌·타이머·저장 중이거나 RealConnect 뷰어가 연결돼 있으면 닫지 않습니다")) {
             listOf(3, 5, 10, 0).forEach { m ->
                 Chip(if (m == 0) tx("꺼짐") else txf("{0}분", m) + if (m == 5) tx(" (기본)") else "", a.autoOffMin == m) { vm.updateAssist(a.copy(autoOffMin = m)) }
             }
@@ -695,7 +695,7 @@ private fun AssistPage(vm: CameraViewModel) {
             KeyAction.entries.forEach { k -> Chip(k.label, a.volDown == k) { vm.updateAssist(a.copy(volDown = k)) } }
         }
         Divider()
-        Toggle(tx("블루투스 리모컨 · 이어폰 버튼"), tx("블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RealCam이 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다."),
+        Toggle(tx("블루투스 리모컨 · 이어폰 버튼"), tx("블루투스 셔터 리모컨 · 셀카봉 · 이어폰의 재생/일시정지 버튼으로 촬영 · 녹화합니다(볼륨 키를 보내는 리모컨은 위 볼륨 키 설정을 따릅니다). 반셔터(초점) 키가 있으면 초점 · 노출을 잠급니다. 켜 두면 RawEye가 앞에 있는 동안 음악 재생 버튼이 셔터가 됩니다."),
             a.remoteKeys, true) { vm.updateAssist(a.copy(remoteKeys = it)) }
         Divider()
         Choice(tx("셔터 꾹 누르기"), a.shutterHold.desc + tx(". 사진 모드들에서 동작합니다 (동영상 · 야간 제외).")) {
@@ -722,7 +722,7 @@ private fun AssistPage(vm: CameraViewModel) {
         val regional = remember { try { MediaActionSound.mustPlayShutterSound() } catch (_: Throwable) { false } }
         Toggle(
             tx("셔터음 · 녹화음"),
-            if (regional) tx("이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RealCam이 소리를 재생하지 않습니다.")
+            if (regional) tx("이 기기의 지역 설정은 셔터음을 권장합니다(국내 규격). 끄면 RawEye가 소리를 재생하지 않습니다.")
             else tx("끄면 촬영·녹화 시작/종료 소리를 내지 않습니다"),
             a.shutterSound, true,
         ) { vm.updateAssist(a.copy(shutterSound = it)) }
@@ -929,7 +929,7 @@ private fun LabsPage(vm: CameraViewModel) {
             l.intervalDim, true) { vm.updateLab(l.copy(intervalDim = it)) }
         Divider()
         Toggle("🧪 " + tx("뷰파인더 최대 밝기"),
-            tx("RealCam이 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다."),
+            tx("RawEye가 화면에 있는 동안 이 앱 창만 최대 밝기로 띄워 햇빛 아래서도 구도 · 초점이 잘 보입니다. 휴대폰의 밝기 설정 값은 바꾸지 않고, 나가면 원래 밝기로 돌아갑니다. 배터리 · 발열이 늘고, 휴대폰이 뜨거워지면(심각 단계) 저절로 원래 밝기로 내려갑니다."),
             l.maxBright, true) { vm.updateLab(l.copy(maxBright = it)) }
         Divider()
         val ctx = LocalContext.current
@@ -949,7 +949,7 @@ private fun LabsPage(vm: CameraViewModel) {
             l.forceSnap, true) { vm.updateLab(l.copy(forceSnap = it)) }
         Divider()
         Toggle("🧪 " + tx("SLR 모드 강제 사용"),
-            tx("SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RealCam 심플은 전문 세트가 없어 쓸 수 없습니다."),
+            tx("SLR이 없는 테마의 전문 세트에 SLR 모드(P · Av · Tv · M)를 넣습니다. 클래식 테마 계열은 SLR을 쓸 수 없고, RawEye 심플은 전문 세트가 없어 쓸 수 없습니다."),
             l.forceSlr, true) { vm.updateLab(l.copy(forceSlr = it)) }
     }
     SmallNote(keepAll(txf("지금 테마 '{0}': ", sk.label) + listOf(
@@ -1028,7 +1028,7 @@ private fun SystemLabsSection(vm: CameraViewModel) {
     val l = vm.lab
     val ctx = LocalContext.current
     Header(tx("시스템 튜닝"))
-    SmallNote(tx("휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RealCam을 지우기 전에는 아래 '모두 되돌리기'를 누르세요."),
+    SmallNote(tx("휴대폰의 시스템 설정을 잠시 바꿔 촬영에 이득을 보는 실험입니다. 켤 때 무엇을 바꾸는지 보여 주고, 바꾸기 전 값을 저장해 두었다가 끄면 그대로 되돌립니다. RawEye를 지우기 전에는 아래 '모두 되돌리기'를 누르세요."),
         Modifier.padding(bottom = 6.dp, start = 6.dp, end = 6.dp))
     Group {
         SysAnimLabToggle(vm)
@@ -1041,12 +1041,12 @@ private fun SystemLabsSection(vm: CameraViewModel) {
             val parts = mutableListOf<String>()
             SystemLabs.animSaved(ctx)?.let { v -> parts += txf("애니메이션 배율 (원래 값 {0} · {1} 보관 중)", v[0] ?: tx("없음"), v[1] ?: tx("없음")) }
             SystemLabs.dndSaved(ctx)?.let { parts += tx("방해 금지 (원래: 모두 허용, 녹화가 끝나면 되돌림)") }
-            value = if (parts.isEmpty()) tx("지금 RealCam이 바꿔 둔 시스템 값: 없음") else txf("지금 RealCam이 바꿔 둔 시스템 값: {0}", parts.joinToString(" · "))
+            value = if (parts.isEmpty()) tx("지금 RawEye가 바꿔 둔 시스템 값: 없음") else txf("지금 RawEye가 바꿔 둔 시스템 값: {0}", parts.joinToString(" · "))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 10.dp)) {
                 Text(tx("모두 되돌리기"), color = Ink, fontSize = 15.sp)
-                Text(keepAll(tx("시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RealCam이 저장해 둔 원래 값을 그대로 써 넣습니다.") + " " + status),
+                Text(keepAll(tx("시스템 튜닝 · 밝기 · 성능 실험을 모두 끄고, RawEye가 저장해 둔 원래 값을 그대로 써 넣습니다.") + " " + status),
                     color = TextDim, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.testTag("sysLabStatus"))
             }
             Text(tx("되돌리기"), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -1064,13 +1064,13 @@ internal fun SysAnimLabToggle(vm: CameraViewModel) {
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     SysLabToggle(
         "🧪 " + tx("화면 전환 애니메이션 끄기"),
-        tx("RealCam이 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요."),
+        tx("RawEye가 화면에 있는 동안 시스템 창 · 전환 애니메이션을 꺼서 갤러리 · 공유 창 · 권한 창 · 키보드가 바로 열립니다. 나가면 원래 값으로 되돌립니다. ⚠ 시스템 설정 변경 · PC의 adb 권한 필요."),
         l.sysAnim, "labSysAnim",
         changes = { SystemLabs.animNow(ctx).let { v ->
-            txf("Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RealCam이 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RealCam을 나가거나 이 기능을 끄면 그대로 되돌립니다.",
+            txf("Settings.Global › window_animation_scale(창 애니메이션 배율) · transition_animation_scale(전환 애니메이션 배율)을 RawEye가 화면에 있는 동안만 0으로 바꿉니다. 지금 값: {0} · {1}. 바꾸기 전 값을 저장해 두었다가 RawEye를 나가거나 이 기능을 끄면 그대로 되돌립니다.",
                 v[0] ?: tx("없음"), v[1] ?: tx("없음"))
         } },
-        risks = tx("RealCam이 강제 종료되면 0으로 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RealCam을 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다."),
+        risks = tx("RawEye가 강제 종료되면 0으로 남을 수 있습니다(다음에 RawEye를 열거나 닫을 때 되돌림). 그동안 다른 앱의 창 전환도 애니메이션 없이 바로 바뀝니다. RawEye를 지우기 전에는 꼭 끄세요. 지운 뒤에는 앱이 되돌릴 수 없습니다."),
         undo = tx("이 스위치 끄기 · 실험실 › 모두 되돌리기 · 설정 › 개발자 옵션 › 창 애니메이션 배율 / 전환 애니메이션 배율을 1x로 · 또는 PC에서 adb shell settings put global window_animation_scale 1 (transition_animation_scale도 같이)."),
         ready = { SystemLabs.canWriteSecure(ctx) },
         need = {
@@ -1096,11 +1096,11 @@ internal fun SysDndLabToggle(vm: CameraViewModel) {
         tx("녹화하는 동안만 방해 금지(중요 알림만)를 켜서 알림음 · 진동 · 팝업이 영상과 소리에 섞이지 않게 합니다. 녹화가 끝나면 원래대로. ⚠ 시스템 설정 변경 · 방해 금지 접근 권한 필요."),
         l.sysDnd, "labSysDnd",
         changes = { tx("알림 정책(NotificationManager)의 방해 금지 필터를 녹화하는 동안만 '모두 허용'(INTERRUPTION_FILTER_ALL) → '중요 알림만'(INTERRUPTION_FILTER_PRIORITY)으로 바꿉니다. 휴대폰의 방해 금지 예외(즐겨찾기 연락처 · 알람 등)는 그대로 따릅니다. 이미 방해 금지가 켜져 있으면 건드리지 않습니다. 바꾸기 전 상태를 저장해 두고 녹화를 멈추면 되돌립니다.") },
-        risks = tx("녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RealCam이 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RealCam을 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다."),
-        undo = tx("녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RealCam을 끄면 거둡니다."),
+        risks = tx("녹화 중에 온 알림 · 전화를 놓칠 수 있습니다(예외로 둔 것 제외). RawEye가 녹화 중 강제 종료되면 방해 금지가 켜진 채 남을 수 있습니다(다음에 RawEye를 열거나 닫을 때 되돌림). 녹화 중에 직접 방해 금지를 바꾸면 그 설정을 존중해 되돌리지 않습니다."),
+        undo = tx("녹화를 멈추면 저절로 · 이 스위치 끄기 · 실험실 › 모두 되돌리기 · 빠른 설정 패널에서 방해 금지 끄기. 권한은 설정 › 알림 › 방해 금지 접근 권한에서 RawEye를 끄면 거둡니다."),
         ready = { SystemLabs.hasDndAccess(ctx) },
         need = {
-            Text(keepAll(tx("방해 금지를 바꾸려면 RealCam에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RealCam을 허용하고 돌아오세요.")),
+            Text(keepAll(tx("방해 금지를 바꾸려면 RawEye에 방해 금지 접근 권한을 줘야 합니다. 아래 버튼으로 시스템 화면을 열어 RawEye를 허용하고 돌아오세요.")),
                 color = Ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
             Chip(tx("권한 화면 열기"), false) {
                 try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Throwable) {}
@@ -1166,7 +1166,7 @@ private fun DesignPage(vm: CameraViewModel) {
     Group {
         val ctx = LocalContext.current
         var lang by remember { androidx.compose.runtime.mutableIntStateOf(dev.procam.L.choice(ctx)) }
-        Choice(tx("앱 언어"), tx("바꾸면 RealCam이 다시 시작됩니다.")) {
+        Choice(tx("앱 언어"), tx("바꾸면 RawEye가 다시 시작됩니다.")) {
             listOf(dev.procam.L.FOLLOW to tx("휴대폰 설정"), dev.procam.L.KO to "한국어", dev.procam.L.EN to "English").forEach { (v, label) ->
                 Box(Modifier.testTag("lang_$v")) {
                     Chip(label, lang == v, enabled = !vm.recording) {
@@ -1208,7 +1208,7 @@ private fun DesignPage(vm: CameraViewModel) {
             vm.updateAssist(vm.assist.copy(hideNavBar = it))
         }
     }
-    SmallNote(tx("테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RealCam 일반 설정 화면을 볼 수도 있습니다."),
+    SmallNote(tx("테마마다 색뿐 아니라 촬영 화면의 구성(상단바, 줌, 모드 선택, 셔터, 빠른 메뉴), 시작 애니메이션, 셔터음, 설정 화면의 틀이 달라집니다. 설정 맨 위 버튼으로 RawEye 일반 설정 화면을 볼 수도 있습니다."),
         Modifier.padding(top = 8.dp, start = 6.dp, end = 6.dp))
     // (not ChipRow: it fills the width, which squeezed the label to nothing and stacked it one letter per line)
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically,
@@ -1257,7 +1257,7 @@ private fun DesignPage(vm: CameraViewModel) {
             Divider()
             val sk = Themes.skin
             val land = vm.skinLandscape(sk)
-            Choice(txf("'{0}' 테마의 방향", sk.label), tx("테마마다 따로 기억합니다. 카메라·클래식 테마는 가로, 휴대폰·RealCam·PC 테마와 하프는 세로가 기본입니다.")) {
+            Choice(txf("'{0}' 테마의 방향", sk.label), tx("테마마다 따로 기억합니다. 카메라·클래식 테마는 가로, 휴대폰·RawEye·PC 테마와 하프는 세로가 기본입니다.")) {
                 Chip(tx("세로"), !land) { vm.setSkinLandscape(sk, false) }
                 Chip(tx("가로"), land) { vm.setSkinLandscape(sk, true) }
             }
@@ -1312,7 +1312,7 @@ private fun RemotePage(vm: CameraViewModel) {
     Group {
         Toggle(
             tx("RealConnect 허용"),
-            tx("같은 Wi-Fi(또는 이 폰의 핫스폿)에 있는 다른 휴대폰·태블릿의 RealCam이 이 카메라 화면을 보고 촬영·설정을 조작할 수 있습니다. RealCam이 화면에 켜져 있는 동안만 연결을 받습니다."),
+            tx("같은 Wi-Fi(또는 이 폰의 핫스폿)에 있는 다른 휴대폰·태블릿의 RawEye가 이 카메라 화면을 보고 촬영·설정을 조작할 수 있습니다. RawEye가 화면에 켜져 있는 동안만 연결을 받습니다."),
             vm.remoteEnabled, true,
         ) { vm.updateRemoteEnabled(it) }
         if (vm.remoteEnabled) {
@@ -1347,7 +1347,7 @@ private fun RemotePage(vm: CameraViewModel) {
             }
         }
     }
-    SmallNote(tx("뷰어 기기에서 RealCam → 설정 → RealConnect → '카메라 폰에 연결'을 누르면 같은 네트워크의 카메라가 목록에 뜹니다. 고른 뒤 위 4자리 코드를 넣으세요. 또는 뷰어 기기의 RealCam 카메라로 위 QR 코드를 비추고 '연결'을 누르면 바로 붙습니다."),
+    SmallNote(tx("뷰어 기기에서 RawEye → 설정 → RealConnect → '카메라 폰에 연결'을 누르면 같은 네트워크의 카메라가 목록에 뜹니다. 고른 뒤 위 4자리 코드를 넣으세요. 또는 뷰어 기기의 RawEye 카메라로 위 QR 코드를 비추고 '연결'을 누르면 바로 붙습니다."),
         Modifier.padding(top = 8.dp))
     Header(tx("이 기기를 뷰파인더로"))
     Group {
@@ -1358,7 +1358,7 @@ private fun RemotePage(vm: CameraViewModel) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(tx("카메라 폰에 연결"), color = Ink, fontSize = 15.sp)
-                Text(tx("다른 폰의 RealCam 화면을 이 기기에서 보고 셔터·모드·줌·ISO·셔터 스피드·WB·초점 등을 조작합니다. 태블릿은 가로로도 쓸 수 있습니다."),
+                Text(tx("다른 폰의 RawEye 화면을 이 기기에서 보고 셔터·모드·줌·ISO·셔터 스피드·WB·초점 등을 조작합니다. 태블릿은 가로로도 쓸 수 있습니다."),
                     color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
             }
             Icon(Icons.Filled.ChevronRight, null, tint = TextDim)
@@ -1373,7 +1373,7 @@ private fun InfoPage(vm: CameraViewModel) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Header(tx("업데이트"))
     Group {
-        Toggle(tx("새 버전 알림"), tx("GitHub의 RealCam 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다."),
+        Toggle(tx("새 버전 알림"), tx("GitHub의 RawEye 릴리스를 6시간마다 확인해, 새 버전이 있으면 설정 버튼에 빨간 점을 표시합니다. 앱이나 기기 정보는 보내지 않습니다."),
             UpdateCheck.enabled, true) { UpdateCheck.setEnabled(ctx, it) }
         Divider()
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1401,7 +1401,7 @@ private fun InfoPage(vm: CameraViewModel) {
         ResetRow(tx("프리셋 초기화"), tx("직접 만든 필터 프리셋을 지우고 녹화 프리셋을 기본(유튜브 · 릴스/숏츠/틱톡)으로 되돌립니다."),
             tx("초기화"), "resetPresets") { vm.resetPresets() }
         Divider()
-        ResetRow(tx("모든 설정 초기화"), tx("RealCam을 처음 설치한 상태로 되돌리고 앱을 다시 시작합니다 (처음 설정 화면이 다시 나옵니다). 찍은 사진·동영상은 지워지지 않습니다."),
+        ResetRow(tx("모든 설정 초기화"), tx("RawEye를 처음 설치한 상태로 되돌리고 앱을 다시 시작합니다 (처음 설정 화면이 다시 나옵니다). 찍은 사진·동영상은 지워지지 않습니다."),
             tx("모두 초기화"), "resetAll", danger = true, enabled = !vm.recording) {
             vm.resetAll {
                 ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.component?.let { c ->
@@ -1484,16 +1484,16 @@ private fun StoragePage(vm: CameraViewModel) {
             dev.procam.camera.PhotoOpen.entries.forEach { o -> Chip(o.label, a.photoOpen == o) { vm.updateAssist(a.copy(photoOpen = o)) } }
         }
     }
-    SmallNote(tx("길게 누르면 마지막 사진을 다른 앱·클라우드로 보냅니다. RealCam 뷰어는 테마마다 모양이 다르고, 이 휴대폰에 RealCam이 저장한 사진(DCIM/RealCam)을 보여 줍니다."),
+    SmallNote(tx("길게 누르면 마지막 사진을 다른 앱·클라우드로 보냅니다. RawEye 뷰어는 테마마다 모양이 다르고, 이 휴대폰에 RawEye가 저장한 사진(DCIM/RawEye)를 보여 줍니다."),
         Modifier.padding(top = 6.dp))
     Header(tx("저장할 곳"))
     Group {
         Choice(
             tx("저장 위치"),
             when {
-                vm.saveFolderName == null -> tx("먼저 아래에서 폴더를 고르세요. 그 전에는 휴대폰(DCIM/RealCam)에만 저장됩니다.")
-                vm.saveTarget == SaveTarget.PHONE -> tx("DCIM/RealCam에만 저장합니다 (갤러리에 바로 표시)")
-                vm.saveTarget == SaveTarget.BOTH -> tx("DCIM/RealCam에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다")
+                vm.saveFolderName == null -> tx("먼저 아래에서 폴더를 고르세요. 그 전에는 휴대폰(DCIM/RawEye)에만 저장됩니다.")
+                vm.saveTarget == SaveTarget.PHONE -> tx("DCIM/RawEye에만 저장합니다 (갤러리에 바로 표시)")
+                vm.saveTarget == SaveTarget.BOTH -> tx("DCIM/RawEye에 저장하고, 같은 파일을 선택한 폴더에도 복사합니다")
                 else -> tx("선택한 폴더로 옮깁니다. 복사가 확인되면 휴대폰 사본은 지웁니다 (실패하면 휴대폰에 남김)")
             },
         ) {
@@ -1529,7 +1529,7 @@ private fun StoragePage(vm: CameraViewModel) {
             Icon(Icons.Filled.CloudUpload, null, tint = Ink)
         }
     }
-    SmallNote(tx("자동 백업: RealCam은 DCIM/RealCam에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요."),
+    SmallNote(tx("자동 백업: RawEye는 DCIM/RawEye에 저장하므로 Google 포토(기기 폴더 백업), 삼성 클라우드·OneDrive 갤러리 동기화 같은 앱에서 이 폴더 백업을 켜면 찍는 대로 클라우드에 올라갑니다. Google Drive처럼 폴더 선택 화면에 나오지 않는 클라우드는 이 방법이나 '보내기'를 쓰세요."),
         Modifier.padding(top = 8.dp))
 }
 

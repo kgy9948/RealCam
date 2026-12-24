@@ -1,4 +1,14 @@
-# RealCam 변경 사항
+# RawEye 변경 사항
+
+## 1.6.0 (2026-12-25) — 새 이름 RawEye · New name: RawEye
+* **이름이 RawEye로 바뀌었습니다** (옛 이름 RealCam). 설정과 기록은 그대로 이어집니다. 찍은 사진과 앨범(DCIM/RealCam), 필터, 프리셋 코드도 그대로 쓰고, 옛 이름의 휴대폰과도 RealConnect로 계속 연결됩니다. 새로 설치한 휴대폰은 DCIM/RawEye에 저장합니다.
+* **새 아이콘 · 시작 화면 · 색**: 심플 테마의 강조 색을 새 아이콘에 맞췄습니다. 다른 테마는 그대로입니다.
+* **업데이트한 뒤 다시 켜기**: 업데이트가 끝나면 앱을 다시 엽니다. 휴대폰이 막으면 알림으로 알려 줍니다. 설정에서 끌 수 있습니다.
+
+---
+* **RealCam is now called RawEye.** Settings and history carry over, with your photos and album (DCIM/RealCam), filters and preset codes. RealConnect still works with phones that have the old name. New installs save to DCIM/RawEye.
+* **New icon, start animation and colour** for the Simple theme. The other themes are unchanged.
+* **Reopen after updating**: the app opens again when an update is finished, or shows a notification if the phone blocks that. You can turn it off in settings.
 
 ## 1.5.0 (2026-12-22) — 잠금 화면에서 쓰기
 * **잠금 화면에서 쓰기**(설정 › 촬영 보조 › 잠금 화면, 기본 꺼짐): 휴대폰을 잠근 채로 RealCam을 열어 사진과 동영상을 찍습니다. 휴대폰 잠금은 그대로이고, Android가 카메라 앱에 제공하는 정식 방법만 씁니다.

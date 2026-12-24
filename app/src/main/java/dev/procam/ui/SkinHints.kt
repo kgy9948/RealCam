@@ -325,7 +325,7 @@ private fun NightToast(spec: NightSpec, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.NightsStay, null, tint = spec.icon, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(6.dp))
-            Text("RealCam", color = spec.ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            Text("RawEye", color = spec.ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(4.dp))
         Text(tx("어두워요. 야간 모드로 찍을까요?"), color = spec.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)

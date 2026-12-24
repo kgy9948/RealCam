@@ -27,7 +27,7 @@ object FolderSink {
     /** (phone uri, folder uri or null, error message or null), on the copy thread. */
     @Volatile var listener: ((Uri, Uri?, String?) -> Unit)? = null
 
-    private val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-Copy").apply { priority = Thread.NORM_PRIORITY - 1 } }
+    private val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-Copy").apply { priority = Thread.NORM_PRIORITY - 1 } }
 
     val active: Boolean get() = target != SaveTarget.PHONE && tree != null
 
@@ -39,7 +39,7 @@ object FolderSink {
         exec.execute {
             val cr = app.contentResolver
             try {
-                var name = "RealCam_${System.currentTimeMillis()}"
+                var name = "RawEye_${System.currentTimeMillis()}"
                 var mime = "application/octet-stream"
                 var size = -1L
                 cr.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE), null, null, null)?.use { c ->

@@ -40,7 +40,7 @@ class Lut(val name: String, val size: Int, val rgb: ByteArray) {
                 val x = ((exp(((y - 0.08f) / 0.92f) * ln(9f)) - 1f) / 8f).coerceIn(0f, 1f)
                 if (x <= 0.0031308f) 12.92f * x else 1.055f * x.pow(1f / 2.4f) - 0.055f
             }
-            build("RealCam Log → Rec.709", n) { r, g, b, out -> out[0] = curve[r]; out[1] = curve[g]; out[2] = curve[b] }
+            build("RawEye Log → Rec.709", n) { r, g, b, out -> out[0] = curve[r]; out[1] = curve[g]; out[2] = curve[b] }
         }
 
         private fun build(name: String, n: Int, f: (Int, Int, Int, FloatArray) -> Unit): Lut {

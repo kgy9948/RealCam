@@ -65,7 +65,7 @@ class V16bFeatureTest {
     @Test fun presetShareCodeRoundTrip() {
         val p = VideoPresets.YOUTUBE.copy(name = "내 4K; 브이로그=1")
         val text = VideoPresets.shareText(p)
-        assertTrue(text.contains("RealCam:video:1:"))
+        assertTrue(text.contains("RawEye:video:1:"))
         val back = VideoPresets.parse("친구가 보낸 메시지\n$text")!!
         assertEquals(p.name, back.name)
         assertEquals(p.v, back.v)
@@ -75,7 +75,7 @@ class V16bFeatureTest {
         val line = VideoPresets.fromLine(VideoPresets.toLine(VideoPresets.SHORTS))!!
         assertEquals(VideoPresets.SHORTS.id, line.id)
         assertTrue(line.builtIn)
-        assertNull(VideoPresets.parse("RealCam:config:1:abcdefghij"))
+        assertNull(VideoPresets.parse("RawEye:config:1:abcdefghij"))
     }
 
     @Test fun keyPresets() {

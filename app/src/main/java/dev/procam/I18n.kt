@@ -64,7 +64,11 @@ object L {
         }
     }
 
-    fun t(ko: String): String = if (en) map[ko] ?: ko else ko
+    fun t(ko: String): String = album(if (en) map[ko] ?: ko else ko)
+
+    /** Texts say DCIM/RawEye; phones that kept their old album show its real name. */
+    private fun album(s: String): String = if (dev.procam.media.MediaStoreSaver.FOLDER != dev.procam.media.MediaStoreSaver.NEW_FOLDER && "DCIM/RawEye" in s)
+        s.replace("DCIM/RawEye", dev.procam.media.MediaStoreSaver.FOLDER) else s
 
     /** The Korean source of a string that may already be translated (for names stored in prefs). */
     fun ko(s: String): String = back[s] ?: s
@@ -85,6 +89,7 @@ fun txf(key: String, vararg a: Any?): String = L.f(key, a)
 class RealCamApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        dev.procam.media.MediaStoreSaver.init(this)
         L.init(this)
         UpdateCheck.init(this)
     }

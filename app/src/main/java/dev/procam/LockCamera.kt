@@ -42,7 +42,7 @@ object LockCamera {
     fun addTile(ctx: Context, done: (added: Boolean) -> Unit) {
         val sb = ctx.getSystemService(StatusBarManager::class.java) ?: return done(false)
         try {
-            sb.requestAddTileService(ComponentName(ctx, LockTileService::class.java), "RealCam",
+            sb.requestAddTileService(ComponentName(ctx, LockTileService::class.java), "RawEye",
                 Icon.createWithResource(ctx, R.drawable.ic_tile), ctx.mainExecutor) { r ->
                 done(r == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
             }
@@ -127,7 +127,7 @@ class LockCameraActivity : MainActivity() {
 /** 빠른 설정 타일: the camera over the lock screen while locked, the full app otherwise. */
 class LockTileService : TileService() {
     override fun onStartListening() {
-        qsTile?.run { state = Tile.STATE_INACTIVE; label = "RealCam"; updateTile() }
+        qsTile?.run { state = Tile.STATE_INACTIVE; label = "RawEye"; updateTile() }
     }
 
     @Suppress("DEPRECATION")

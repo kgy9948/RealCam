@@ -58,6 +58,7 @@ object UpdateInstall {
             return
         }
         val app = ctx.applicationContext
+        AfterUpdate.ask(ctx)
         state = St.Downloading(0, 0)
         Thread({
             val r = runCatching { download(app, url) }
@@ -69,6 +70,7 @@ object UpdateInstall {
             post { state = St.Verifying }
             val bad = verify(app, file)
             if (bad != null) { file.delete(); post { state = St.Failed(bad) }; return@Thread }
+            AfterUpdate.mark(app)
             val err = runCatching { commit(app, file) }.exceptionOrNull()
             post { state = if (err == null) St.Confirm else St.Failed(tx("설치를 시작하지 못했습니다")) }
         }, "update-install").apply { isDaemon = true }.start()
@@ -89,11 +91,11 @@ object UpdateInstall {
 
     private fun download(ctx: Context, url: String): File? {
         val dir = File(ctx.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
-        val out = File(dir, "RealCam-update.apk")
+        val out = File(dir, "RawEye-update.apk")
         val c = URL(url).openConnection() as HttpURLConnection   // github.com → release-assets host (https → https redirect)
         try {
             c.connectTimeout = 10_000; c.readTimeout = 20_000
-            c.setRequestProperty("User-Agent", "RealCam-update-check")
+            c.setRequestProperty("User-Agent", "RawEye-update-check")
             if (c.responseCode != 200) return null
             val total = c.contentLengthLong
             if (total > MAX_BYTES) return null
@@ -120,7 +122,7 @@ object UpdateInstall {
         @Suppress("DEPRECATION")
         val info = pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES)
             ?: return tx("받은 파일이 올바른 APK가 아닙니다")
-        if (info.packageName != ctx.packageName) return tx("받은 파일이 RealCam이 아닙니다")
+        if (info.packageName != ctx.packageName) return tx("받은 파일이 RawEye가 아닙니다")
         val cur = runCatching { pm.getPackageInfo(ctx.packageName, 0).longVersionCode }.getOrDefault(0L)
         if (info.longVersionCode <= cur) return tx("이미 같거나 더 새 버전이 설치되어 있습니다")
         // The installer refuses a different key anyway; checking here gives a clear message instead of a bare "failed".

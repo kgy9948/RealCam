@@ -134,9 +134,9 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
         versionNote = when {
             mine.isBlank() -> null
             RemoteProto.olderApp(version, mine) ->
-                txf("카메라 폰의 RealCam({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
+                txf("카메라 폰의 RawEye({0})이 이 기기({1})보다 이전 버전입니다. 카메라 폰에서 설정 › 정보 › 업데이트로 최신 버전을 받으세요.",
                     version.ifBlank { tx("1.0.4 이하") }, mine)
-            selfOlder -> txf("이 기기의 RealCam({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.", mine, version)
+            selfOlder -> txf("이 기기의 RawEye({0})이 카메라 폰({1})보다 이전 버전입니다. 최신 버전으로 업데이트하세요.", mine, version)
             else -> null
         }
     }
@@ -200,7 +200,7 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
     var overlay by mutableStateOf<Bitmap?>(null); private set
     var histogram by mutableStateOf<IntArray?>(null); private set
     private val analyzing = java.util.concurrent.atomic.AtomicBoolean(false)
-    private val analyzer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "RealCam-viewer-analysis").apply { isDaemon = true } }
+    private val analyzer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "RawEye-viewer-analysis").apply { isDaemon = true } }
     /** Works on the newest frame only: a frame that arrives while the last one is still being looked at is skipped. */
     private fun analyze(bmp: Bitmap) {
         val peak = labPeak; val zebra = labZebra; val hist = labHist
@@ -340,7 +340,7 @@ class RemoteViewerModel(app: Application) : AndroidViewModel(app), dev.procam.ui
             if (gallery.size >= n) galleryLoading = false
         }
         override fun onShot(meta: JSONObject, data: ByteArray, at: Int) {
-            val name = meta.optString("name").ifBlank { "RealCam_${System.currentTimeMillis()}.jpg" }
+            val name = meta.optString("name").ifBlank { "RawEye_${System.currentTimeMillis()}.jpg" }
             val saved = if (save != RcSave.OFF) saveShot(name, data, at) else null
             val bmp = if (reviewSec != 0) try {
                 val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }

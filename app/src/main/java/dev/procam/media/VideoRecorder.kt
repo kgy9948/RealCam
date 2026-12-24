@@ -56,7 +56,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
 
     val inputSurface: Surface
     private val videoCodec: MediaCodec
-    private val codecThread = HandlerThread("RealCam-Enc").apply { start() }
+    private val codecThread = HandlerThread("RawEye-Enc").apply { start() }
     private val codecHandler = Handler(codecThread.looper)
 
     private var muxer: MediaMuxer? = null
@@ -318,7 +318,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
         enc.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         enc.start()
         audioRunning = true
-        audioThread = Thread({ audioLoop(record, enc, rate) }, "RealCam-Audio").apply {
+        audioThread = Thread({ audioLoop(record, enc, rate) }, "RawEye-Audio").apply {
             priority = Thread.MAX_PRIORITY
             start()
         }
@@ -411,7 +411,7 @@ class VideoRecorder(private val ctx: Context, val cfg: Config) {
         if (ok && tc != null) pfd?.fileDescriptor?.let { fd ->
             try {
                 Mp4Timecode.embed(java.io.FileInputStream(fd).channel, java.io.FileOutputStream(fd).channel, tc.first, tc.second)
-            } catch (t: Throwable) { android.util.Log.w("RealCam", "timecode", t) }   // the clip itself is complete without it
+            } catch (t: Throwable) { android.util.Log.w("RawEye", "timecode", t) }   // the clip itself is complete without it
         }
         try { pfd?.close() } catch (_: Throwable) {}
         val u = uri ?: return null

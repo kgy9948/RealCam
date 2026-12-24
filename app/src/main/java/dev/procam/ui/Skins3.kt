@@ -521,7 +521,7 @@ fun DrawScope.skin3Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
                 for (k in 0 until 5) rotate(k * 72f + grow * 90f, c) {
                     drawArc(Color.White.copy(alpha = 0.35f * a), 0f, 60f, false, c - Offset(s0 * 0.3f, s0 * 0.3f), Size(s0 * 0.6f, s0 * 0.6f), style = Stroke(2.dp.toPx()))
                 }
-                word3(tm, "RealCam", TextStyle(color = Color(0xFFF2F2F2), fontSize = 16.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp),
+                word3(tm, "RawEye", TextStyle(color = Color(0xFFF2F2F2), fontSize = 16.sp, fontWeight = FontWeight.Light, letterSpacing = 6.sp),
                     c + Offset(0f, s0 / 2 + 28.dp.toPx()), a * sg3(ms, 120f, 420f))
             }
         }
@@ -549,14 +549,14 @@ fun DrawScope.skin3Splash(s: Skin, pal: Palette, ms: Float, tm: TextMeasurer) {
             val band = 26.dp.toPx()
             val b = Path().apply { moveTo(x - band, 0f); lineTo(x, 0f); lineTo(x + size.height, size.height); lineTo(x + size.height - band, size.height); close() }
             drawPath(b, pal.accent, alpha = 1f - sg3(ms, 850f, 1000f))
-            word3(tm, "RealCam", TextStyle(color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp), c, 1f - sg3(ms, 300f, 500f))
+            word3(tm, "RawEye", TextStyle(color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp), c, 1f - sg3(ms, 300f, 500f))
         }
         Skin.PANEL -> {
             // the name, shaken by the dust-reduction wobble, then a fade
             val fade = 1f - sg3(ms, 850f, 1200f)
             drawRect(Color(0xFF050608), alpha = fade)
             val shake = if (ms in 250f..650f) sin(ms / 9f) * 3.dp.toPx() * (1f - (ms - 250f) / 400f) else 0f
-            word3(tm, "RealCam", TextStyle(color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, letterSpacing = 5.sp),
+            word3(tm, "RawEye", TextStyle(color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, letterSpacing = 5.sp),
                 c + Offset(shake, 0f), fade * sg3(ms, 0f, 240f))
             drawLine(pal.accent, c + Offset(-40.dp.toPx(), 22.dp.toPx()), c + Offset(40.dp.toPx(), 22.dp.toPx()), 2.dp.toPx(), alpha = fade * sg3(ms, 150f, 400f))
         }

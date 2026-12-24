@@ -19,11 +19,11 @@ object RealCamMedia {
             MediaStore.MediaColumns._ID, MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.WIDTH, MediaStore.MediaColumns.HEIGHT,
         )
-        val sel = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.IS_PENDING} = 0 AND " +
+        val sel = "(${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?) AND ${MediaStore.MediaColumns.IS_PENDING} = 0 AND " +
             "(${MediaStore.Files.FileColumns.MEDIA_TYPE} = ${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE} OR " +
             "${MediaStore.Files.FileColumns.MEDIA_TYPE} = ${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO})"
         try {
-            ctx.contentResolver.query(files, cols, sel, arrayOf("DCIM/RealCam%"), "${MediaStore.MediaColumns.DATE_ADDED} DESC")?.use { c ->
+            ctx.contentResolver.query(files, cols, sel, arrayOf("${MediaStoreSaver.NEW_FOLDER}%", "${MediaStoreSaver.OLD_FOLDER}%"), "${MediaStore.MediaColumns.DATE_ADDED} DESC")?.use { c ->
                 while (c.moveToNext() && out.size < limit) {
                     val id = c.getLong(0)
                     val video = c.getInt(1) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO

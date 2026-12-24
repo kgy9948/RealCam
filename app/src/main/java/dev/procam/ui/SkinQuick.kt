@@ -112,8 +112,8 @@ fun quickSpec(vm: CameraViewModel, extras: Boolean, onFilter: () -> Unit): Quick
                 Chip(tx("밝게"), p.nightBright) { vm.updatePhoto(p.copy(nightBright = true)) }
                 Chip(tx("자연스럽게"), !p.nightBright) { vm.updatePhoto(p.copy(nightBright = false)) }
             }
-            add("proc", tx("처리"), if (p.processing == Processing.AI_MAX) tx("AI 최대") else tx("RealCam 합성")) {
-                Chip(tx("RealCam 합성"), p.processing != Processing.AI_MAX) { vm.updatePhoto(p.copy(processing = Processing.NATURAL)) }
+            add("proc", tx("처리"), if (p.processing == Processing.AI_MAX) tx("AI 최대") else tx("RawEye 합성")) {
+                Chip(tx("RawEye 합성"), p.processing != Processing.AI_MAX) { vm.updatePhoto(p.copy(processing = Processing.NATURAL)) }
                 Chip(tx("AI 최대"), p.processing == Processing.AI_MAX) { vm.updatePhoto(p.copy(processing = Processing.AI_MAX)) }
             }
             add("timer", tx("타이머"), timerText(p.timerSec)) { listOf(0, 3, 5, 10).forEach { t -> Chip(timerText(t), p.timerSec == t) { vm.updatePhoto(p.copy(timerSec = t)) } } }
@@ -205,7 +205,7 @@ fun quickSpec(vm: CameraViewModel, extras: Boolean, onFilter: () -> Unit): Quick
             if (vm.usesVirtual) add("va", tx("가상 조리개"),
                 if (vm.virtualFHere > 0f) dev.procam.camera.VirtualAperture.label(vm.virtualFHere) else tx("끔")) { VirtualApertureControl(vm, allowOff = m != CaptureMode.APERTURE) }
             when (m) {
-                CaptureMode.AUTO_AI -> notes += tx("스마트 촬영 모드: AI 처리·합성(8장 이상)·JPEG를 RealCam이 정합니다. 직접 고르려면 P·Av·Tv·M을 쓰세요.")
+                CaptureMode.AUTO_AI -> notes += tx("스마트 촬영 모드: AI 처리·합성(8장 이상)·JPEG를 RawEye가 정합니다. 직접 고르려면 P·Av·Tv·M을 쓰세요.")
                 CaptureMode.AUTO -> notes += tx("일반 촬영 모드: 기기 표준 처리 + 합성. 처리 방식(자연스럽게·AI 최대)은 P·Av·Tv·M에서 고릅니다.")
                 else -> Unit
             }

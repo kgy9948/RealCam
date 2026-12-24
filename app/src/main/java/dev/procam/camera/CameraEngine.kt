@@ -107,7 +107,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
         fun onCaptureProgress(done: Int, total: Int, plan: NightPlan?) {}
     }
 
-    private val thread = HandlerThread("RealCam-Camera").apply { start() }
+    private val thread = HandlerThread("RawEye-Camera").apply { start() }
     private val handler = Handler(thread.looper)
     private val executor = Executor { handler.post(it) }
     private val writer = Executors.newSingleThreadExecutor()
@@ -1495,7 +1495,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             ctx.contentResolver.openFileDescriptor(uri, "rw")?.use { pfd ->
                 val dst = ExifInterface(pfd.fileDescriptor)
                 for (tag in EXIF_TAGS) src.getAttribute(tag)?.let { dst.setAttribute(tag, it) }
-                dst.setAttribute(ExifInterface.TAG_SOFTWARE, "RealCam")
+                dst.setAttribute(ExifInterface.TAG_SOFTWARE, "RawEye")
                 dst.saveAttributes()
             }
         } catch (_: Throwable) {}
@@ -1768,7 +1768,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
                 e.setAttribute(ExifInterface.TAG_ORIENTATION, exifOrientation(b.orientation).toString())
                 e.setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER)
                 e.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL)
-                e.setAttribute(ExifInterface.TAG_SOFTWARE, if (b.night != null) txf("RealCam 야간 ({0}프레임 합성)", frames) else txf("RealCam ({0}프레임 합성)", frames))
+                e.setAttribute(ExifInterface.TAG_SOFTWARE, if (b.night != null) txf("RawEye 야간 ({0}프레임 합성)", frames) else txf("RawEye ({0}프레임 합성)", frames))
                 val now = java.text.SimpleDateFormat("yyyy:MM:dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
                 e.setAttribute(ExifInterface.TAG_DATETIME, now)
                 e.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now)
@@ -1890,7 +1890,7 @@ class CameraEngine(private val ctx: Context, private val renderer: PreviewRender
             Thread.setDefaultUncaughtExceptionHandler { t, e ->
                 val ext = t.name.startsWith("CameraAdvancedExtensionSession") || t.name.startsWith("CameraExtensionSession")
                 if (ext && (e is IllegalArgumentException || e is IllegalStateException)) {
-                    android.util.Log.w("RealCam", "extension session thread ${t.name} ended: ${e.message}")
+                    android.util.Log.w("RawEye", "extension session thread ${t.name} ended: ${e.message}")
                 } else prev?.uncaughtException(t, e)
             }
         }

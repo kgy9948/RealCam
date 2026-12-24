@@ -14,7 +14,7 @@ import java.net.URL
  * device is sent. The answer is kept in prefs, so the settings dot shows even when offline.
  */
 object UpdateCheck {
-    const val REPO = "kgy9948/RealCam"
+    const val REPO = "kgy9948/RawEye"
     const val RELEASES = "https://github.com/$REPO/releases/latest"
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
     private const val EVERY_MS = 6 * 60 * 60 * 1000L
@@ -70,7 +70,7 @@ object UpdateCheck {
         try {
             c.connectTimeout = 5000; c.readTimeout = 5000
             c.setRequestProperty("Accept", "application/vnd.github+json")
-            c.setRequestProperty("User-Agent", "RealCam-update-check")
+            c.setRequestProperty("User-Agent", "RawEye-update-check")
             if (c.responseCode != 200) return null
             val body = c.inputStream.bufferedReader().use { it.readText() }
             val j = org.json.JSONObject(body)

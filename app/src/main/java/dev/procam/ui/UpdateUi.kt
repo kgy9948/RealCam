@@ -98,7 +98,7 @@ fun UpdateBanner() {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(txf("RealCam {0} 업데이트", UpdateCheck.latest ?: ""), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(txf("RawEye {0} 업데이트", UpdateCheck.latest ?: ""), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(keepAll(updateLine(st)), color = if (st is UpdateInstall.St.Failed) DotRed else TextDim, fontSize = 12.sp, lineHeight = 16.sp,
                     modifier = Modifier.testTag("updateLine"))
                 Text(tx("변경 내용 보기"), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Medium,
@@ -138,10 +138,10 @@ fun UpdateInstallKey() {
 internal fun updateLine(st: UpdateInstall.St): String = when (st) {
     UpdateInstall.St.Idle -> if (UpdateCheck.latestApk != null) txf("지금 {0} · 설치를 누르면 받아서 바로 설치합니다", UpdateCheck.current)
         else txf("지금 {0} · 설치를 누르면 GitHub에서 받을 수 있습니다", UpdateCheck.current)
-    UpdateInstall.St.NeedPermission -> tx("설정에서 'RealCam 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다")
+    UpdateInstall.St.NeedPermission -> tx("설정에서 'RawEye 앱 설치 허용'을 켜고 돌아오면 이어서 설치합니다")
     is UpdateInstall.St.Downloading -> if (st.total > 0) txf("새 APK 받는 중 · {0} / {1} MB", mb(st.done), mb(st.total)) else tx("새 APK 받는 중")
-    UpdateInstall.St.Verifying -> tx("받은 파일 확인 중 (RealCam · 같은 서명)")
-    UpdateInstall.St.Confirm -> tx("설치 화면에서 '업데이트'를 누르세요. 끝나면 RealCam을 다시 여세요")
+    UpdateInstall.St.Verifying -> tx("받은 파일 확인 중 (RawEye · 같은 서명)")
+    UpdateInstall.St.Confirm -> tx("설치 화면에서 '업데이트'를 누르세요. 끝나면 RawEye를 다시 여세요")
     is UpdateInstall.St.Failed -> st.msg
 }
 

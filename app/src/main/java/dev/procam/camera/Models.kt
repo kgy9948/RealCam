@@ -414,11 +414,11 @@ data class LabSettings(
 
 enum class GalleryTap(val label: String, val desc: String) {
     APP(tx("갤러리 앱"), tx("휴대폰의 갤러리 앱을 엽니다")),
-    LATEST(tx("최근 사진"), tx("RealCam으로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다")),
+    LATEST(tx("최근 사진"), tx("RawEye로 마지막에 찍은 사진(또는 동영상)을 바로 엽니다")),
 }
 
 enum class PhotoOpen(val label: String, val desc: String) {
-    VIEWER(tx("RealCam 뷰어"), tx("테마 모양의 RealCam 뷰어로 DCIM/RealCam의 사진을 최신순으로 넘겨 봅니다")),
+    VIEWER(tx("RawEye 뷰어"), tx("테마 모양의 RawEye 뷰어로 DCIM/RawEye의 사진을 최신순으로 넘겨 봅니다")),
     EXTERNAL(tx("외부 앱"), tx("갤러리 등 다른 앱으로 엽니다")),
 }
 
