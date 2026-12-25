@@ -139,7 +139,22 @@ class CameraViewModel @JvmOverloads constructor(
     var settingsAsked by mutableStateOf(false)
     /** 잠금 화면에서 쓰기. */
     var lockCamera by mutableStateOf(LockCamera.enabled(app)); private set
-    fun updateLockCamera(on: Boolean) { LockCamera.setEnabled(getApplication(), on); lockCamera = LockCamera.enabled(getApplication()) }
+    fun updateLockCamera(on: Boolean) { LockCamera.setEnabled(getApplication(), on); lockCamera = LockCamera.enabled(getApplication()); prefs.lockAsked = true }
+    /** The one question "잠금 화면에서 바로 찍기를 켤까요?" is open. */
+    var lockOffer by mutableStateOf(false); private set
+    /** Asks once in the life of the installation, and never while the switch is on. */
+    fun offerLockCamera() { if (!lockMode && !lockCamera && !prefs.lockAsked) lockOffer = true }
+    fun answerLockOffer(on: Boolean) {
+        lockOffer = false
+        prefs.lockAsked = true
+        if (!on) return
+        updateLockCamera(true)
+        toast(tx("켰습니다. 이제 잠금 화면에서 열면 바로 찍을 수 있어요"), 3500)
+    }
+    /** The setup showed the switch: that was the question. */
+    fun lockQuestionSeen() { prefs.lockAsked = true }
+    /** VIDEO_CAMERA: the video mode, unless a video mode is already chosen. */
+    fun toVideoMode() { if (!mode.isVideo) changeMode(CaptureMode.VIDEO) }
     var message by mutableStateOf<String?>(null); private set
     var countdown by mutableIntStateOf(0); private set
     var shutterTick by mutableIntStateOf(0); private set
@@ -1108,7 +1123,11 @@ class CameraViewModel @JvmOverloads constructor(
     /** What to show over the camera once: the guide (fresh install) or the update notes (updated app). */
     var intro by mutableStateOf(if (lockMode) null else computeIntro()); private set
     fun showIntro(kind: IntroKind) { intro = kind }
-    fun dismissIntro() { intro = null; prefs.seenVersion = appVersionCode() }
+    fun dismissIntro() {
+        val updated = intro == IntroKind.WHATS_NEW
+        intro = null; prefs.seenVersion = appVersionCode()
+        if (updated) offerLockCamera()   // used before there was a question about it
+    }
     /** The first-run setup counts as seen as soon as it is shown (closing the app half-way does not bring it back). */
     fun markIntroSeen() { if (prefs.seenVersion < appVersionCode()) prefs.seenVersion = appVersionCode() }
     /** Setup page to open at once after its language step restarted RealCam (read once). */
@@ -1779,7 +1798,7 @@ class CameraViewModel @JvmOverloads constructor(
         engine.exifArtist = artist; engine.exifCopyright = copyright
     }
 
-    /** 🧪 인터벌 중 화면 어둡게: MainActivity dims the window while this is true and nobody touches the screen. */
+    /** 🧪 인터벌 중 화면 어둡게: CameraActivity dims the window while this is true and nobody touches the screen. */
     val dimForInterval: Boolean get() = lab.intervalDim && intervalDone >= 0
 
     // ---------------- interval shooting (time-lapse stills)

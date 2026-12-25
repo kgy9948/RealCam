@@ -65,10 +65,20 @@ class RemoteViewerActivity : ComponentActivity() {
         UpdateInstall.onResume(this)
     }
 
+    override fun onStart() {
+        super.onStart()
+        LockCamera.fullAppWasInFront = false
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isFinishing && LockCamera.lockedOrOff(this)) LockCamera.fullAppWasInFront = true
+    }
+
     /** 촬영 모드로 전환: back to (or into) the camera; [keepViewerOnly] false also stops opening straight into RealConnect. */
     private fun toCamera(keepViewerOnly: Boolean) {
         if (!keepViewerOnly) Prefs(this).viewerOnly = false
-        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_CAMERA, true)
+        startActivity(Intent(this, CameraActivity::class.java).putExtra(CameraActivity.EXTRA_CAMERA, true)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         finish()
     }

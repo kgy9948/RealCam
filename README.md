@@ -10,7 +10,7 @@
 ![Android](https://img.shields.io/badge/Android-13%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Camera2](https://img.shields.io/badge/API-Camera2-1A73E8)
-![Version](https://img.shields.io/badge/version-1.6.0-orange)
+![Version](https://img.shields.io/badge/version-1.6.1-orange)
 ![Tested](https://img.shields.io/badge/tested%20on-Galaxy%20S24%20Ultra-1428A0?logo=samsung&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-한국어%20%7C%20English-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -55,7 +55,7 @@
 | 🖋️ **새 테마** (1.0.4) | 미라지 클래식(초기 미러리스 화면 · 소프트 키 · 파워 줌 바 · 컨트롤 휠), 아틀리에(Claude Edition · 아이보리 종이와 테라코타 · 연필 셔터음) |
 | 🔲 **화각 프레임 줌** (1.0.3) | 엑스퍼트 테마의 35 · 50mm 디지털 줌은 화면을 넓은 화각 그대로 두고 흰 프레임선으로 찍힐 범위만 보여 줍니다(바깥은 살짝 어둡게). 사진은 그 화각으로, 망원 렌즈가 맡는 75mm는 그대로 확대. 1.0.4부터 실험실에서 켭니다 |
 | 🔔 **새 버전 알림** (1.0.1 · 1.0.2) | GitHub에 새 릴리스가 나오면 설정 버튼에 빨간 점, 설정 맨 위에 업데이트 안내와 [설치] 버튼(앱 안에서 받아 서명 확인 후 Android 설치 화면). 설정 › 정보에서 끄기 · 바로 확인, 기기 정보는 보내지 않음 |
-| 🔓 **잠금 화면에서 쓰기** (1.5.0) | 휴대폰을 잠근 채로 열어 촬영. 이번에 찍은 것만 보이고 예전 사진 · 공유 · 설정은 잠금 해제를 먼저 묻습니다. 빠른 설정 타일, 또는 카메라 앱을 고를 수 있는 휴대폰의 전원 버튼 두 번으로 엽니다. 설정 › 촬영 보조 › 잠금 화면에서 켭니다(기본 꺼짐). 실제 휴대폰에서는 아직 확인하지 못했습니다 |
+| 🔓 **잠금 화면에서 쓰기** (1.5.0) | 휴대폰을 잠근 채로 열어 촬영. 이번에 찍은 것만 보이고 예전 사진 · 공유 · 설정은 잠금 해제를 먼저 묻습니다. 켜 두면 앱 아이콘 · 측면(전원) 버튼 · 잠금 화면 바로가기 · 빠른 설정 타일 어느 쪽으로 열어도 잠금 해제를 묻지 않습니다(1.6.1). 설정 › 촬영 보조 › 잠금 화면에서 켜고(기본 꺼짐), 여는 방법이 순서대로 적혀 있습니다. 휴대폰 제조사가 바로가기에 잠금 해제를 정해 둔 경우는 앱이 바꿀 수 없습니다. 에뮬레이터에서 확인했고 갤럭시에서는 아직 확인하지 못했습니다 |
 | 🎬 **전문가 녹화 도구** (1.4.0) | 셔터 각도, 폴스 컬러 · 안전 영역 · 격자 5종 · 피킹 색, LUT(.cube) 미리보기와 녹화에 입히기, 좌우 오디오 미터 · 녹음 음량, 타임코드, 슬로 모션 · 타임랩스, 초점 · 줌 A↔B 이동. 프로 동영상의 셔터 위 도구 줄에서 필요할 때만 펼칩니다 |
 | 📱 **알림바 · 내비게이션 바 숨기기** (1.4.0) | 설정 › 디자인 › 시스템 바에서 따로 켜고 끕니다. 숨기면 화면을 넓게, 보이면 단추가 비켜납니다 |
 | ⏻ **자동 종료** | 3 / 5(기본) / 10분 조작이 없으면 닫기. 녹화 · 인터벌 · 타이머 · 저장 · RealConnect 중에는 닫지 않음 |
@@ -105,7 +105,7 @@
 또는 PC에서:
 
 ```powershell
-adb install -r RawEye-1.6.0.apk
+adb install -r RawEye-1.6.1.apk
 ```
 
 > [!TIP]
@@ -201,7 +201,7 @@ By default it uses only well-defined math (multi-frame align + average, tone cur
 the preview, photos and videos share one GPU shader, so what you see is what is saved.
 
 - **First-run setup** (1.3.0): language, theme, permissions (with what each is for), shooting modes, photo format, shutter sound, video quality, storage location, remote shutter, lenses and Labs (system tuning keeps its warnings), then a summary. Every step can be skipped; reopen it from Settings › Design › Start or Settings › About › Run setup again.
-- **Use on the lock screen** (1.5.0, off by default): shoot while the phone stays locked. Only what you just shot is visible; older photos, sharing and settings ask for the unlock first. Opens from a Quick Settings tile, or by pressing power twice on phones that let you choose the camera app. Turn it on in Settings › Shooting assist › Lock screen. Not yet checked on a real phone.
+- **Use on the lock screen** (1.5.0, off by default): shoot while the phone stays locked. Only what you just shot is visible; older photos, sharing and settings ask for the unlock first. Once on, the app icon, the side (power) button, a lock screen shortcut and the Quick Settings tile all open it without the unlock (1.6.1). Turn it on in Settings › Shooting assist › Lock screen, where each way is explained step by step. Where the phone maker demands an unlock for a shortcut, no app can change that. Checked on the emulator, not yet on a Galaxy.
 - **Professional filming tools** (1.4.0): shutter angle, false colour, safe area, five grids, peaking colours, .cube LUTs (preview or baked in), left/right audio meter and recording level, timecode track, slow motion where the lens allows it, time-lapse, and smooth focus/zoom moves between two points. They open from one row above the pro-video shutter. Slow motion and AV1 have not been checked on a real phone yet.
 - **System bars** (1.4.0): hide the status bar and the navigation bar separately in Settings › Design; the layout uses the space or moves clear of the bars.
 - **SLR & Snapshot modes**: the screen shows only shooting info; the live picture appears only while you hold the shutter. Let go to shoot, slide sideways while holding to cancel. SLR (camera themes and RawEye PRO, expert set) has P / Av / Tv / M; Snapshot (classic themes) is auto + EV / flash. Zoom and lens buttons keep working; a how-to card appears the first time.
@@ -215,7 +215,7 @@ the preview, photos and videos share one GPU shader, so what you see is what is 
 - **Video**: every size and frame rate the device exposes (up to 8K / 120 fps), HEVC / H.264, 10-bit HLG, Log, OIS / EIS, recording presets with share codes.
 - **Virtual aperture** (optional), volume-key shortcuts, auto-off, film / B&W / colour-point filters and a look editor.
 
-Install `RawEye-1.6.0.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
+Install `RawEye-1.6.1.apk` from Releases. Since 1.0.1 the app tells you when a newer release is out (red dot on the settings button); since 1.0.2 its Install button downloads, checks and installs it. Build with `./gradlew assembleRelease` (JDK 17+, SDK 35); without the release keystore the APK is debug-signed.
 Version numbers restarted at 1.0.0 after 1.6.0; it installs over 1.6.0 and keeps your settings.
 
 ---

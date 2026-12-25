@@ -135,6 +135,11 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("seen.version", -1)
         set(v) = sp.edit().putInt("seen.version", v).apply()
 
+    /** "잠금 화면에서 바로 찍기를 켤까요?" was answered (or the setup showed the switch): never asked again. */
+    var lockAsked: Boolean
+        get() = sp.getBoolean("lock.asked", false)
+        set(v) = sp.edit().putBoolean("lock.asked", v).apply()
+
     /** First-run setup page to reopen at after the language step restarted the app (-1 = none). Written with commit(). */
     var setupResume: Int
         get() = sp.getInt("setup.resume", -1)

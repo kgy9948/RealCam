@@ -85,6 +85,14 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.6.1", "2026-12-26",
+        listOf(
+            tx("잠금 화면에서 열기: '잠금 화면에서 쓰기'를 켜 두었는데도 아이콘 · 측면 버튼 · 잠금 화면 바로가기로 열면 잠금 해제를 묻던 문제를 고쳤습니다. 이제 바로 카메라가 열립니다."),
+            tx("꺼져 있을 때는 잠금을 푼 뒤 켤지 한 번만 묻습니다. 설정 › 촬영 보조 › 잠금 화면에 여는 방법을 순서대로 적었습니다."),
+            tx("다른 앱이 동영상 카메라를 열면 동영상 모드로 열립니다."),
+        ),
+    ),
+    ReleaseNote(
         "1.6.0", "2026-12-25",
         listOf(
             tx("이름이 RawEye로 바뀌었습니다 (옛 이름 RealCam). 설정과 기록, 찍은 사진과 앨범, 필터와 프리셋 코드는 그대로 이어집니다."),
@@ -439,6 +447,47 @@ fun IntroOverlay(vm: CameraViewModel) {
         }
     }
 }
+
+/** Asked once: after an unlock that 잠금 화면에서 쓰기 would have spared, or after the update notes (older installations never saw the switch). */
+@Composable
+fun LockOfferOverlay(vm: CameraViewModel) {
+    if (!vm.lockOffer || vm.intro != null) return
+    androidx.activity.compose.BackHandler { vm.answerLockOffer(false) }
+    ProvideKoreanText {
+        Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).testTag("lockOffer").pointerInput(Unit) { detectTapGestures { } },
+            contentAlignment = Alignment.Center,
+        ) {
+            val anim = rememberFrameAnim(frameRotation(lockedOrientation(vm.orientLock, vm.deviceOrientation)))
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().rotateLayout(anim), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth().heightIn(max = maxHeight - 32.dp).clip(RoundedCornerShape(CardRadius))
+                        .background(SheetBg).border(1.dp, Hairline, RoundedCornerShape(CardRadius)).verticalScroll(rememberScrollState()).padding(vertical = 18.dp),
+                ) {
+                    Column(Modifier.padding(horizontal = 22.dp)) {
+                        Text(keepAll(tx("잠금 화면에서 바로 찍기를 켤까요?")), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(10.dp))
+                        LockFacts()
+                    }
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.weight(1f))
+                        Box(Modifier.testTag("lockOfferNo")) { SheetButton(tx("그대로 두기"), primary = false) { vm.answerLockOffer(false) } }
+                        Spacer(Modifier.width(4.dp))
+                        Box(Modifier.testTag("lockOfferYes")) { SheetButton(tx("지금 켜기"), primary = true) { vm.answerLockOffer(true) } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What the switch does, in the same words in the question and in the first-start setup. */
+@Composable
+internal fun LockFacts() = Bullets(
+    tx("켜면 휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 휴대폰 잠금은 그대로예요"),
+    tx("잠긴 동안에는 방금 찍은 것만 보이고, 예전 사진 · 공유 · 설정은 잠금을 풀어야 열려요"),
+    tx("휴대폰을 손에 든 사람은 누구나 찍을 수 있어서 처음에는 꺼 둡니다. 설정 › 촬영 보조 › 잠금 화면에서 언제든 바꿀 수 있어요"),
+)
 
 @Composable
 private fun WhatsNew(vm: CameraViewModel, bodyMax: androidx.compose.ui.unit.Dp, sheetW: androidx.compose.ui.unit.Dp) {

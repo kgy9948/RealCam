@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">RawEye</string>
+    <string name="app_name" translatable="false">RawEye</string>
+    <!-- shown by the share sheet, which follows the phone's language -->
+    <string name="import_preset">Import RawEye preset</string>
 </resources>

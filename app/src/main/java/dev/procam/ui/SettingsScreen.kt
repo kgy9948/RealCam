@@ -589,6 +589,18 @@ private fun VideoPresetSection(vm: CameraViewModel) {
     }
 }
 
+/** One way to open the camera over the lock screen, in three numbered steps. */
+@Composable
+private fun LockWay(title: String, vararg steps: String) {
+    Text(keepAll(title), color = Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+    steps.forEachIndexed { i, l ->
+        Row(Modifier.padding(top = 4.dp)) {
+            Text("${i + 1}", color = Accent, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.width(16.dp))
+            Text(keepAll(l), color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
 /** 잠금 화면에서 쓰기: the switch, the tile, and how it opens on which phones. */
 @Composable
 private fun LockCameraSection(vm: CameraViewModel) {
@@ -604,10 +616,19 @@ private fun LockCameraSection(vm: CameraViewModel) {
             Divider()
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag("lockGuide")) {
                 Text(tx("여는 방법"), color = Ink, fontSize = 15.sp)
+                LockWay(tx("빠른 설정 타일 (어느 휴대폰에서나)"),
+                    tx("아래 [빠른 설정에 타일 추가]를 누릅니다"), tx("잠금 화면에서 맨 위를 쓸어내립니다"), tx("RawEye 타일을 누릅니다"))
+                LockWay(tx("갤럭시: 측면 버튼 두 번"),
+                    tx("휴대폰 설정 › 유용한 기능 › 측면 버튼을 엽니다"), tx("'두 번 누르기'를 켜고 앱 목록에서 RawEye를 고릅니다"), tx("잠근 채로 측면 버튼을 두 번 누릅니다"))
+                LockWay(tx("갤럭시: 잠금 화면 바로가기 (One UI 6부터)"),
+                    tx("잠금 화면을 길게 누르고 잠금을 풉니다"), tx("아래쪽 바로가기를 누르고 RawEye를 고른 뒤 '완료'를 누릅니다"), tx("잠근 채로 바로가기를 밀어서 엽니다"))
+                LockWay(tx("그 밖의 휴대폰: 전원 버튼 두 번"),
+                    tx("잠근 채로 전원 버튼을 두 번 누릅니다"), tx("카메라 앱을 물으면 잠금을 풀고 RawEye와 '항상'을 고릅니다"), tx("다음부터는 잠근 채로 바로 열립니다"))
+                Text(tx("알아 두세요"), color = Ink, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
                 listOf(
-                    tx("빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RawEye 타일을 누릅니다. 아래 단추로 타일을 추가하세요."),
-                    tx("전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RawEye로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다."),
-                    tx("잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RawEye로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RawEye와 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다."),
+                    tx("삼성 카메라로 정해진 바로가기는 RawEye가 스스로 바꿀 수 없습니다. 위 순서로 직접 바꿔야 하고, 메뉴 이름은 One UI 버전마다 조금 다릅니다."),
+                    tx("바로가기 목록에서 RawEye가 '잠금 해제 필요' 아래에 있거나 휴대폰이 그래도 잠금 해제를 물으면, 그 휴대폰이 정한 규칙이라 앱이 바꿀 수 없습니다. 이때는 타일을 쓰세요."),
+                    tx("카메라 앱이 둘 이상이면 '항상'을 고르기 전까지 전원 버튼 두 번이 잠금 해제를 물을 수 있습니다."),
                 ).forEach { l ->
                     Row(Modifier.padding(top = 6.dp)) {
                         Text("•", color = Accent, fontSize = 12.sp, modifier = Modifier.padding(end = 8.dp))

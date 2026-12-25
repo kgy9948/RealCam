@@ -10,7 +10,7 @@ import android.provider.Settings
  * 🧪 시스템 튜닝 (실험실 2차): Android values RealCam changes only while it needs them, each with an exact backup.
  *
  * - 화면 전환 애니메이션 끄기 (`lab.sysAnim`): Settings.Global window_animation_scale / transition_animation_scale → 0
- *   while RealCam is on screen (MainActivity onStart → onStop). Needs WRITE_SECURE_SETTINGS (adb pm grant, [ADB_GRANT]).
+ *   while RealCam is on screen (CameraActivity onStart → onStop). Needs WRITE_SECURE_SETTINGS (adb pm grant, [ADB_GRANT]).
  *   animator_duration_scale is left alone: RealCam's own panel rotation runs on it.
  * - 녹화 중 방해 금지 (`lab.sysDnd`): NotificationManager interruption filter ALL → PRIORITY while recording.
  *   Needs notification policy access. Nothing happens when the phone is already in a quieter mode.
@@ -134,7 +134,7 @@ object SystemLabs {
 
     /**
      * Bring the system in line with the switches: [foreground] = RealCam is on screen, [recording] = a video is being recorded.
-     * Called by MainActivity on start / stop and whenever the switches or the recording state change.
+     * Called by CameraActivity on start / stop and whenever the switches or the recording state change.
      */
     fun sync(ctx: Context, anim: Boolean, dnd: Boolean, foreground: Boolean, recording: Boolean) {
         if (anim && foreground) animOn(ctx) else animOff(ctx)

@@ -45,7 +45,7 @@ object AfterUpdate {
         val p = prefs(c); val at = p.getLong("at", 0); val from = p.getInt("from", 0); p.edit().remove("at").remove("from").commit()
         val ko = p.getBoolean("ko", korean()); korean = { ko }   // 새 판이 화면 없이 켜졌을 때도 앱에서 고른 언어로
         if (!on(c) || System.currentTimeMillis() - at !in 0..30 * 60_000L || from == code(c)) return end()
-        val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return end()
+        val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.putExtra(LockCamera.EXTRA_QUIET, true) ?: return end()
         // 막히면 오류 없이 아무 일도 없으므로, 화면이 실제로 떴는지 보고 안 떴으면 알림
         var shown = false; val app = c.applicationContext as Application
         val watch = object : Application.ActivityLifecycleCallbacks {

@@ -87,6 +87,7 @@ internal fun SetupWizard(vm: CameraViewModel, bodyMax: Dp, sheetW: Dp) {
         SetupStep(tx("RawEye에 오신 걸 환영해요"), "welcome") { WelcomeStep(vm) { pageNow } },
         SetupStep(tx("테마 · 밝기"), "look") { LookStep(vm) },
         SetupStep(tx("권한"), "perm") { PermissionStep(vm, resumes) },
+        SetupStep(tx("잠금 화면에서 바로 찍기"), "lock") { LockStep(vm) },
         SetupStep(tx("촬영 모드 구성"), "modes") { ModesStep(vm) },
         SetupStep(tx("사진 형식 · 셔터음"), "photo") { PhotoStep(vm) },
         SetupStep(tx("셔터 꾹 누르기"), "hold") { HoldStep(vm) },
@@ -98,7 +99,7 @@ internal fun SetupWizard(vm: CameraViewModel, bodyMax: Dp, sheetW: Dp) {
         SetupStep(tx("준비됐어요"), "done") { DoneStep(vm, ctx) },
     )
     val state = rememberPagerState(initialPage = startAt.coerceIn(0, steps.size - 1)) { steps.size }
-    LaunchedEffect(state.currentPage) { pageNow = state.currentPage }
+    LaunchedEffect(state.currentPage) { pageNow = state.currentPage; if (steps[pageNow].tag == "lock") vm.lockQuestionSeen() }
     val scope = rememberCoroutineScope()
     Column(
         Modifier.padding(16.dp).widthIn(max = sheetW).fillMaxWidth().clip(RoundedCornerShape(CardRadius)).background(SheetBg)
@@ -227,6 +228,14 @@ private fun PermissionStep(vm: CameraViewModel, resumes: Int) {
         else if (locBlocked) openAppDetails(ctx)
         else askLoc.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
+}
+
+@Composable
+private fun LockStep(vm: CameraViewModel) {
+    SetupSwitch(tx("잠금 화면에서 쓰기"), if (vm.lockCamera) tx("켜짐. 여는 방법은 설정 › 촬영 보조 › 잠금 화면에 있어요") else tx("꺼짐. 잠금 화면에서 열면 먼저 잠금을 풀어야 해요"),
+        vm.lockCamera, "setupLock") { vm.updateLockCamera(it) }
+    Spacer(Modifier.height(8.dp))
+    LockFacts()
 }
 
 @Composable
@@ -405,6 +414,7 @@ private fun DoneStep(vm: CameraViewModel, ctx: Context) {
     val rows = listOf(
         tx("언어") to lang,
         tx("테마") to skin.label + " · " + (if (skin.darkOnly) tx("항상 다크") else Themes.shade.label),
+        tx("잠금 화면에서 쓰기") to if (vm.lockCamera) on else off,
         tx("촬영 모드") to if (vm.expertModes) tx("전문 모드") else tx("일반 모드"),
         tx("사진 형식") to vm.photo.format.label,
         tx("위치 저장") to if (vm.photo.location) on else off,

@@ -1578,11 +1578,42 @@ LUT 세기	LUT strength
 빠른 설정에 RawEye 타일이 있습니다	The RawEye tile is in Quick Settings
 타일을 추가하지 않았습니다. 빠른 설정의 편집 화면에서도 추가할 수 있습니다	Tile not added. You can also add it from the Quick Settings edit screen
 휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 이번에 찍은 것만 볼 수 있고, 예전 사진 · 공유 · 설정 · RealConnect · 링크는 잠금을 풀어야 열립니다. 화면이 꺼지면 카메라가 닫히고 찍은 목록도 비워집니다(파일은 그대로 남습니다)	Open RawEye and take photos and videos while the phone stays locked. You only see what you just shot; older photos, sharing, settings, RealConnect and links need the unlock. When the screen turns off, the camera closes and the list is cleared (the files stay)
-빠른 설정 타일: 잠금 화면에서 위쪽을 쓸어내려 RawEye 타일을 누릅니다. 아래 단추로 타일을 추가하세요.	Quick Settings tile: on the lock screen, swipe down from the top and tap the RawEye tile. Add the tile with the button below.
-전원(측면) 버튼 두 번: 휴대폰 설정에서 여는 앱을 고를 수 있으면 RawEye로 바꿉니다. 갤럭시는 설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기에 있습니다. 잠금 화면에서 바로 열리는지는 휴대폰마다 다릅니다.	Power (side) button twice: if your phone lets you pick the app it opens, change it to RawEye. On a Galaxy it is under Settings › Advanced features › Side button › Double press. Whether it opens straight over the lock screen depends on the phone.
-잠금 화면의 카메라 바로가기: 제조사가 기본 카메라로 정해 둔 휴대폰에서는 RawEye로 바꿀 수 없습니다. 카메라 앱을 묻는 휴대폰에서는 처음 한 번 잠금을 풀고 RawEye와 '항상'을 고르면, 그 뒤로는 전원 버튼 두 번으로도 잠근 채 바로 열립니다.	Camera shortcut on the lock screen: where the maker has fixed it to its own camera, it cannot be changed to RawEye. On phones that ask which camera to use, unlock once and pick RawEye and 'Always'; after that, pressing power twice opens it straight over the lock screen too.
 업데이트한 뒤 다시 켜기	Reopen after updating
 새 버전을 설치한 뒤 RawEye 를 다시 엽니다. 막히면 알림으로 알려 줍니다	Opens RawEye again after a new version is installed. You get a notification if Android blocks it
 이름이 RawEye로 바뀌었습니다 (옛 이름 RealCam). 설정과 기록, 찍은 사진과 앨범, 필터와 프리셋 코드는 그대로 이어집니다.	RealCam is now called RawEye. Your settings and history, your photos and album, and filter and preset codes carry over.
 새 아이콘 · 시작 화면 · 색: 심플 테마의 강조 색을 새 아이콘에 맞췄습니다. 다른 테마는 그대로입니다.	New icon, start animation and colour: the highlights of the Simple theme now match the new icon. The other themes are unchanged.
 업데이트한 뒤 다시 켜기: 업데이트가 끝나면 앱을 다시 엽니다. 휴대폰이 막으면 알림으로 알려 줍니다 (설정에서 끌 수 있음).	Reopen after updating: the app opens again when an update is finished. If the phone blocks that, you get a notification (can be turned off in settings).
+잠금을 해제하면 카메라가 열립니다	Unlock the phone to open the camera
+켰습니다. 이제 잠금 화면에서 열면 바로 찍을 수 있어요	Turned on. Open RawEye from the lock screen and shoot right away
+잠금 화면에서 바로 찍기를 켤까요?	Shoot straight from the lock screen?
+그대로 두기	Leave it off
+켜면 휴대폰을 잠근 채로 RawEye를 열어 사진과 동영상을 찍습니다. 휴대폰 잠금은 그대로예요	RawEye then opens over the lock screen for photos and videos. The phone itself stays locked
+잠긴 동안에는 방금 찍은 것만 보이고, 예전 사진 · 공유 · 설정은 잠금을 풀어야 열려요	While locked you only see what you just shot. Older photos, sharing and settings need the unlock
+휴대폰을 손에 든 사람은 누구나 찍을 수 있어서 처음에는 꺼 둡니다. 설정 › 촬영 보조 › 잠금 화면에서 언제든 바꿀 수 있어요	Anyone holding the phone could shoot, so it starts off. Change it any time in Settings › Shooting assist › Lock screen
+잠금 화면에서 열기: '잠금 화면에서 쓰기'를 켜 두었는데도 아이콘 · 측면 버튼 · 잠금 화면 바로가기로 열면 잠금 해제를 묻던 문제를 고쳤습니다. 이제 바로 카메라가 열립니다.	Opening from the lock screen: with 'Use on the lock screen' on, the icon, the side button or a lock screen shortcut could still ask for the unlock. The camera now opens right away.
+꺼져 있을 때는 잠금을 푼 뒤 켤지 한 번만 묻습니다. 설정 › 촬영 보조 › 잠금 화면에 여는 방법을 순서대로 적었습니다.	With it off, RawEye asks once after the unlock whether to turn it on. Settings › Shooting assist › Lock screen lists the ways to open it, step by step.
+다른 앱이 동영상 카메라를 열면 동영상 모드로 열립니다.	When another app opens the video camera, RawEye starts in the video mode.
+잠금 화면에서 바로 찍기	Shoot from the lock screen
+켜짐. 여는 방법은 설정 › 촬영 보조 › 잠금 화면에 있어요	On. The ways to open it are in Settings › Shooting assist › Lock screen
+꺼짐. 잠금 화면에서 열면 먼저 잠금을 풀어야 해요	Off. Opened from the lock screen, the phone has to be unlocked first
+빠른 설정 타일 (어느 휴대폰에서나)	Quick Settings tile (any phone)
+아래 [빠른 설정에 타일 추가]를 누릅니다	Tap [Add Quick Settings tile] below
+잠금 화면에서 맨 위를 쓸어내립니다	On the lock screen, swipe down from the top
+RawEye 타일을 누릅니다	Tap the RawEye tile
+갤럭시: 측면 버튼 두 번	Galaxy: side button twice
+휴대폰 설정 › 유용한 기능 › 측면 버튼을 엽니다	Open the phone's Settings › Advanced features › Side button
+'두 번 누르기'를 켜고 앱 목록에서 RawEye를 고릅니다	Turn on 'Double press' and pick RawEye from the apps
+잠근 채로 측면 버튼을 두 번 누릅니다	With the phone locked, press the side button twice
+갤럭시: 잠금 화면 바로가기 (One UI 6부터)	Galaxy: lock screen shortcut (One UI 6 or later)
+잠금 화면을 길게 누르고 잠금을 풉니다	Touch and hold the lock screen, then unlock
+아래쪽 바로가기를 누르고 RawEye를 고른 뒤 '완료'를 누릅니다	Tap a shortcut at the bottom, pick RawEye, then tap 'Done'
+잠근 채로 바로가기를 밀어서 엽니다	With the phone locked, swipe the shortcut to open it
+그 밖의 휴대폰: 전원 버튼 두 번	Other phones: power button twice
+잠근 채로 전원 버튼을 두 번 누릅니다	With the phone locked, press the power button twice
+카메라 앱을 물으면 잠금을 풀고 RawEye와 '항상'을 고릅니다	If it asks for a camera app, unlock and pick RawEye and 'Always'
+다음부터는 잠근 채로 바로 열립니다	From then on it opens while locked
+알아 두세요	Good to know
+삼성 카메라로 정해진 바로가기는 RawEye가 스스로 바꿀 수 없습니다. 위 순서로 직접 바꿔야 하고, 메뉴 이름은 One UI 버전마다 조금 다릅니다.	RawEye cannot change a shortcut that is set to Samsung's camera. You change it yourself as above; menu names differ a little between One UI versions.
+바로가기 목록에서 RawEye가 '잠금 해제 필요' 아래에 있거나 휴대폰이 그래도 잠금 해제를 물으면, 그 휴대폰이 정한 규칙이라 앱이 바꿀 수 없습니다. 이때는 타일을 쓰세요.	If RawEye is listed under 'Unlock required', or the phone still asks for the unlock, that is the phone's own rule and no app can change it. Use the tile then.
+카메라 앱이 둘 이상이면 '항상'을 고르기 전까지 전원 버튼 두 번이 잠금 해제를 물을 수 있습니다.	With more than one camera app, pressing power twice may ask for the unlock until you have picked 'Always'.
+지금 켜기	Turn on

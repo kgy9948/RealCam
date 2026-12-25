@@ -53,7 +53,7 @@ class LockCameraTest {
     private fun vm(s: ActivityScenario<LockCameraActivity>): CameraViewModel {
         rule.waitForIdle()
         var m: CameraViewModel? = null
-        s.onActivity { a -> m = MainActivity::class.java.getDeclaredField("vm").apply { isAccessible = true }.get(a) as CameraViewModel? }
+        s.onActivity { a -> m = CameraActivity::class.java.getDeclaredField("vm").apply { isAccessible = true }.get(a) as CameraViewModel? }
         return m!!
     }
 
@@ -103,7 +103,7 @@ class LockCameraTest {
         km.setKeyguardLocked(false)              // the owner entered the PIN
         rule.waitForIdle()
         val i = started()
-        assertEquals(MainActivity::class.java.name, i?.component?.className)
+        assertEquals(CameraActivity::class.java.name, i?.component?.className)
         assertEquals(LockCamera.SETTINGS, i?.getStringExtra(LockCamera.EXTRA_OPEN))
     }
 
@@ -155,17 +155,94 @@ class LockCameraTest {
             assertNull(started())
             km.setKeyguardLocked(false)
             rule.waitForIdle()
-            assertEquals(MainActivity::class.java.name, started()?.component?.className)
+            assertEquals(CameraActivity::class.java.name, started()?.component?.className)
         }
     }
 
-    /** Started like an app while locked (side-button shortcut): the lock-screen camera, only when it is switched on. */
-    @Test fun launcherStartWhileLocked() {
-        val main = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
-        ActivityScenario.launch<MainActivity>(main)
-        assertEquals(LockCameraActivity::class.java.name, started()?.component?.className)
+    /** Starts the entry like the system does and tells what it opened (null = nothing yet: it waits for the unlock). */
+    private fun enter(action: String, edit: Intent.() -> Unit = {}): Intent? {
+        while (started() != null) Unit
+        ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java).setAction(action).apply(edit))
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        return started()
+    }
+    private val Intent?.opens get() = this?.component?.className?.substringAfterLast('.')
+    private val cameraStarts = listOf(Intent.ACTION_MAIN, MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA, MediaStore.INTENT_ACTION_VIDEO_CAMERA)
+
+    /** The lock screen reads these flags before the app runs: the entry may show, the full app and the RealConnect viewer never. */
+    @Test fun onlyTheEntryAndTheLockCameraShowOverTheLockScreen() {
+        val xml = java.io.File("src/main/AndroidManifest.xml").readText()
+        val blocks = Regex("<activity\\b[^>]*>").findAll(xml).map { it.value }.toList()
+        val shown = blocks.filter { "showWhenLocked=\"true\"" in it }.map { Regex("name=\"\\.(\\w+)\"").find(it)!!.groupValues[1] }
+        assertEquals(setOf("MainActivity", "LockCameraActivity"), shown.toSet())
+        assertTrue(blocks.none { "inheritShowWhenLocked" in it || "turnScreenOn" in it })
+        assertTrue(blocks.first { ".CameraActivity\"" in it }.contains("exported=\"false\""))
+        // home screens, button settings and "always" choices remember this name
+        assertEquals("dev.procam.MainActivity", app.packageManager.getLaunchIntentForPackage(app.packageName)?.component?.className)
+    }
+
+    @Test fun everyCameraStartOpensTheLockCamera() {
+        for (a in cameraStarts) {
+            val i = enter(a)
+            assertEquals(a, "LockCameraActivity", i.opens)
+            assertEquals(a, a == MediaStore.INTENT_ACTION_VIDEO_CAMERA, i!!.getBooleanExtra(LockCamera.EXTRA_VIDEO, false))
+        }
+    }
+
+    @Test fun switchedOffItWaitsForTheOwnerAndThenAsks() {
         LockCamera.setEnabled(app, false)
-        ActivityScenario.launch<MainActivity>(main)
-        assertNull(started())
+        for (a in cameraStarts) {
+            km.setKeyguardLocked(true)
+            assertNull(a, enter(a))
+            km.setKeyguardLocked(false)          // the owner entered the PIN
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            val i = started()
+            assertEquals(a, "CameraActivity", i.opens)
+            assertTrue(a, i!!.getBooleanExtra(LockCamera.EXTRA_ASK, false))
+        }
+    }
+
+    @Test fun sharedTextAlwaysWaitsForTheOwner() {
+        assertNull(enter(Intent.ACTION_SEND) { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "code") })
+        km.setKeyguardLocked(false)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        val i = started()
+        assertEquals("CameraActivity", i.opens)
+        assertEquals("code", i!!.getStringExtra(Intent.EXTRA_TEXT))
+        assertFalse(i.getBooleanExtra(LockCamera.EXTRA_ASK, false))
+    }
+
+    /** Unlocked it is just the app; nothing foreign is handed on. */
+    @Test fun unlockedOpensTheApp() {
+        km.setKeyguardLocked(false)
+        for (a in cameraStarts) {
+            val i = enter(a) { putExtra(LockCamera.EXTRA_OPEN, LockCamera.GALLERY); putExtra(LockCamera.EXTRA_ASK, true) }
+            assertEquals(a, "CameraActivity", i.opens)
+            assertFalse(i!!.hasExtra(LockCamera.EXTRA_OPEN)); assertFalse(i.hasExtra(LockCamera.EXTRA_ASK))
+        }
+    }
+
+    /** Reopening after an update while the phone is locked: no camera and no PIN window out of nowhere. */
+    @Test fun reopeningAfterAnUpdateStaysQuiet() {
+        for (on in listOf(true, false)) for (a in cameraStarts)
+            assertEquals(LockCamera.Route.APP, LockCamera.route(a, locked = true, enabled = on, quiet = true))
+        assertEquals("CameraActivity", enter(Intent.ACTION_MAIN) { putExtra(LockCamera.EXTRA_QUIET, true) }.opens)
+    }
+
+    @Test fun theQuestionComesOnce() {
+        LockCamera.setEnabled(app, false)
+        Prefs(app).lockAsked = false
+        val m = CameraViewModel(app)
+        m.offerLockCamera(); assertTrue(m.lockOffer)
+        m.answerLockOffer(false)
+        assertFalse(m.lockOffer); assertFalse(LockCamera.enabled(app))
+        m.offerLockCamera(); assertFalse("asked only once", m.lockOffer)
+        assertFalse(CameraViewModel(app).apply { offerLockCamera() }.lockOffer)
+        Prefs(app).lockAsked = false
+        m.offerLockCamera(); m.answerLockOffer(true)
+        assertTrue(LockCamera.enabled(app)); assertTrue(m.lockCamera)
+        Prefs(app).lockAsked = false
+        m.offerLockCamera(); assertFalse("already on", m.lockOffer)
+        assertFalse("never over the lock screen", CameraViewModel(app, true).apply { offerLockCamera() }.lockOffer)
     }
 }

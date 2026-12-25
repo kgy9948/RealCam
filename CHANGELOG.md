@@ -1,5 +1,21 @@
 # RawEye 변경 사항
 
+## 1.6.1 (2026-12-26) — 잠금 화면에서 바로 열기 · Straight from the lock screen
+* **잠금 해제를 묻던 문제를 고쳤습니다**: '잠금 화면에서 쓰기'를 켜 두었는데도 앱 아이콘 · 측면(전원) 버튼 · 잠금 화면 바로가기로 열면 휴대폰이 먼저 잠금 해제를 물었습니다. RawEye가 이미 켜져 있으면 아무것도 열리지 않기도 했습니다. 이제 어느 쪽으로 열어도 잠근 채로 바로 카메라가 열립니다. 홈 화면 아이콘과 버튼 설정은 그대로 쓰면 됩니다.
+* **꺼져 있으면 한 번만 묻습니다**: 잠금을 푼 뒤 '잠금 화면에서 바로 찍기를 켤까요?'를 한 번 묻고, 처음 설정에도 같은 단계가 생겼습니다. 휴대폰을 손에 든 사람은 누구나 찍을 수 있게 되므로 처음에는 여전히 꺼져 있습니다.
+* **여는 방법을 순서대로 적었습니다**(설정 › 촬영 보조 › 잠금 화면): 빠른 설정 타일, 갤럭시 측면 버튼, 갤럭시 잠금 화면 바로가기, 그 밖의 휴대폰. 앱이 바꿀 수 없는 것도 함께 적었습니다.
+* **잠긴 동안 보이는 것은 그대로입니다**: 이번에 찍은 것만 보이고, 원래 앱 화면은 잠금 화면 위에 나타나지 않습니다.
+* 다른 앱이 동영상 카메라를 열면 동영상 모드로 열립니다. 권한 안내 화면의 글자가 밝은 테마에서도 잘 보입니다.
+* 확인 범위: Android 에뮬레이터(PIN 설정)에서 배포용 APK로 확인했습니다. 갤럭시에서는 아직 확인하지 못했습니다.
+
+---
+* **No more unlock request**: with 'Use on the lock screen' on, opening RawEye from its icon, the side (power) button or a lock screen shortcut still made the phone ask for the unlock first, and if RawEye was already running nothing opened at all. Every way in now opens the camera right away while the phone stays locked. Home screen icons and button settings keep working as they are.
+* **Asked once when it is off**: after the unlock RawEye asks once whether to turn it on, and the first-start setup has the same step. It still starts off, because anyone holding the phone could shoot.
+* **The ways to open it, step by step** (Settings › Shooting assist › Lock screen): Quick Settings tile, Galaxy side button, Galaxy lock screen shortcut, other phones, and what no app can change.
+* **What is visible while locked has not changed**: only what you just shot, and the normal app screen never appears over the lock screen.
+* When another app opens the video camera, RawEye starts in the video mode. The permission screen is readable in light themes too.
+* What was checked: the release APK on the Android emulator with a PIN. Not yet checked on a Galaxy.
+
 ## 1.6.0 (2026-12-25) — 새 이름 RawEye · New name: RawEye
 * **이름이 RawEye로 바뀌었습니다** (옛 이름 RealCam). 설정과 기록은 그대로 이어집니다. 찍은 사진과 앨범(DCIM/RealCam), 필터, 프리셋 코드도 그대로 쓰고, 옛 이름의 휴대폰과도 RealConnect로 계속 연결됩니다. 새로 설치한 휴대폰은 DCIM/RawEye에 저장합니다.
 * **새 아이콘 · 시작 화면 · 색**: 심플 테마의 강조 색을 새 아이콘에 맞췄습니다. 다른 테마는 그대로입니다.

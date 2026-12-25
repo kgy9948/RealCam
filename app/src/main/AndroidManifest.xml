@@ -44,9 +44,12 @@
         android:hardwareAccelerated="true"
         android:theme="@style/Theme.RawEye">
 
+        <!-- The way in for everything outside (icon, side button, lock screen shortcut, camera intents, shared text). showWhenLocked is read by the
+             lock screen before the app runs; this window shows nothing and hands over at once (MainActivity.kt). Keep the component name. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:showWhenLocked="true"
             android:screenOrientation="fullSensor"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"
             android:resizeableActivity="false"
@@ -61,7 +64,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <!-- Receive shared preset / tweak codes ("RawEye:preset:1:…") from messengers -->
-            <intent-filter android:label="RawEye 프리셋 가져오기">
+            <intent-filter android:label="@string/import_preset">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -71,6 +74,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- The full app: not exported and never shown over the lock screen -->
+        <activity
+            android:name=".CameraActivity"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"
+            android:resizeableActivity="false"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustNothing" />
         <!-- 잠금 화면에서 쓰기 (off until the user turns it on, LockCamera.setEnabled): the camera over the lock screen, in a task of its own -->
         <activity
             android:name=".LockCameraActivity"

@@ -2209,7 +2209,31 @@ class UiSnapshotTest {
         check(vm.lockCamera)
         rule.onNodeWithText(tx("빠른 설정에 타일 추가")).performScrollTo()
         snap("v33_lock_settings_on")
+        rule.onNodeWithTag("lockGuide").performScrollTo()
+        snap("v33_lock_settings_guide")
         rule.runOnUiThread { vm.updateLockCamera(false) }
         rule.onNodeWithTag("lockGuide").assertDoesNotExist()
+    }
+
+    /** "잠금 화면에서 바로 찍기를 켤까요?": upright, sideways, dark, light. */
+    @Test
+    @Config(qualifiers = "w384dp-h832dp-xxhdpi")
+    fun v35LockOffer() {
+        val vm = setup()
+        dev.procam.Prefs(ApplicationProvider.getApplicationContext()).lockAsked = false
+        rule.setContent { MaterialTheme(colorScheme = darkColorScheme()) {
+            androidx.compose.foundation.layout.Box { CameraScreen(vm, vm.deviceOrientation); dev.procam.ui.LockOfferOverlay(vm) }
+        } }
+        rule.mainClock.autoAdvance = true
+        val snap = snapper()
+        rule.runOnUiThread { vm.setSkin(dev.procam.ui.Skin.STANDARD); vm.setShade(dev.procam.ui.Shade.DARK); vm.offerLockCamera() }
+        rule.onNodeWithTag("lockOffer").assertDoesNotExist()   // never on top of the setup / update notes
+        rule.runOnUiThread { vm.dismissIntro() }
+        snap("v35_lock_offer_dark")
+        rule.runOnUiThread { vm.deviceOrientation = 90; vm.setShade(dev.procam.ui.Shade.LIGHT) }
+        snap("v35_lock_offer_land")
+        rule.onNodeWithTag("lockOfferYes").performClick()
+        check(vm.lockCamera && !vm.lockOffer)
+        rule.runOnUiThread { vm.updateLockCamera(false); vm.deviceOrientation = 0 }
     }
 }

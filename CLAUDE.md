@@ -2,7 +2,7 @@
 
 Android Camera2 camera app for the Galaxy S24 Ultra. User-facing name **RealCam**; package/applicationId stays
 `dev.procam` (old name ProCam) so updates install over existing installs. UI text is Korean source + English (see i18n below); reply to the user in Korean.
-Current release: 1.5.0 (versionCode 22) (version numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
+Current release: 1.6.1 (versionCode 24) (version numbering restarted at 1.0.0 after 1.6.0). Tested on the user's S24 Ultra only where the
 report says so — say what was not checked on device when delivering.
 
 ## Build / test
@@ -241,3 +241,11 @@ report says so — say what was not checked on device when delivering.
 - doBurst multiplies the metered exposure by the EV compensation even though preview AE already applied it — check on device
   whether EV is doubled in merge mode.
 - Download page source: `download/index.html` (claude.ai artifact; ZIP_URL points to an uploaded blob).
+
+## 1.6.1 way in / lock screen
+- `MainActivity` is only the door (launcher icon, side button, camera intents, shared text): showWhenLocked in the manifest, shows nothing, `LockCamera.route`
+  decides: `CameraActivity` (full app, exported=false, NEVER showWhenLocked), `LockCameraActivity` (function on + locked) or the unlock (then `EXTRA_ASK`).
+  Never rename `MainActivity` (home screens, One UI button settings, "always" choices point to it) and never give `CameraActivity` a lock-screen flag.
+- Why a door: SystemUI reads showWhenLocked from the manifest before the app runs, and a stopped singleTask activity gets no onNewIntent behind the keyguard.
+- Off by default on purpose: anyone holding the phone can shoot, and a second STILL_IMAGE_CAMERA_SECURE app makes Android ask for the camera app (with the
+  PIN) at the power-button gesture until 'Always' is chosen. Asked once: `Prefs.lockAsked`, `vm.offerLockCamera`, setup step "lock".
