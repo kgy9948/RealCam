@@ -55,6 +55,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -524,6 +526,12 @@ val TextDim: Color get() = Themes.p.dim
 val Hairline: Color get() = Themes.p.hairline
 val Chip: Color get() = Themes.p.chip
 val CardRadius: androidx.compose.ui.unit.Dp get() = Themes.p.radius.dp
+
+/** Colours of the notice about Android developer verification ([dev.procam.FreeDroidWarn]) in the theme in use. */
+fun warnColors(): dev.procam.FreeDroidWarn.Look = Themes.p.let { p ->
+    val card = p.card.compositeOver(p.screen.compositeOver(Color.Black))
+    dev.procam.FreeDroidWarn.Look(card.toArgb(), p.ink.compositeOver(card).toArgb(), p.dim.compositeOver(card).toArgb(), p.hairline.compositeOver(card).toArgb(), p.accent.compositeOver(card).toArgb(), p.radius.toFloat())
+}
 
 /** Fixed dark glass for controls drawn on top of the camera image (same in every theme). */
 val GlassBg = Color(0x6B000000)

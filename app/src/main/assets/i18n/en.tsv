@@ -1617,3 +1617,4 @@ RawEye 타일을 누릅니다	Tap the RawEye tile
 바로가기 목록에서 RawEye가 '잠금 해제 필요' 아래에 있거나 휴대폰이 그래도 잠금 해제를 물으면, 그 휴대폰이 정한 규칙이라 앱이 바꿀 수 없습니다. 이때는 타일을 쓰세요.	If RawEye is listed under 'Unlock required', or the phone still asks for the unlock, that is the phone's own rule and no app can change it. Use the tile then.
 카메라 앱이 둘 이상이면 '항상'을 고르기 전까지 전원 버튼 두 번이 잠금 해제를 물을 수 있습니다.	With more than one camera app, pressing power twice may ask for the unlock until you have picked 'Always'.
 지금 켜기	Turn on
+아이콘으로 열면 Google의 'Android 개발자 확인' 제도를 알려 주는 안내가 나옵니다. 이번만 · 다음 업데이트까지 · 평생 닫을 수 있고, 설정 › 정보에서 다시 볼 수 있습니다.	Opening RawEye with its icon shows a notice about Google's Android developer verification. Close it once, until the next update or for good; Settings › About brings it back.

@@ -1,5 +1,11 @@
 # RawEye 변경 사항
 
+## 1.6.2 (2026-12-26) — Android 개발자 확인 안내 · Android developer verification notice
+* 앱을 아이콘으로 열면 Google 의 'Android 개발자 확인' 제도를 알려 주는 안내가 나옵니다. 이번만 닫기 · 다음 업데이트까지 닫기 · 평생 보지 않기 중에서 고르고, 설정에서 다시 볼 수 있습니다. 잠금 화면 카메라 · 측면 버튼으로 열 때는 나오지 않습니다
+
+---
+* A notice about Google's Android developer verification appears when the app opens. Close it once, until the next update or for good; Settings can bring it back. It never appears on the lock screen camera or when a button opens RawEye
+
 ## 1.6.1 (2026-12-26) — 잠금 화면에서 바로 열기 · Straight from the lock screen
 * **잠금 해제를 묻던 문제를 고쳤습니다**: '잠금 화면에서 쓰기'를 켜 두었는데도 앱 아이콘 · 측면(전원) 버튼 · 잠금 화면 바로가기로 열면 휴대폰이 먼저 잠금 해제를 물었습니다. RawEye가 이미 켜져 있으면 아무것도 열리지 않기도 했습니다. 이제 어느 쪽으로 열어도 잠근 채로 바로 카메라가 열립니다. 홈 화면 아이콘과 버튼 설정은 그대로 쓰면 됩니다.
 * **꺼져 있으면 한 번만 묻습니다**: 잠금을 푼 뒤 '잠금 화면에서 바로 찍기를 켤까요?'를 한 번 묻고, 처음 설정에도 같은 단계가 생겼습니다. 휴대폰을 손에 든 사람은 누구나 찍을 수 있게 되므로 처음에는 여전히 꺼져 있습니다.

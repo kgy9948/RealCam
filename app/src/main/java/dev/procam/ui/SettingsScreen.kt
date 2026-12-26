@@ -1412,6 +1412,13 @@ private fun InfoPage(vm: CameraViewModel) {
                     .padding(horizontal = 12.dp, vertical = 6.dp))
         }
     }
+    Header(dev.procam.FreeDroidWarn.t("Android 개발자 확인", "Android developer verification"))
+    Group {
+        Column(Modifier.fillMaxWidth().clickable { dev.procam.FreeDroidWarn.again(ctx) { warnColors() } }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("warnAgain")) {
+            Text(dev.procam.FreeDroidWarn.t("안내 다시 보기", "Show the notice again"), color = Ink, fontSize = 15.sp)
+            Text(keepAll(dev.procam.FreeDroidWarn.creditText()), color = TextDim, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+    }
     Header(tx("처음 설정"))
     Group { SetupAgainRow(vm) }
     Header(tx("초기화"))

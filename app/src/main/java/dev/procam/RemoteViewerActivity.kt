@@ -31,6 +31,7 @@ import org.json.JSONObject
 class RemoteViewerActivity : ComponentActivity() {
     /** A scanned / passed pairing link waiting to be connected. */
     private var link by mutableStateOf<String?>(null)
+    private var viewer: RemoteViewerModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,11 +44,14 @@ class RemoteViewerActivity : ComponentActivity() {
             val pal = dev.procam.ui.Themes.p
             MaterialTheme(colorScheme = darkColorScheme(primary = pal.accent, secondary = pal.accent)) {
                 val model: RemoteViewerModel = viewModel()
+                viewer = model
                 val l = link
                 androidx.compose.runtime.LaunchedEffect(l) { if (l != null) { model.connectLink(l); link = null } }
                 dev.procam.ui.RemoteViewerScreen(model, onClose = { finish() }, onCamera = { keepViewerOnly -> toCamera(keepViewerOnly) })
             }
         }
+        FreeDroidWarn.korean = { !L.en }
+        FreeDroidWarn.attach(this, savedInstanceState, { dev.procam.ui.warnColors() }, { link == null && viewer?.status == RemoteViewerModel.Status.IDLE }, intent?.getBooleanExtra(CameraActivity.EXTRA_ICON, false) == true)
     }
 
     private fun applyBars() = Prefs(this).loadAssist().let { SystemBars.apply(window, it.hideStatusBar, it.hideNavBar) }
@@ -91,9 +95,10 @@ class RemoteViewerActivity : ComponentActivity() {
     companion object {
         const val EXTRA_LINK = "dev.procam.remote.LINK"
 
-        fun open(ctx: Context, link: String?) = LockCamera.guard(ctx) {
+        fun open(ctx: Context, link: String?, icon: Boolean = false) = LockCamera.guard(ctx) {
             val i = Intent(ctx, RemoteViewerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (link != null) i.putExtra(EXTRA_LINK, link)
+            i.putExtra(CameraActivity.EXTRA_ICON, icon)
             if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(i)
         }

@@ -85,6 +85,13 @@ data class ReleaseNote(val version: String, val date: String, val items: List<St
 /** Newest first. The first entry is what the update sheet shows. */
 val RELEASE_NOTES = listOf(
     ReleaseNote(
+        "1.6.2", "2026-12-26",
+        listOf(
+            tx("아이콘으로 열면 Google의 'Android 개발자 확인' 제도를 알려 주는 안내가 나옵니다. 이번만 · 다음 업데이트까지 · 평생 닫을 수 있고, 설정 › 정보에서 다시 볼 수 있습니다."),
+            tx("잠금 화면에서 열기: '잠금 화면에서 쓰기'를 켜 두었는데도 아이콘 · 측면 버튼 · 잠금 화면 바로가기로 열면 잠금 해제를 묻던 문제를 고쳤습니다. 이제 바로 카메라가 열립니다."),
+        ),
+    ),
+    ReleaseNote(
         "1.6.1", "2026-12-26",
         listOf(
             tx("잠금 화면에서 열기: '잠금 화면에서 쓰기'를 켜 두었는데도 아이콘 · 측면 버튼 · 잠금 화면 바로가기로 열면 잠금 해제를 묻던 문제를 고쳤습니다. 이제 바로 카메라가 열립니다."),

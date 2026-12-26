@@ -39,7 +39,7 @@ class MainActivity : Activity() {
 
     private fun route(i: Intent?) {
         when (LockCamera.route(i?.action, LockCamera.locked(this), LockCamera.enabled(this), i?.getBooleanExtra(LockCamera.EXTRA_QUIET, false) == true)) {
-            LockCamera.Route.APP -> open(LockCamera.forApp(this, i))
+            LockCamera.Route.APP -> open(LockCamera.forApp(this, i).putExtra(CameraActivity.EXTRA_ICON, FreeDroidWarn.normal(i)))
             LockCamera.Route.LOCK_CAMERA -> {
                 open(LockCamera.intent(this).putExtra(LockCamera.EXTRA_VIDEO, LockCamera.wantsVideo(i?.action)))
             }

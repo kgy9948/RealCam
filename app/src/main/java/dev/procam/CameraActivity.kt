@@ -50,6 +50,8 @@ open class CameraActivity : ComponentActivity() {
     companion object {
         /** Open the camera even when this device is set to start in RealConnect. */
         const val EXTRA_CAMERA = "dev.procam.CAMERA"
+        /** Started with the app icon (and not by a button, the lock screen, another app or shared text): only then the notice of [FreeDroidWarn]. */
+        const val EXTRA_ICON = "dev.procam.ICON"
         /** The panels swing round in ~450 ms (rememberFrameAnim); the window turns after that. */
         const val WINDOW_TURN_DELAY_MS = 500L
     }
@@ -74,7 +76,7 @@ open class CameraActivity : ComponentActivity() {
         if (savedInstanceState == null) pendingVideo = intent.getBooleanExtra(LockCamera.EXTRA_VIDEO, false)
         // RealConnect 전용: this device is only a monitor / remote — open straight into RealConnect
         if (!lockMode && savedInstanceState == null && pendingImport == null && !intent.getBooleanExtra(EXTRA_CAMERA, false) && Prefs(this).viewerOnly) {
-            RemoteViewerActivity.open(this, null)
+            RemoteViewerActivity.open(this, null, intent.getBooleanExtra(EXTRA_ICON, false))
             finish()
             return
         }
@@ -190,14 +192,21 @@ open class CameraActivity : ComponentActivity() {
                         )
                     }
                     if (splash) dev.procam.ui.LaunchSplash(firstRun) { splash = false }
+                    SideEffect { opening = splash || !granted }
                 }
                 }
             }
         }
+        if (!lockMode) { FreeDroidWarn.korean = { !L.en }; FreeDroidWarn.attach(this, savedInstanceState, { dev.procam.ui.warnColors() }, ::warnReady, intent.getBooleanExtra(EXTRA_ICON, false)) }
     }
+
+    /** The logo or the permission page is still up: the notice about Android developer verification waits. */
+    private var opening = true
+    private fun warnReady(): Boolean { val m = vm ?: return false; return !opening && m.intro == null && !m.lockOffer && !m.recording && !m.settingsAsked }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        FreeDroidWarn.newIntent(this, intent, intent.getBooleanExtra(EXTRA_ICON, false))
         if (intent.getBooleanExtra(LockCamera.EXTRA_VIDEO, false)) pendingVideo = true
         if (lockMode) return
         if (intent.getBooleanExtra(LockCamera.EXTRA_ASK, false)) pendingAsk = true
